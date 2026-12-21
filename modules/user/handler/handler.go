@@ -39,7 +39,7 @@ func New(svc *service.Service) *Handler {
 //	@Success		201		{object}	response.Response{data=model.User}
 //	@Failure		400		{object}	response.Response
 //	@Failure		409		{object}	response.Response
-//	@Router			/api/v1/users [post]
+//	@Router			/api/platform/v1/users [post]
 func (h *Handler) Create(c *gin.Context) {
 	var req model.CreateUserRequest
 	if err := c.ShouldBindJSON(&req); err != nil {
@@ -69,7 +69,7 @@ func (h *Handler) Create(c *gin.Context) {
 //	@Param			id	path		int	true	"用户 ID"
 //	@Success		200	{object}	response.Response{data=model.User}
 //	@Failure		404	{object}	response.Response
-//	@Router			/api/v1/users/{id} [get]
+//	@Router			/api/platform/v1/users/{id} [get]
 func (h *Handler) Get(c *gin.Context) {
 	idStr := c.Param("id")
 	user, err := h.svc.GetUserByIDStr(c.Request.Context(), idStr)
@@ -90,7 +90,7 @@ func (h *Handler) Get(c *gin.Context) {
 //	@Param			page	query		int		false	"页码"
 //	@Param			size	query		int		false	"每页数量"
 //	@Success		200		{object}	response.Response{data=model.ListUserResponse}
-//	@Router			/api/v1/users [get]
+//	@Router			/api/platform/v1/users [get]
 func (h *Handler) List(c *gin.Context) {
 	page := 1
 	size := 10
@@ -124,7 +124,7 @@ func (h *Handler) List(c *gin.Context) {
 //	@Param			user	body		model.UpdateUserRequest	true	"更新字段"
 //	@Success		200		{object}	response.Response{data=model.User}
 //	@Failure		404		{object}	response.Response
-//	@Router			/api/v1/users/{id} [put]
+//	@Router			/api/platform/v1/users/{id} [put]
 func (h *Handler) Update(c *gin.Context) {
 	idStr := c.Param("id")
 	var req model.UpdateUserRequest
@@ -150,7 +150,7 @@ func (h *Handler) Update(c *gin.Context) {
 //	@Param			id	path		int	true	"用户 ID"
 //	@Success		200	{object}	response.Response
 //	@Failure		404	{object}	response.Response
-//	@Router			/api/v1/users/{id} [delete]
+//	@Router			/api/platform/v1/users/{id} [delete]
 func (h *Handler) Delete(c *gin.Context) {
 	idStr := c.Param("id")
 	if err := h.svc.DeleteUserByIDStr(c.Request.Context(), idStr); err != nil {

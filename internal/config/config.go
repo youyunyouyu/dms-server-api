@@ -34,6 +34,9 @@ type Config struct {
 	// Redis 配置（Phase 2 新增）
 	Redis RedisOptions `mapstructure:"redis"`
 
+	// JWT 配置（Phase 3 新增）
+	JWT JWTOptions `mapstructure:"jwt"`
+
 	// Observability 配置（Phase 5 新增）
 	Observability ObservabilityConfig `mapstructure:"observability"`
 }
@@ -110,6 +113,18 @@ type RedisOptions struct {
 
 	// DB Redis 数据库编号，默认 0。
 	DB int `mapstructure:"db"`
+}
+
+// JWTOptions JWT 认证配置（Phase 3 新增）。
+type JWTOptions struct {
+	// Secret 签名密钥。生产环境必须改，默认值仅用于开发。
+	Secret string `mapstructure:"secret"`
+	// Issuer 签发者标识，写入 JWT iss claim。
+	Issuer string `mapstructure:"issuer"`
+	// AccessTTL Access Token 有效期，默认 2h。
+	AccessTTL time.Duration `mapstructure:"access_ttl"`
+	// RefreshTTL Refresh Token 有效期，默认 7d。
+	RefreshTTL time.Duration `mapstructure:"refresh_ttl"`
 }
 
 // ObservabilityConfig 可观测性配置（Phase 5 新增）。
@@ -224,6 +239,12 @@ func setDefaults(v *viper.Viper) {
 	// Phase 2: Redis 默认关闭（向后兼容 Phase 1）
 	v.SetDefault("redis.enabled", false)
 	v.SetDefault("redis.db", 0)
+
+	// Phase 3: JWT 默认开发值
+	v.SetDefault("jwt.secret", "dev-secret-change-me-in-production")
+	v.SetDefault("jwt.issuer", "dms-server-api")
+	v.SetDefault("jwt.access_ttl", "2h")
+	v.SetDefault("jwt.refresh_ttl", "168h") // 7d
 
 	// Phase 5: Observability 三组件默认全部关闭
 	v.SetDefault("observability.prometheus.enabled", false)

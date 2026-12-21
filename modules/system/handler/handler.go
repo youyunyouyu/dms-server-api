@@ -27,7 +27,7 @@ func New(svc *service.Service) *Handler {
 //	@Tags			system
 //	@Produce		json
 //	@Success		200	{object}	response.Response{data=map[string]interface{}}
-//	@Router			/api/v1/system/info [get]
+//	@Router			/api/platform/v1/system/info [get]
 func (h *Handler) Info(c *gin.Context) {
 	info, err := h.svc.GetInfo(c.Request.Context())
 	if err != nil {

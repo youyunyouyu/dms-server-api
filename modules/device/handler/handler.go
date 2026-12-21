@@ -36,10 +36,10 @@ func New(svc *service.Service) *Handler {
 //	@Accept			json
 //	@Produce		json
 //	@Param			device	body		model.CreateDeviceRequest	true	"请求体"
-//	@Success		201		{object}response.Response{data=model.Device}
-//	@Failure		400		{object}response.Response
-//	@Failure		409		{object}response.Response
-//	@Router			/api/v1/devices [post]
+//	@Success		201		{object} response.Response{data=model.Device}
+//	@Failure		400		{object} response.Response
+//	@Failure		409		{object} response.Response
+//	@Router			/api/platform/v1/devices [post]
 func (h *Handler) Create(c *gin.Context) {
 	var req model.CreateDeviceRequest
 	if err := c.ShouldBindJSON(&req); err != nil {
@@ -67,9 +67,9 @@ func (h *Handler) Create(c *gin.Context) {
 //	@Tags			device
 //	@Produce		json
 //	@Param			id	path		int	true	"ID"
-//	@Success		200	{object}response.Response{data=model.Device}
-//	@Failure		404	{object}response.Response
-//	@Router			/api/v1/devices/{id} [get]
+//	@Success		200	{object} response.Response{data=model.Device}
+//	@Failure		404	{object} response.Response
+//	@Router			/api/platform/v1/devices/{id} [get]
 func (h *Handler) Get(c *gin.Context) {
 	idStr := c.Param("id")
 	device, err := h.svc.GetDeviceByIDStr(c.Request.Context(), idStr)
@@ -88,8 +88,8 @@ func (h *Handler) Get(c *gin.Context) {
 //	@Produce		json
 //	@Param			page	query		int		false	"页码"
 //	@Param			size	query		int		false	"每页数量"
-//	@Success		200		{object}response.Response{data=model.ListDeviceResponse}
-//	@Router			/api/v1/devices [get]
+//	@Success		200		{object} response.Response{data=model.ListDeviceResponse}
+//	@Router			/api/platform/v1/devices [get]
 func (h *Handler) List(c *gin.Context) {
 	page := 1
 	size := 10
@@ -121,9 +121,9 @@ func (h *Handler) List(c *gin.Context) {
 //	@Produce		json
 //	@Param			id		path						int					true	"ID"
 //	@Param			device	body						model.UpdateDeviceRequest	true	"更新字段"
-//	@Success		200		{object}response.Response{data=model.Device}
-//	@Failure		404		{object}response.Response
-//	@Router			/api/v1/devices/{id} [put]
+//	@Success		200		{object} response.Response{data=model.Device}
+//	@Failure		404		{object} response.Response
+//	@Router			/api/platform/v1/devices/{id} [put]
 func (h *Handler) Update(c *gin.Context) {
 	idStr := c.Param("id")
 	var req model.UpdateDeviceRequest
@@ -147,9 +147,9 @@ func (h *Handler) Update(c *gin.Context) {
 //	@Tags			device
 //	@Produce		json
 //	@Param			id	path		int	true	"ID"
-//	@Success		200	{object}response.Response
-//	@Failure		404	{object}response.Response
-//	@Router			/api/v1/devices/{id} [delete]
+//	@Success		200	{object} response.Response
+//	@Failure		404	{object} response.Response
+//	@Router			/api/platform/v1/devices/{id} [delete]
 func (h *Handler) Delete(c *gin.Context) {
 	idStr := c.Param("id")
 	if err := h.svc.DeleteDeviceByIDStr(c.Request.Context(), idStr); err != nil {

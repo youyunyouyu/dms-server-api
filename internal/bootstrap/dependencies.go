@@ -1,0 +1,136 @@
+// Package bootstrap 负责应用启动阶段的依赖组装和路由注册。
+//
+// 设计要点：
+//   - Dependencies 结构体聚合 DB / Redis / Logger / HTTP Server 等基础设施
+//   - 所有组件通过构造函数显式注入，无全局单例、无 DI 框架
+//   - 负责注册四端 API 路由 + 业务模块路由
+//   - 不持有运行时状态（HTTP Server 的启动/关闭由 command 层管理）
+package bootstrap
+
+import (
+	"context"
+
+	"go.opentelemetry.io/contrib/instrumentation/github.com/gin-gonic/gin/otelgin"
+	sdktrace "go.opentelemetry.io/otel/sdk/trace"
+	"go.uber.org/zap"
+	"gorm.io/gorm"
+
+	"github.com/youyun/dms-server-api/internal/auth"
+	"github.com/youyun/dms-server-api/internal/config"
+	"github.com/youyun/dms-server-api/internal/db"
+	"github.com/youyun/dms-server-api/internal/http"
+	"github.com/youyun/dms-server-api/internal/logger"
+	"github.com/youyun/dms-server-api/internal/observability"
+	goredis "github.com/youyun/dms-server-api/internal/redis"
+)
+
+// Dependencies 聚合启动阶段构造的所有基础设施组件。
+// command 层通过 NewDependencies 构造，通过 CloseAll 按反向顺序关闭。
+type Dependencies struct {
+	Cfg     *config.Config
+	Logger  *zap.Logger
+	DB      *db.DB      // nil 表示 DB disabled
+	Redis   *goredis.Client // nil 表示 Redis disabled
+	Server  *http.Server
+	TP      *sdktrace.TracerProvider // nil 表示 Tracing disabled
+	JWT     *auth.Manager            // JWT 签发/验证，四端共享同一 Manager，Audience 隔离
+}
+
+// NewDependencies 按顺序初始化所有基础设施组件。
+//
+// 初始化顺序：Config → Logger → DB → Redis → HTTP Server → Observability
+// 如果某个组件初始化失败，前面已初始化的组件会被关闭后返回错误。
+func NewDependencies(cfg *config.Config) (*Dependencies, error) {
+	deps := &Dependencies{Cfg: cfg}
+
+	// 1. Logger
+	log, err := logger.New(cfg.Log)
+	if err != nil {
+		return nil, err
+	}
+	deps.Logger = log
+
+	// 2. JWT Manager（四端共享，Audience 隔离各端）
+	deps.JWT = auth.NewManager(cfg.JWT.Secret, cfg.JWT.Issuer, cfg.JWT.AccessTTL, cfg.JWT.RefreshTTL)
+
+	// 3. DB（可选）
+	if cfg.Database.Enabled {
+		database, err := db.New(cfg.Database, log)
+		if err != nil {
+			logger.Sync(log)
+			return nil, err
+		}
+		deps.DB = database
+	}
+
+	// 3. Redis（可选）
+	if cfg.Redis.Enabled {
+		redisClient, err := goredis.New(cfg.Redis)
+		if err != nil {
+			if deps.DB != nil {
+				_ = deps.DB.Close()
+			}
+			logger.Sync(log)
+			return nil, err
+		}
+		deps.Redis = redisClient
+	}
+
+	// 4. HTTP Server
+	deps.Server = http.New(cfg.HTTP, log, deps.DB, deps.Redis)
+
+	// 5. Observability（独立开关）
+	if cfg.Observability.Prometheus.Enabled {
+		reg := observability.NewPrometheusRegistry()
+		deps.Server.Engine().Use(observability.MetricsMiddleware(reg))
+		observability.RegisterMetricsRoutes(deps.Server.Engine(), reg)
+	}
+	if cfg.Observability.Tracing.Enabled {
+		tp, errTP := observability.NewTracerProvider(cfg.Observability.Tracing)
+		if errTP != nil {
+			log.Warn("tracing init failed", zap.Error(errTP))
+		} else {
+			observability.SetGlobalTracerProvider(tp)
+			deps.Server.Engine().Use(otelgin.Middleware(cfg.Observability.Tracing.ServiceName))
+			deps.TP = tp
+		}
+	}
+
+	return deps, nil
+}
+
+// CloseAll 按依赖反向顺序关闭所有组件。
+// 不返回 error：关闭失败只记日志。
+func (d *Dependencies) CloseAll(ctx context.Context) {
+	if d.TP != nil {
+		if err := observability.Shutdown(ctx, d.TP); err != nil {
+			d.Logger.Warn("shutdown tracer provider", zap.Error(err))
+		} else {
+			d.Logger.Info("tracer provider shut down")
+		}
+	}
+	if d.Redis != nil {
+		if err := d.Redis.Close(); err != nil {
+			d.Logger.Warn("close redis", zap.Error(err))
+		} else {
+			d.Logger.Info("redis closed")
+		}
+	}
+	if d.DB != nil {
+		if err := d.DB.Close(); err != nil {
+			d.Logger.Warn("close db", zap.Error(err))
+		} else {
+			d.Logger.Info("db closed")
+		}
+	}
+	logger.Sync(d.Logger)
+}
+
+// GormDB 从 deps.DB 中提取 *gorm.DB，nil 安全。
+// 业务模块注册时需要用这个。
+func (d *Dependencies) GormDB() *gorm.DB {
+	if d.DB == nil {
+		return nil
+	}
+	return d.DB.DB
+}

@@ -66,3 +66,25 @@ redis:
   addr: "127.0.0.1:6379"
   password: ""
   db: 0
+
+# Phase 5: 可观测性
+# 三组件（Prometheus / Swagger / Tracing）独立开关，互不依赖。
+observability:
+  # Prometheus metrics endpoint + HTTP 请求自动埋点
+  prometheus:
+    # 是否启用 /metrics endpoint。Worker/Consumer 没有 HTTP Server，不暴露。
+    enabled: false
+
+  # Swagger UI 文档端点
+  swagger:
+    # 是否启用 /docs endpoint + Swagger UI
+    enabled: false
+    title: "dms-server-api API"
+    description: "Modular Monolith scaffold"
+    version: "v0.5.0"
+
+  # OpenTelemetry tracing（本轮只实现 stdout 导出）
+  tracing:
+    enabled: false
+    service_name: "dms-server-api"
+    exporter: "stdout"

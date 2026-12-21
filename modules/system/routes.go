@@ -4,7 +4,7 @@
 //
 //	service/ 业务逻辑（不依赖 gin.Context）
 //	handler/ HTTP Handler（可使用 gin.Context）
-//	routes.go RegisterRoutes 将 Handler 绑定到 Gin Engine
+//	routes.go RegisterRoutes 将 Handler 绑定到父 group
 //
 // 依赖方向：handler → service → db.DB
 //
@@ -19,12 +19,12 @@ import (
 	"github.com/youyun/dms-server-api/modules/system/service"
 )
 
-// RegisterRoutes 组装 system 模块并注册路由。
-func RegisterRoutes(router *gin.Engine, database *db.DB, version string) {
+// RegisterRoutes 在 parent group 上注册 system 模块的路由。
+func RegisterRoutes(parent *gin.RouterGroup, database *db.DB, version string) {
 	svc := service.New(database, version)
 	h := handler.New(svc)
 
-	g := router.Group("/api/v1/system")
+	g := parent.Group("/system")
 	{
 		g.GET("/info", h.Info)
 	}

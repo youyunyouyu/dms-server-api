@@ -1,0 +1,447 @@
+{
+  "swagger": "2.0",
+  "info": {
+    "description": "第三方开放接口（OAuth2 Client Credentials 认证 + Scope 校验）。",
+    "title": "DMS Open API",
+    "version": "v0.5.0"
+  },
+  "basePath": "/open",
+  "paths": {
+    "/open/oauth/token": {
+      "post": {
+        "consumes": [
+          "application/json"
+        ],
+        "description": "通过 client_id + client_secret 获取 open-api access_token（Client Credentials 模式）。",
+        "parameters": [
+          {
+            "description": "令牌请求",
+            "in": "body",
+            "name": "req",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/github_com_youyun_dms-server-api_modules_openauth_model.TokenRequest"
+            }
+          }
+        ],
+        "produces": [
+          "application/json"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "allOf": [
+                {
+                  "$ref": "#/definitions/github_com_youyun_dms-server-api_pkg_response.Response"
+                },
+                {
+                  "properties": {
+                    "data": {
+                      "$ref": "#/definitions/github_com_youyun_dms-server-api_modules_openauth_model.TokenResponse"
+                    }
+                  },
+                  "type": "object"
+                }
+              ]
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "schema": {
+              "$ref": "#/definitions/github_com_youyun_dms-server-api_pkg_response.Response"
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "schema": {
+              "$ref": "#/definitions/github_com_youyun_dms-server-api_pkg_response.Response"
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "schema": {
+              "$ref": "#/definitions/github_com_youyun_dms-server-api_pkg_response.Response"
+            }
+          }
+        },
+        "summary": "OAuth2 令牌端点",
+        "tags": [
+          "open-auth"
+        ]
+      }
+    },
+    "/open/v1/devices": {
+      "get": {
+        "description": "第三方应用查询自己授权范围内的设备列表（需 scope: devices:read）。",
+        "produces": [
+          "application/json"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "allOf": [
+                {
+                  "$ref": "#/definitions/github_com_youyun_dms-server-api_pkg_response.Response"
+                },
+                {
+                  "properties": {
+                    "data": {
+                      "items": {},
+                      "type": "array"
+                    }
+                  },
+                  "type": "object"
+                }
+              ]
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "schema": {
+              "$ref": "#/definitions/github_com_youyun_dms-server-api_pkg_response.Response"
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "schema": {
+              "$ref": "#/definitions/github_com_youyun_dms-server-api_pkg_response.Response"
+            }
+          }
+        },
+        "summary": "查询设备列表",
+        "tags": [
+          "open-devices"
+        ]
+      }
+    },
+    "/open/v1/devices/{id}": {
+      "get": {
+        "description": "第三方应用查询单个设备详情（需 scope: devices:read）。",
+        "parameters": [
+          {
+            "description": "设备 ID",
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "type": "integer"
+          }
+        ],
+        "produces": [
+          "application/json"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "allOf": [
+                {
+                  "$ref": "#/definitions/github_com_youyun_dms-server-api_pkg_response.Response"
+                },
+                {
+                  "properties": {
+                    "data": {}
+                  },
+                  "type": "object"
+                }
+              ]
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "schema": {
+              "$ref": "#/definitions/github_com_youyun_dms-server-api_pkg_response.Response"
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "schema": {
+              "$ref": "#/definitions/github_com_youyun_dms-server-api_pkg_response.Response"
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "schema": {
+              "$ref": "#/definitions/github_com_youyun_dms-server-api_pkg_response.Response"
+            }
+          }
+        },
+        "summary": "查询设备详情",
+        "tags": [
+          "open-devices"
+        ]
+      }
+    },
+    "/open/v1/devices/{id}/commands": {
+      "post": {
+        "consumes": [
+          "application/json"
+        ],
+        "description": "第三方应用向指定设备下发指令（需 scope: commands:send）。",
+        "parameters": [
+          {
+            "description": "设备 ID",
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "type": "integer"
+          }
+        ],
+        "produces": [
+          "application/json"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "allOf": [
+                {
+                  "$ref": "#/definitions/github_com_youyun_dms-server-api_pkg_response.Response"
+                },
+                {
+                  "properties": {
+                    "data": {}
+                  },
+                  "type": "object"
+                }
+              ]
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "schema": {
+              "$ref": "#/definitions/github_com_youyun_dms-server-api_pkg_response.Response"
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "schema": {
+              "$ref": "#/definitions/github_com_youyun_dms-server-api_pkg_response.Response"
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "schema": {
+              "$ref": "#/definitions/github_com_youyun_dms-server-api_pkg_response.Response"
+            }
+          }
+        },
+        "summary": "下发设备指令",
+        "tags": [
+          "open-devices"
+        ]
+      }
+    },
+    "/open/v1/devices/{id}/status": {
+      "get": {
+        "description": "第三方应用查询设备当前在线状态（需 scope: devices:read）。",
+        "parameters": [
+          {
+            "description": "设备 ID",
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "type": "integer"
+          }
+        ],
+        "produces": [
+          "application/json"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "allOf": [
+                {
+                  "$ref": "#/definitions/github_com_youyun_dms-server-api_pkg_response.Response"
+                },
+                {
+                  "properties": {
+                    "data": {}
+                  },
+                  "type": "object"
+                }
+              ]
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "schema": {
+              "$ref": "#/definitions/github_com_youyun_dms-server-api_pkg_response.Response"
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "schema": {
+              "$ref": "#/definitions/github_com_youyun_dms-server-api_pkg_response.Response"
+            }
+          }
+        },
+        "summary": "查询设备状态",
+        "tags": [
+          "open-devices"
+        ]
+      }
+    },
+    "/open/v1/orders": {
+      "get": {
+        "description": "第三方应用查询自己授权范围内的订单列表（需 scope: orders:read）。",
+        "produces": [
+          "application/json"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "allOf": [
+                {
+                  "$ref": "#/definitions/github_com_youyun_dms-server-api_pkg_response.Response"
+                },
+                {
+                  "properties": {
+                    "data": {
+                      "items": {},
+                      "type": "array"
+                    }
+                  },
+                  "type": "object"
+                }
+              ]
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "schema": {
+              "$ref": "#/definitions/github_com_youyun_dms-server-api_pkg_response.Response"
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "schema": {
+              "$ref": "#/definitions/github_com_youyun_dms-server-api_pkg_response.Response"
+            }
+          }
+        },
+        "summary": "查询订单列表",
+        "tags": [
+          "open-orders"
+        ]
+      }
+    },
+    "/open/v1/orders/{id}": {
+      "get": {
+        "description": "第三方应用查询单个订单详情（需 scope: orders:read）。",
+        "parameters": [
+          {
+            "description": "订单 ID",
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "type": "integer"
+          }
+        ],
+        "produces": [
+          "application/json"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "allOf": [
+                {
+                  "$ref": "#/definitions/github_com_youyun_dms-server-api_pkg_response.Response"
+                },
+                {
+                  "properties": {
+                    "data": {}
+                  },
+                  "type": "object"
+                }
+              ]
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "schema": {
+              "$ref": "#/definitions/github_com_youyun_dms-server-api_pkg_response.Response"
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "schema": {
+              "$ref": "#/definitions/github_com_youyun_dms-server-api_pkg_response.Response"
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "schema": {
+              "$ref": "#/definitions/github_com_youyun_dms-server-api_pkg_response.Response"
+            }
+          }
+        },
+        "summary": "查询订单详情",
+        "tags": [
+          "open-orders"
+        ]
+      }
+    }
+  },
+  "definitions": {
+    "github_com_youyun_dms-server-api_modules_openauth_model.TokenRequest": {
+      "properties": {
+        "client_id": {
+          "type": "string"
+        },
+        "client_secret": {
+          "type": "string"
+        },
+        "grant_type": {
+          "enum": [
+            "client_credentials"
+          ],
+          "type": "string"
+        },
+        "scope": {
+          "description": "空格分隔，可选",
+          "type": "string"
+        }
+      },
+      "required": [
+        "client_id",
+        "client_secret",
+        "grant_type"
+      ],
+      "type": "object"
+    },
+    "github_com_youyun_dms-server-api_modules_openauth_model.TokenResponse": {
+      "properties": {
+        "access_token": {
+          "type": "string"
+        },
+        "expires_in": {
+          "type": "integer"
+        },
+        "scope": {
+          "type": "string"
+        },
+        "token_type": {
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "github_com_youyun_dms-server-api_pkg_response.Response": {
+      "properties": {
+        "code": {
+          "type": "integer"
+        },
+        "data": {},
+        "message": {
+          "type": "string"
+        }
+      },
+      "type": "object"
+    }
+  }
+}

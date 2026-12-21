@@ -16,7 +16,12 @@
 #   make -f Makefile.win vet            go vet
 #   make -f Makefile.win lint           golangci-lint run
 #   make -f Makefile.win vulncheck      govulncheck ./...
-#   make -f Makefile.win swagger        swag init 重新生成 docs/
+#   make -f Makefile.win swagger        生成完整 swagger.json + 拆分 4 份子文档
+#   make -f Makefile.win swagger-all    同上（等价别名）
+#   make -f Makefile.win swagger-platform   只生成 Platform API 文档
+#   make -f Makefile.win swagger-merchant   只生成 Merchant API 文档
+#   make -f Makefile.win swagger-device     只生成 Device API 文档
+#   make -f Makefile.win swagger-openapi    只生成 Open API 文档
 #   make -f Makefile.win docker-build   构建 Docker 镜像
 #   make -f Makefile.win docker-up      docker compose up -d
 #   make -f Makefile.win docker-down    docker compose down
@@ -29,7 +34,7 @@ GO_PKG        := github.com/youyun/dms-server-api
 BUILD_VERSION := $(shell git describe --tags --always --dirty 2>nul || echo dev)
 BUILD_DIR     := bin
 
-.PHONY: all build test vet lint vulncheck swagger docker-build docker-up docker-down docker-logs clean version
+.PHONY: all build test vet lint vulncheck swagger swagger-all swagger-platform swagger-merchant swagger-device swagger-openapi docker-build docker-up docker-down docker-logs clean version
 
 all: vet test build
 
@@ -54,8 +59,55 @@ lint:
 vulncheck:
 	govulncheck ./...
 
-swagger:
-	swag init --generalInfo cmd/service/main.go --output docs --parseDependency --parseInternal
+# ---- Swagger ----
+
+# 统一入口：先生成完整 swagger.json，再拆分 4 份子文档到 docs/<name>/swagger.json
+#浏览器访问 文档 `http://localhost:8080/docs` 完整总览
+#`http://localhost:8080/docs-split/platform` Platform 
+#`http://localhost:8080/docs-split/merchant` Merchant
+#`http://localhost:8080/docs-split/device` Device 
+#`http://localhost:8080/docs-split/openapi` Open
+SWAGGER_ROOT := docs
+
+swagger-all:
+	@swag init --generalInfo cmd/service/main.go --output $(SWAGGER_ROOT) --parseDependency --parseInternal
+	@go run cmd/swagger-split/main.go --input $(SWAGGER_ROOT)/swagger.json --output $(SWAGGER_ROOT)
+
+swagger: swagger-all
+
+swagger-platform:
+	@swag init --generalInfo cmd/service/main.go --output $(SWAGGER_ROOT) --parseDependency --parseInternal
+	@go run cmd/swagger-split/main.go --input $(SWAGGER_ROOT)/swagger.json --output $(SWAGGER_ROOT) --only platform
+
+swagger-merchant:
+	@swag init --generalInfo cmd/service/main.go --output $(SWAGGER_ROOT) --parseDependency --parseInternal
+	@go run cmd/swagger-split/main.go --input $(SWAGGER_ROOT)/swagger.json --output $(SWAGGER_ROOT) --only merchant
+
+swagger-device:
+	@swag init --generalInfo cmd/service/main.go --output $(SWAGGER_ROOT) --parseDependency --parseInternal
+	@go run cmd/swagger-split/main.go --input $(SWAGGER_ROOT)/swagger.json --output $(SWAGGER_ROOT) --only device
+
+swagger-openapi:
+	@swag init --generalInfo cmd/service/main.go --output $(SWAGGER_ROOT) --parseDependency --parseInternal
+	@go run cmd/swagger-split/main.go --input $(SWAGGER_ROOT)/swagger.json --output $(SWAGGER_ROOT) --only openapi
+
+# ---- Swagger UI 预览（需先 make swagger-all） ----
+# 启动本地 Swagger UI 预览服务器，打开后浏览器访问 http://localhost:8000
+
+swagger-ui-all:
+	@swagger-ui-cli serve $(SWAGGER_ROOT)/swagger.json -p 8000
+
+swagger-ui-platform:
+	@swagger-ui-cli serve $(SWAGGER_ROOT)/platform/swagger.json -p 8001
+
+swagger-ui-merchant:
+	@swagger-ui-cli serve $(SWAGGER_ROOT)/merchant/swagger.json -p 8002
+
+swagger-ui-device:
+	@swagger-ui-cli serve $(SWAGGER_ROOT)/device/swagger.json -p 8003
+
+swagger-ui-openapi:
+	@swagger-ui-cli serve $(SWAGGER_ROOT)/openapi/swagger.json -p 8004	
 
 version:
 	@echo version: $(BUILD_VERSION)
@@ -84,3 +136,5 @@ docker-logs:
 clean:
 	if exist $(BUILD_DIR) rmdir /s /q $(BUILD_DIR)
 	if exist $(BINARY_NAME) del /q $(BINARY_NAME)
+
+
