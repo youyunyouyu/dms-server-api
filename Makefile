@@ -1,5 +1,5 @@
 # ============================================================================
-# go-service-kit Makefile (Windows 版)
+# dms-server-api Makefile (Windows 版)
 #
 # 前置条件（二选一）：
 #   1. 安装 Git for Windows（自带 Git Bash，内含 GNU make）
@@ -24,8 +24,8 @@
 #   make -f Makefile.win version        查看版本号
 # ============================================================================
 
-BINARY_NAME   := go-service-kit.exe
-GO_PKG        := github.com/youyun/go-service-kit
+BINARY_NAME   := dms-server-api.exe
+GO_PKG        := github.com/youyun/dms-server-api
 BUILD_VERSION := $(shell git describe --tags --always --dirty 2>nul || echo dev)
 BUILD_DIR     := bin
 
@@ -62,7 +62,7 @@ version:
 
 # ---- Docker ----
 
-DOCKER_IMAGE  := go-service-kit:latest
+DOCKER_IMAGE  := dms-server-api:latest
 
 docker-build:
 	docker build ^

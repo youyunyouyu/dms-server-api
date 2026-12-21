@@ -4,9 +4,9 @@
 *.dll
 *.so
 *.dylib
-go-service-kit
-go-service-kit-linux
-go-service-kit-windows
+dms-server-api
+dms-server-api-linux
+dms-server-api-windows
 _linux
 _windows
 _darwin

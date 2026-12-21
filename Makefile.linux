@@ -1,5 +1,5 @@
 # ============================================================================
-# go-service-kit Makefile
+# dms-server-api Makefile
 #
 # 用法：
 #   make build          本地构建
@@ -19,8 +19,8 @@
 #     make -f Makefile.win build
 # ============================================================================
 
-BINARY_NAME   := go-service-kit
-GO_PKG        := github.com/youyun/go-service-kit
+BINARY_NAME   := dms-server-api
+GO_PKG        := github.com/youyun/dms-server-api
 BUILD_VERSION := $(shell git describe --tags --always --dirty 2>/dev/null || echo dev)
 BUILD_DIR     := bin
 

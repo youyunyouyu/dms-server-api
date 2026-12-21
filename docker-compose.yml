@@ -1,4 +1,4 @@
-# go-service-kit docker-compose
+# dms-server-api docker-compose
 #
 # 用法：
 #   docker compose up -d      启动 app（默认 serve 模式）
@@ -17,8 +17,8 @@
 
 services:
   app:
-    image: go-service-kit:latest
-    container_name: go-service-kit
+    image: dms-server-api:latest
+    container_name: dms-server-api
     build:
       context: .
       dockerfile: Dockerfile
@@ -33,7 +33,7 @@ services:
       - LOG_LEVEL=info
     restart: unless-stopped
     healthcheck:
-      test: ["CMD", "/go-service-kit", "version"]
+      test: ["CMD", "/dms-server-api", "version"]
       interval: 30s
       timeout: 5s
       retries: 3

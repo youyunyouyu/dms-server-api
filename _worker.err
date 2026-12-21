@@ -1,4 +1,4 @@
-2026-12-15 17:24:05.826	[34mINFO[0m	command/worker.go:52	worker starting	{"app.name": "go-service-kit", "app.env": "dev", "database.enabled": false, "redis.enabled": false}
+2026-12-15 17:24:05.826	[34mINFO[0m	command/worker.go:52	worker starting	{"app.name": "dms-server-api", "app.env": "dev", "database.enabled": false, "redis.enabled": false}
 2026-12-15 17:24:05.862	[34mINFO[0m	command/worker.go:72	database disabled, skipping
 2026-12-15 17:24:05.882	[34mINFO[0m	command/worker.go:93	redis disabled, skipping
 2026-12-15 17:24:05.903	[34mINFO[0m	command/worker.go:101	worker handlers registered	{"count": 1}

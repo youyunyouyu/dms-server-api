@@ -13,24 +13,26 @@ import (
 	"go.uber.org/zap"
 	"gorm.io/gorm"
 
-	"github.com/youyun/go-service-kit/internal/config"
-	"github.com/youyun/go-service-kit/internal/db"
-	"github.com/youyun/go-service-kit/internal/http"
-	"github.com/youyun/go-service-kit/internal/logger"
-	"github.com/youyun/go-service-kit/internal/observability"
-	goredis "github.com/youyun/go-service-kit/internal/redis"
-	"github.com/youyun/go-service-kit/modules/system"
-	"github.com/youyun/go-service-kit/modules/user"
+	"github.com/youyun/dms-server-api/internal/config"
+	"github.com/youyun/dms-server-api/internal/db"
+	"github.com/youyun/dms-server-api/internal/http"
+	"github.com/youyun/dms-server-api/internal/logger"
+	"github.com/youyun/dms-server-api/internal/observability"
+	goredis "github.com/youyun/dms-server-api/internal/redis"
+	"github.com/youyun/dms-server-api/modules/device"
+	"github.com/youyun/dms-server-api/modules/system"
+	"github.com/youyun/dms-server-api/modules/user"
 )
 
 // newServeCmd 填充真正的 serve 子命令实现。
 //
 // Phase 2 扩展后的启动链路：
 //  1. Load Config → 2. New Logger → 3. New DB（可选）→ 4. New Redis（可选）
-//  → 5. New HTTP Server → 6. 注册信号监听 → 7. Serve
+//     → 5. New HTTP Server → 6. 注册信号监听 → 7. Serve
 //
 // 优雅关闭顺序（反向）：
-//   HTTP Server → Redis → DB → Logger
+//
+//	HTTP Server → Redis → DB → Logger
 func newServeCmd() *cobra.Command {
 	return &cobra.Command{
 		Use:   "serve",
@@ -51,7 +53,7 @@ func newServeCmd() *cobra.Command {
 			// Logger.Sync 放到最后（无论如何都会执行），避免遗漏
 			defer logger.Sync(log)
 
-			log.Info("starting go-service-kit",
+			log.Info("starting dms-server-api",
 				zap.String("app.name", cfg.App.Name),
 				zap.String("app.env", cfg.App.Env),
 				zap.String("app.version", cfg.App.Version),
@@ -130,6 +132,7 @@ func newServeCmd() *cobra.Command {
 			if database != nil {
 				gormDB = database.DB
 			}
+			device.RegisterRoutes(srv.Engine(), gormDB)
 			user.RegisterRoutes(srv.Engine(), gormDB)
 			system.RegisterRoutes(srv.Engine(), database, cfg.App.Version)
 			log.Info("business routes registered")
@@ -182,7 +185,7 @@ func newServeCmd() *cobra.Command {
 				}
 			}
 
-			log.Info("go-service-kit stopped cleanly")
+			log.Info("dms-server-api stopped cleanly")
 			return nil
 		},
 	}

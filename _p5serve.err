@@ -1,4 +1,4 @@
-2026-12-15 18:19:36.873	[34mINFO[0m	command/serve.go:54	starting go-service-kit	{"app.name": "go-service-kit", "app.env": "dev", "app.version": "dev", "http.addr": ":18080", "database.enabled": false, "redis.enabled": false}
+2026-12-15 18:19:36.873	[34mINFO[0m	command/serve.go:54	starting dms-server-api	{"app.name": "dms-server-api", "app.env": "dev", "app.version": "dev", "http.addr": ":18080", "database.enabled": false, "redis.enabled": false}
 2026-12-15 18:19:36.900	[34mINFO[0m	command/serve.go:76	database disabled, skipping
 2026-12-15 18:19:36.901	[34mINFO[0m	command/serve.go:98	redis disabled, skipping
 2026-12-15 18:19:36.901	[34mINFO[0m	command/serve.go:109	prometheus metrics endpoint enabled at /metrics

@@ -1,4 +1,4 @@
-2026-12-15 17:24:07.842	[34mINFO[0m	command/consumer.go:59	consumer starting	{"app.name": "go-service-kit", "app.env": "dev", "database.enabled": false, "redis.enabled": false}
+2026-12-15 17:24:07.842	[34mINFO[0m	command/consumer.go:59	consumer starting	{"app.name": "dms-server-api", "app.env": "dev", "database.enabled": false, "redis.enabled": false}
 2026-12-15 17:24:07.870	[34mINFO[0m	command/consumer.go:79	database disabled, skipping
 2026-12-15 17:24:07.891	[34mINFO[0m	command/consumer.go:100	redis disabled, skipping
 2026-12-15 17:24:07.912	[34mINFO[0m	command/consumer.go:111	consumer source and handlers configured

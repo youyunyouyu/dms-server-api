@@ -1,8 +1,8 @@
 {
     "swagger": "2.0",
     "info": {
-        "description": "Modular Monolith scaffold — 示例业务模块包含 system 和 user。",
-        "title": "go-service-kit API",
+        "description": "Modular Monolith scaffold — 示例业务模块包含 system、user、device。",
+        "title": "dms-server-api API",
         "contact": {},
         "version": "v0.5.0"
     },
@@ -24,7 +24,7 @@
                         "schema": {
                             "allOf": [
                                 {
-                                    "$ref": "#/definitions/github_com_youyun_go-service-kit_pkg_response.Response"
+                                    "$ref": "#/definitions/github_com_youyun_dms-server-api_pkg_response.Response"
                                 },
                                 {
                                     "type": "object",
@@ -71,13 +71,13 @@
                         "schema": {
                             "allOf": [
                                 {
-                                    "$ref": "#/definitions/github_com_youyun_go-service-kit_pkg_response.Response"
+                                    "$ref": "#/definitions/github_com_youyun_dms-server-api_pkg_response.Response"
                                 },
                                 {
                                     "type": "object",
                                     "properties": {
                                         "data": {
-                                            "$ref": "#/definitions/github_com_youyun_go-service-kit_modules_user_model.ListUserResponse"
+                                            "$ref": "#/definitions/github_com_youyun_dms-server-api_modules_user_model.ListUserResponse"
                                         }
                                     }
                                 }
@@ -105,7 +105,7 @@
                         "in": "body",
                         "required": true,
                         "schema": {
-                            "$ref": "#/definitions/github_com_youyun_go-service-kit_modules_user_model.CreateUserRequest"
+                            "$ref": "#/definitions/github_com_youyun_dms-server-api_modules_user_model.CreateUserRequest"
                         }
                     }
                 ],
@@ -115,13 +115,13 @@
                         "schema": {
                             "allOf": [
                                 {
-                                    "$ref": "#/definitions/github_com_youyun_go-service-kit_pkg_response.Response"
+                                    "$ref": "#/definitions/github_com_youyun_dms-server-api_pkg_response.Response"
                                 },
                                 {
                                     "type": "object",
                                     "properties": {
                                         "data": {
-                                            "$ref": "#/definitions/github_com_youyun_go-service-kit_modules_user_model.User"
+                                            "$ref": "#/definitions/github_com_youyun_dms-server-api_modules_user_model.User"
                                         }
                                     }
                                 }
@@ -131,13 +131,13 @@
                     "400": {
                         "description": "Bad Request",
                         "schema": {
-                            "$ref": "#/definitions/github_com_youyun_go-service-kit_pkg_response.Response"
+                            "$ref": "#/definitions/github_com_youyun_dms-server-api_pkg_response.Response"
                         }
                     },
                     "409": {
                         "description": "Conflict",
                         "schema": {
-                            "$ref": "#/definitions/github_com_youyun_go-service-kit_pkg_response.Response"
+                            "$ref": "#/definitions/github_com_youyun_dms-server-api_pkg_response.Response"
                         }
                     }
                 }
@@ -168,13 +168,13 @@
                         "schema": {
                             "allOf": [
                                 {
-                                    "$ref": "#/definitions/github_com_youyun_go-service-kit_pkg_response.Response"
+                                    "$ref": "#/definitions/github_com_youyun_dms-server-api_pkg_response.Response"
                                 },
                                 {
                                     "type": "object",
                                     "properties": {
                                         "data": {
-                                            "$ref": "#/definitions/github_com_youyun_go-service-kit_modules_user_model.User"
+                                            "$ref": "#/definitions/github_com_youyun_dms-server-api_modules_user_model.User"
                                         }
                                     }
                                 }
@@ -184,7 +184,7 @@
                     "404": {
                         "description": "Not Found",
                         "schema": {
-                            "$ref": "#/definitions/github_com_youyun_go-service-kit_pkg_response.Response"
+                            "$ref": "#/definitions/github_com_youyun_dms-server-api_pkg_response.Response"
                         }
                     }
                 }
@@ -215,7 +215,7 @@
                         "in": "body",
                         "required": true,
                         "schema": {
-                            "$ref": "#/definitions/github_com_youyun_go-service-kit_modules_user_model.UpdateUserRequest"
+                            "$ref": "#/definitions/github_com_youyun_dms-server-api_modules_user_model.UpdateUserRequest"
                         }
                     }
                 ],
@@ -225,13 +225,13 @@
                         "schema": {
                             "allOf": [
                                 {
-                                    "$ref": "#/definitions/github_com_youyun_go-service-kit_pkg_response.Response"
+                                    "$ref": "#/definitions/github_com_youyun_dms-server-api_pkg_response.Response"
                                 },
                                 {
                                     "type": "object",
                                     "properties": {
                                         "data": {
-                                            "$ref": "#/definitions/github_com_youyun_go-service-kit_modules_user_model.User"
+                                            "$ref": "#/definitions/github_com_youyun_dms-server-api_modules_user_model.User"
                                         }
                                     }
                                 }
@@ -241,7 +241,7 @@
                     "404": {
                         "description": "Not Found",
                         "schema": {
-                            "$ref": "#/definitions/github_com_youyun_go-service-kit_pkg_response.Response"
+                            "$ref": "#/definitions/github_com_youyun_dms-server-api_pkg_response.Response"
                         }
                     }
                 }
@@ -268,13 +268,252 @@
                     "200": {
                         "description": "OK",
                         "schema": {
-                            "$ref": "#/definitions/github_com_youyun_go-service-kit_pkg_response.Response"
+                            "$ref": "#/definitions/github_com_youyun_dms-server-api_pkg_response.Response"
                         }
                     },
                     "404": {
                         "description": "Not Found",
                         "schema": {
-                            "$ref": "#/definitions/github_com_youyun_go-service-kit_pkg_response.Response"
+                            "$ref": "#/definitions/github_com_youyun_dms-server-api_pkg_response.Response"
+                        }
+                    }
+                }
+            }
+        },
+        "/api/v1/devices": {
+            "post": {
+                "tags": [
+                    "device"
+                ],
+                "summary": "创建设备",
+                "description": "创建新设备",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "parameters": [
+                    {
+                        "name": "device",
+                        "in": "body",
+                        "required": true,
+                        "description": "设备信息",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_youyun_dms-server-api_modules_device_model.CreateDeviceRequest"
+                        }
+                    }
+                ],
+                "responses": {
+                    "201": {
+                        "description": "Created",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/github_com_youyun_dms-server-api_pkg_response.Response"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/definitions/github_com_youyun_dms-server-api_modules_device_model.Device"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_youyun_dms-server-api_pkg_response.Response"
+                        }
+                    },
+                    "409": {
+                        "description": "Conflict",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_youyun_dms-server-api_pkg_response.Response"
+                        }
+                    }
+                }
+            },
+            "get": {
+                "tags": [
+                    "device"
+                ],
+                "summary": "分页查询设备列表",
+                "description": "支持按 page/size 分页",
+                "produces": [
+                    "application/json"
+                ],
+                "parameters": [
+                    {
+                        "type": "integer",
+                        "name": "page",
+                        "in": "query",
+                        "description": "页码"
+                    },
+                    {
+                        "type": "integer",
+                        "name": "size",
+                        "in": "query",
+                        "description": "每页数量"
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/github_com_youyun_dms-server-api_pkg_response.Response"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/definitions/github_com_youyun_dms-server-api_modules_device_model.ListDeviceResponse"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    }
+                }
+            }
+        },
+        "/api/v1/devices/{id}": {
+            "get": {
+                "tags": [
+                    "device"
+                ],
+                "summary": "获取单个设备",
+                "description": "按 ID 获取设备",
+                "produces": [
+                    "application/json"
+                ],
+                "parameters": [
+                    {
+                        "type": "integer",
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "description": "ID"
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/github_com_youyun_dms-server-api_pkg_response.Response"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/definitions/github_com_youyun_dms-server-api_modules_device_model.Device"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_youyun_dms-server-api_pkg_response.Response"
+                        }
+                    }
+                }
+            },
+            "put": {
+                "tags": [
+                    "device"
+                ],
+                "summary": "更新设备",
+                "description": "按 ID 更新字段，支持部分更新",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "parameters": [
+                    {
+                        "type": "integer",
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "description": "ID"
+                    },
+                    {
+                        "name": "device",
+                        "in": "body",
+                        "required": true,
+                        "description": "更新字段",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_youyun_dms-server-api_modules_device_model.UpdateDeviceRequest"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/github_com_youyun_dms-server-api_pkg_response.Response"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/definitions/github_com_youyun_dms-server-api_modules_device_model.Device"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_youyun_dms-server-api_pkg_response.Response"
+                        }
+                    }
+                }
+            },
+            "delete": {
+                "tags": [
+                    "device"
+                ],
+                "summary": "删除设备",
+                "description": "按 ID 删除",
+                "produces": [
+                    "application/json"
+                ],
+                "parameters": [
+                    {
+                        "type": "integer",
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "description": "ID"
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_youyun_dms-server-api_pkg_response.Response"
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_youyun_dms-server-api_pkg_response.Response"
                         }
                     }
                 }
@@ -282,7 +521,7 @@
         }
     },
     "definitions": {
-        "github_com_youyun_go-service-kit_modules_user_model.CreateUserRequest": {
+        "github_com_youyun_dms-server-api_modules_user_model.CreateUserRequest": {
             "type": "object",
             "required": [
                 "email",
@@ -297,13 +536,13 @@
                 }
             }
         },
-        "github_com_youyun_go-service-kit_modules_user_model.ListUserResponse": {
+        "github_com_youyun_dms-server-api_modules_user_model.ListUserResponse": {
             "type": "object",
             "properties": {
                 "items": {
                     "type": "array",
                     "items": {
-                        "$ref": "#/definitions/github_com_youyun_go-service-kit_modules_user_model.User"
+                        "$ref": "#/definitions/github_com_youyun_dms-server-api_modules_user_model.User"
                     }
                 },
                 "page": {
@@ -317,7 +556,7 @@
                 }
             }
         },
-        "github_com_youyun_go-service-kit_modules_user_model.UpdateUserRequest": {
+        "github_com_youyun_dms-server-api_modules_user_model.UpdateUserRequest": {
             "type": "object",
             "properties": {
                 "email": {
@@ -328,7 +567,7 @@
                 }
             }
         },
-        "github_com_youyun_go-service-kit_modules_user_model.User": {
+        "github_com_youyun_dms-server-api_modules_user_model.User": {
             "type": "object",
             "properties": {
                 "created_at": {
@@ -348,7 +587,7 @@
                 }
             }
         },
-        "github_com_youyun_go-service-kit_pkg_response.Response": {
+        "github_com_youyun_dms-server-api_pkg_response.Response": {
             "type": "object",
             "properties": {
                 "code": {
@@ -357,6 +596,282 @@
                 "data": {},
                 "message": {
                     "type": "string"
+                }
+            }
+        },
+        "github_com_youyun_dms-server-api_modules_device_model.Device": {
+            "type": "object",
+            "properties": {
+                "id": {
+                    "type": "integer"
+                },
+                "shop_id": {
+                    "type": "integer"
+                },
+                "mid": {
+                    "type": "string"
+                },
+                "device_name": {
+                    "type": "string"
+                },
+                "device_type": {
+                    "type": "string"
+                },
+                "device_mac": {
+                    "type": "string"
+                },
+                "device_password_hash": {
+                    "type": "string"
+                },
+                "production_date": {
+                    "type": "string",
+                    "format": "date-time"
+                },
+                "install_date": {
+                    "type": "string",
+                    "format": "date-time"
+                },
+                "warranty_end_date": {
+                    "type": "string",
+                    "format": "date-time"
+                },
+                "online_status": {
+                    "type": "string"
+                },
+                "client_version": {
+                    "type": "string"
+                },
+                "last_heartbeat_at": {
+                    "type": "string",
+                    "format": "date-time"
+                },
+                "last_login_ip": {
+                    "type": "string"
+                },
+                "latitude": {
+                    "type": "number"
+                },
+                "longitude": {
+                    "type": "number"
+                },
+                "address": {
+                    "type": "string"
+                },
+                "contact_name": {
+                    "type": "string"
+                },
+                "contact_phone": {
+                    "type": "string"
+                },
+                "contact_email": {
+                    "type": "string"
+                },
+                "contact_url": {
+                    "type": "string"
+                },
+                "status": {
+                    "type": "string"
+                },
+                "created_at": {
+                    "type": "string",
+                    "format": "date-time"
+                },
+                "updated_at": {
+                    "type": "string",
+                    "format": "date-time"
+                },
+                "deleted_at": {
+                    "type": "integer"
+                }
+            }
+        },
+        "github_com_youyun_dms-server-api_modules_device_model.CreateDeviceRequest": {
+            "type": "object",
+            "properties": {
+                "shop_id": {
+                    "type": "integer"
+                },
+                "mid": {
+                    "type": "string"
+                },
+                "device_name": {
+                    "type": "string"
+                },
+                "device_type": {
+                    "type": "string"
+                },
+                "device_mac": {
+                    "type": "string"
+                },
+                "device_password_hash": {
+                    "type": "string"
+                },
+                "production_date": {
+                    "type": "string",
+                    "format": "date-time"
+                },
+                "install_date": {
+                    "type": "string",
+                    "format": "date-time"
+                },
+                "warranty_end_date": {
+                    "type": "string",
+                    "format": "date-time"
+                },
+                "online_status": {
+                    "type": "string"
+                },
+                "client_version": {
+                    "type": "string"
+                },
+                "last_heartbeat_at": {
+                    "type": "string",
+                    "format": "date-time"
+                },
+                "last_login_ip": {
+                    "type": "string"
+                },
+                "latitude": {
+                    "type": "number"
+                },
+                "longitude": {
+                    "type": "number"
+                },
+                "address": {
+                    "type": "string"
+                },
+                "contact_name": {
+                    "type": "string"
+                },
+                "contact_phone": {
+                    "type": "string"
+                },
+                "contact_email": {
+                    "type": "string"
+                },
+                "contact_url": {
+                    "type": "string"
+                },
+                "status": {
+                    "type": "string"
+                },
+                "deleted_at": {
+                    "type": "integer"
+                }
+            },
+            "required": [
+                "shop_id",
+                "mid",
+                "device_name",
+                "device_type",
+                "device_mac",
+                "device_password_hash",
+                "online_status",
+                "client_version",
+                "last_login_ip",
+                "latitude",
+                "longitude",
+                "address",
+                "contact_name",
+                "contact_phone",
+                "contact_email",
+                "contact_url",
+                "status",
+                "deleted_at"
+            ]
+        },
+        "github_com_youyun_dms-server-api_modules_device_model.UpdateDeviceRequest": {
+            "type": "object",
+            "properties": {
+                "shop_id": {
+                    "type": "integer"
+                },
+                "mid": {
+                    "type": "string"
+                },
+                "device_name": {
+                    "type": "string"
+                },
+                "device_type": {
+                    "type": "string"
+                },
+                "device_mac": {
+                    "type": "string"
+                },
+                "device_password_hash": {
+                    "type": "string"
+                },
+                "production_date": {
+                    "type": "string",
+                    "format": "date-time"
+                },
+                "install_date": {
+                    "type": "string",
+                    "format": "date-time"
+                },
+                "warranty_end_date": {
+                    "type": "string",
+                    "format": "date-time"
+                },
+                "online_status": {
+                    "type": "string"
+                },
+                "client_version": {
+                    "type": "string"
+                },
+                "last_heartbeat_at": {
+                    "type": "string",
+                    "format": "date-time"
+                },
+                "last_login_ip": {
+                    "type": "string"
+                },
+                "latitude": {
+                    "type": "number"
+                },
+                "longitude": {
+                    "type": "number"
+                },
+                "address": {
+                    "type": "string"
+                },
+                "contact_name": {
+                    "type": "string"
+                },
+                "contact_phone": {
+                    "type": "string"
+                },
+                "contact_email": {
+                    "type": "string"
+                },
+                "contact_url": {
+                    "type": "string"
+                },
+                "status": {
+                    "type": "string"
+                },
+                "deleted_at": {
+                    "type": "integer"
+                }
+            }
+        },
+        "github_com_youyun_dms-server-api_modules_device_model.ListDeviceResponse": {
+            "type": "object",
+            "properties": {
+                "items": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/github_com_youyun_dms-server-api_modules_device_model.Device"
+                    }
+                },
+                "page": {
+                    "type": "integer"
+                },
+                "size": {
+                    "type": "integer"
+                },
+                "total": {
+                    "type": "integer"
                 }
             }
         }

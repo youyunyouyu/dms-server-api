@@ -1,10 +1,10 @@
-# go-service-kit 最终开发任务书
+# dms-server-api 最终开发任务书
 
 请根据本规范开发一个企业级、可复用的 Go 后端脚手架。
 
 ## 一、项目定位
 
-项目名称：go-service-kit
+项目名称：dms-server-api
 
 架构：模块化单体（Modular Monolith）。
 
