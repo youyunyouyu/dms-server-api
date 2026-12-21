@@ -61,8 +61,8 @@ type HTTPOptions struct {
 // LogOptions 日志配置。
 type LogOptions struct {
 	// Mode: "dev" (Console Encoding) 或 "prod" (JSON Encoding)
-	Mode   string `mapstructure:"mode"`
-	Level  string `mapstructure:"level"`
+	Mode  string `mapstructure:"mode"`
+	Level string `mapstructure:"level"`
 	// Addr 非空时启用 Syslog（暂不实现，Phase 1 仅控制台输出）
 	Addr string `mapstructure:"addr"`
 }
@@ -196,7 +196,7 @@ func Load(path string) (*Config, error) {
 
 // setDefaults 为可选字段提供合理默认值。
 func setDefaults(v *viper.Viper) {
-	v.SetDefault("app.name", "go-service-kit")
+	v.SetDefault("app.name", "dms-server-api")
 	v.SetDefault("app.env", "dev")
 	v.SetDefault("app.version", "dev")
 
@@ -228,11 +228,11 @@ func setDefaults(v *viper.Viper) {
 	// Phase 5: Observability 三组件默认全部关闭
 	v.SetDefault("observability.prometheus.enabled", false)
 	v.SetDefault("observability.swagger.enabled", false)
-	v.SetDefault("observability.swagger.title", "go-service-kit API")
+	v.SetDefault("observability.swagger.title", "dms-server-api API")
 	v.SetDefault("observability.swagger.description", "Modular Monolith scaffold")
 	v.SetDefault("observability.swagger.version", "v0.5.0")
 	v.SetDefault("observability.tracing.enabled", false)
-	v.SetDefault("observability.tracing.service_name", "go-service-kit")
+	v.SetDefault("observability.tracing.service_name", "dms-server-api")
 	v.SetDefault("observability.tracing.exporter", "stdout")
 }
 

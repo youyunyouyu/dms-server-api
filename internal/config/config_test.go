@@ -70,7 +70,7 @@ http:
 		t.Fatalf("Load() error = %v", err)
 	}
 
-	if cfg.App.Name != "go-service-kit" {
+	if cfg.App.Name != "dms-server-api" {
 		t.Errorf("default App.Name = %q", cfg.App.Name)
 	}
 	if cfg.Log.Mode != "dev" {

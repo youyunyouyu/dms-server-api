@@ -31,7 +31,7 @@ const docTemplate = `{
                         "schema": {
                             "allOf": [
                                 {
-                                    "$ref": "#/definitions/github_com_youyun_go-service-kit_pkg_response.Response"
+                                    "$ref": "#/definitions/github_com_youyun_dms-server-api_pkg_response.Response"
                                 },
                                 {
                                     "type": "object",
@@ -78,13 +78,13 @@ const docTemplate = `{
                         "schema": {
                             "allOf": [
                                 {
-                                    "$ref": "#/definitions/github_com_youyun_go-service-kit_pkg_response.Response"
+                                    "$ref": "#/definitions/github_com_youyun_dms-server-api_pkg_response.Response"
                                 },
                                 {
                                     "type": "object",
                                     "properties": {
                                         "data": {
-                                            "$ref": "#/definitions/github_com_youyun_go-service-kit_modules_user_model.ListUserResponse"
+                                            "$ref": "#/definitions/github_com_youyun_dms-server-api_modules_user_model.ListUserResponse"
                                         }
                                     }
                                 }
@@ -112,7 +112,7 @@ const docTemplate = `{
                         "in": "body",
                         "required": true,
                         "schema": {
-                            "$ref": "#/definitions/github_com_youyun_go-service-kit_modules_user_model.CreateUserRequest"
+                            "$ref": "#/definitions/github_com_youyun_dms-server-api_modules_user_model.CreateUserRequest"
                         }
                     }
                 ],
@@ -122,13 +122,13 @@ const docTemplate = `{
                         "schema": {
                             "allOf": [
                                 {
-                                    "$ref": "#/definitions/github_com_youyun_go-service-kit_pkg_response.Response"
+                                    "$ref": "#/definitions/github_com_youyun_dms-server-api_pkg_response.Response"
                                 },
                                 {
                                     "type": "object",
                                     "properties": {
                                         "data": {
-                                            "$ref": "#/definitions/github_com_youyun_go-service-kit_modules_user_model.User"
+                                            "$ref": "#/definitions/github_com_youyun_dms-server-api_modules_user_model.User"
                                         }
                                     }
                                 }
@@ -138,13 +138,13 @@ const docTemplate = `{
                     "400": {
                         "description": "Bad Request",
                         "schema": {
-                            "$ref": "#/definitions/github_com_youyun_go-service-kit_pkg_response.Response"
+                            "$ref": "#/definitions/github_com_youyun_dms-server-api_pkg_response.Response"
                         }
                     },
                     "409": {
                         "description": "Conflict",
                         "schema": {
-                            "$ref": "#/definitions/github_com_youyun_go-service-kit_pkg_response.Response"
+                            "$ref": "#/definitions/github_com_youyun_dms-server-api_pkg_response.Response"
                         }
                     }
                 }
@@ -175,13 +175,13 @@ const docTemplate = `{
                         "schema": {
                             "allOf": [
                                 {
-                                    "$ref": "#/definitions/github_com_youyun_go-service-kit_pkg_response.Response"
+                                    "$ref": "#/definitions/github_com_youyun_dms-server-api_pkg_response.Response"
                                 },
                                 {
                                     "type": "object",
                                     "properties": {
                                         "data": {
-                                            "$ref": "#/definitions/github_com_youyun_go-service-kit_modules_user_model.User"
+                                            "$ref": "#/definitions/github_com_youyun_dms-server-api_modules_user_model.User"
                                         }
                                     }
                                 }
@@ -191,7 +191,7 @@ const docTemplate = `{
                     "404": {
                         "description": "Not Found",
                         "schema": {
-                            "$ref": "#/definitions/github_com_youyun_go-service-kit_pkg_response.Response"
+                            "$ref": "#/definitions/github_com_youyun_dms-server-api_pkg_response.Response"
                         }
                     }
                 }
@@ -222,7 +222,7 @@ const docTemplate = `{
                         "in": "body",
                         "required": true,
                         "schema": {
-                            "$ref": "#/definitions/github_com_youyun_go-service-kit_modules_user_model.UpdateUserRequest"
+                            "$ref": "#/definitions/github_com_youyun_dms-server-api_modules_user_model.UpdateUserRequest"
                         }
                     }
                 ],
@@ -232,13 +232,13 @@ const docTemplate = `{
                         "schema": {
                             "allOf": [
                                 {
-                                    "$ref": "#/definitions/github_com_youyun_go-service-kit_pkg_response.Response"
+                                    "$ref": "#/definitions/github_com_youyun_dms-server-api_pkg_response.Response"
                                 },
                                 {
                                     "type": "object",
                                     "properties": {
                                         "data": {
-                                            "$ref": "#/definitions/github_com_youyun_go-service-kit_modules_user_model.User"
+                                            "$ref": "#/definitions/github_com_youyun_dms-server-api_modules_user_model.User"
                                         }
                                     }
                                 }
@@ -248,7 +248,7 @@ const docTemplate = `{
                     "404": {
                         "description": "Not Found",
                         "schema": {
-                            "$ref": "#/definitions/github_com_youyun_go-service-kit_pkg_response.Response"
+                            "$ref": "#/definitions/github_com_youyun_dms-server-api_pkg_response.Response"
                         }
                     }
                 }
@@ -275,13 +275,13 @@ const docTemplate = `{
                     "200": {
                         "description": "OK",
                         "schema": {
-                            "$ref": "#/definitions/github_com_youyun_go-service-kit_pkg_response.Response"
+                            "$ref": "#/definitions/github_com_youyun_dms-server-api_pkg_response.Response"
                         }
                     },
                     "404": {
                         "description": "Not Found",
                         "schema": {
-                            "$ref": "#/definitions/github_com_youyun_go-service-kit_pkg_response.Response"
+                            "$ref": "#/definitions/github_com_youyun_dms-server-api_pkg_response.Response"
                         }
                     }
                 }
@@ -289,7 +289,7 @@ const docTemplate = `{
         }
     },
     "definitions": {
-        "github_com_youyun_go-service-kit_modules_user_model.CreateUserRequest": {
+        "github_com_youyun_dms-server-api_modules_user_model.CreateUserRequest": {
             "type": "object",
             "required": [
                 "email",
@@ -304,13 +304,13 @@ const docTemplate = `{
                 }
             }
         },
-        "github_com_youyun_go-service-kit_modules_user_model.ListUserResponse": {
+        "github_com_youyun_dms-server-api_modules_user_model.ListUserResponse": {
             "type": "object",
             "properties": {
                 "items": {
                     "type": "array",
                     "items": {
-                        "$ref": "#/definitions/github_com_youyun_go-service-kit_modules_user_model.User"
+                        "$ref": "#/definitions/github_com_youyun_dms-server-api_modules_user_model.User"
                     }
                 },
                 "page": {
@@ -324,7 +324,7 @@ const docTemplate = `{
                 }
             }
         },
-        "github_com_youyun_go-service-kit_modules_user_model.UpdateUserRequest": {
+        "github_com_youyun_dms-server-api_modules_user_model.UpdateUserRequest": {
             "type": "object",
             "properties": {
                 "email": {
@@ -335,7 +335,7 @@ const docTemplate = `{
                 }
             }
         },
-        "github_com_youyun_go-service-kit_modules_user_model.User": {
+        "github_com_youyun_dms-server-api_modules_user_model.User": {
             "type": "object",
             "properties": {
                 "created_at": {
@@ -355,7 +355,7 @@ const docTemplate = `{
                 }
             }
         },
-        "github_com_youyun_go-service-kit_pkg_response.Response": {
+        "github_com_youyun_dms-server-api_pkg_response.Response": {
             "type": "object",
             "properties": {
                 "code": {
@@ -376,7 +376,7 @@ var SwaggerInfo = &swag.Spec{
 	Host:             "",
 	BasePath:         "/api/v1",
 	Schemes:          []string{},
-	Title:            "go-service-kit API",
+	Title:            "dms-server-api API",
 	Description:      "Modular Monolith scaffold — 示例业务模块包含 system 和 user。",
 	InfoInstanceName: "swagger",
 	SwaggerTemplate:  docTemplate,

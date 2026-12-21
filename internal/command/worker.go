@@ -12,22 +12,23 @@ import (
 	sdktrace "go.opentelemetry.io/otel/sdk/trace"
 	"go.uber.org/zap"
 
-	"github.com/youyun/go-service-kit/internal/config"
-	"github.com/youyun/go-service-kit/internal/db"
-	"github.com/youyun/go-service-kit/internal/logger"
-	"github.com/youyun/go-service-kit/internal/observability"
-	goredis "github.com/youyun/go-service-kit/internal/redis"
-	"github.com/youyun/go-service-kit/internal/worker"
+	"github.com/youyun/dms-server-api/internal/config"
+	"github.com/youyun/dms-server-api/internal/db"
+	"github.com/youyun/dms-server-api/internal/logger"
+	"github.com/youyun/dms-server-api/internal/observability"
+	goredis "github.com/youyun/dms-server-api/internal/redis"
+	"github.com/youyun/dms-server-api/internal/worker"
 )
 
 // newWorkerCmd 返回 worker 子命令实现。
 //
 // 启动链路（与 serve 共享基础设施初始化）：
 //  1. Load Config → 2. New Logger → 3. New DB(可选) → 4. New Redis(可选)
-//  → 5. New Worker → 6. 注册示例 TaskHandler → 7. 监听信号 → 8. Run
+//     → 5. New Worker → 6. 注册示例 TaskHandler → 7. 监听信号 → 8. Run
 //
 // 优雅关闭顺序（反向，与 serve 一致）：
-//   Worker → Redis → DB → Logger
+//
+//	Worker → Redis → DB → Logger
 func newWorkerCmd() *cobra.Command {
 	return &cobra.Command{
 		Use:   "worker",

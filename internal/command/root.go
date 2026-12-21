@@ -14,9 +14,9 @@ var configPath string
 // 版本变量由 main() 通过 ldflags 注入并传入此处。
 func NewRootCmd(version, commit, buildTime string) *cobra.Command {
 	root := &cobra.Command{
-		Use:   "go-service-kit",
-		Short: "go-service-kit - 企业级 Go 后端脚手架",
-		Long: `go-service-kit 是一个模块化单体 (Modular Monolith) 脚手架，
+		Use:   "dms-server-api",
+		Short: "dms-server-api - 企业级 Go 后端脚手架",
+		Long: `dms-server-api 是一个模块化单体 (Modular Monolith) 脚手架，
 通过 Cobra 子命令驱动 serve / worker / consumer 三种运行模式。`,
 		SilenceUsage:  true,
 		SilenceErrors: true,

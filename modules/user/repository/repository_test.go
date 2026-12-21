@@ -9,7 +9,7 @@ import (
 	"github.com/glebarez/sqlite"
 	"gorm.io/gorm"
 
-	"github.com/youyun/go-service-kit/modules/user/model"
+	"github.com/youyun/dms-server-api/modules/user/model"
 )
 
 // testDB 返回一个 sqlite 内存 DB，自动 migrate users 表。

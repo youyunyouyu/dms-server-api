@@ -15,7 +15,7 @@ import (
 	"go.uber.org/zap"
 	"go.uber.org/zap/zapcore"
 
-	"github.com/youyun/go-service-kit/internal/config"
+	"github.com/youyun/dms-server-api/internal/config"
 )
 
 // New 根据 LogOptions 构造一个 *zap.Logger。

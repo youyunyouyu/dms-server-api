@@ -13,7 +13,7 @@ import (
 	"runtime/debug"
 	"time"
 
-	"github.com/youyun/go-service-kit/internal/db"
+	"github.com/youyun/dms-server-api/internal/db"
 )
 
 // SystemInfo 是 GET /api/v1/system/info 的返回结构，纯数据结构。
@@ -27,9 +27,9 @@ type SystemInfo struct {
 
 // Service 封装 system 模块的业务逻辑。
 type Service struct {
-	db       *db.DB
-	version  string
-	startAt  time.Time
+	db      *db.DB
+	version string
+	startAt time.Time
 }
 
 // New 通过构造函数注入 DB 和版本号。db 可以为 nil。

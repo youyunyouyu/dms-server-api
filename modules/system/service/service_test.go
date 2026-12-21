@@ -5,7 +5,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/youyun/go-service-kit/internal/db"
+	"github.com/youyun/dms-server-api/internal/db"
 )
 
 // TestSystemGetInfo_DBDisabled 验证 DB 为 nil 时 db_status = "disabled"。

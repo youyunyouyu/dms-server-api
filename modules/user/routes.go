@@ -9,16 +9,17 @@
 //	routes.go    RegisterRoutes 将 Handler 绑定到 Gin Engine
 //
 // 依赖方向：handler → service → repository → db.DB
-//         每层都通过构造函数接收下层依赖，无全局单例。
+//
+//	每层都通过构造函数接收下层依赖，无全局单例。
 package user
 
 import (
 	"github.com/gin-gonic/gin"
 	"gorm.io/gorm"
 
-	"github.com/youyun/go-service-kit/modules/user/handler"
-	"github.com/youyun/go-service-kit/modules/user/repository"
-	"github.com/youyun/go-service-kit/modules/user/service"
+	"github.com/youyun/dms-server-api/modules/user/handler"
+	"github.com/youyun/dms-server-api/modules/user/repository"
+	"github.com/youyun/dms-server-api/modules/user/service"
 )
 
 // RegisterRoutes 按 Handler → Service → Repository 组装 user 模块并注册路由。

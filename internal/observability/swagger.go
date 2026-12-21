@@ -6,7 +6,7 @@ import (
 	ginSwagger "github.com/swaggo/gin-swagger"
 
 	// docs 是 swag 生成的包（项目根目录执行 `swag init` 后生成）。
-	_ "github.com/youyun/go-service-kit/docs"
+	_ "github.com/youyun/dms-server-api/docs"
 )
 
 // RegisterSwaggerRoutes 在 Gin Engine 上注册 Swagger UI 和 JSON schema 路由。

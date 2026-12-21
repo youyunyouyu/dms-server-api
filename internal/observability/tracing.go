@@ -10,7 +10,7 @@ import (
 	sdktrace "go.opentelemetry.io/otel/sdk/trace"
 	"go.opentelemetry.io/otel/trace"
 
-	"github.com/youyun/go-service-kit/internal/config"
+	"github.com/youyun/dms-server-api/internal/config"
 )
 
 // NewTracerProvider 构造 TracerProvider。

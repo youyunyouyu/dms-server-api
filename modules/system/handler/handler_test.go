@@ -9,9 +9,9 @@ import (
 
 	"github.com/gin-gonic/gin"
 
-	systemhandler "github.com/youyun/go-service-kit/modules/system/handler"
-	"github.com/youyun/go-service-kit/modules/system/service"
-	"github.com/youyun/go-service-kit/pkg/response"
+	systemhandler "github.com/youyun/dms-server-api/modules/system/handler"
+	"github.com/youyun/dms-server-api/modules/system/service"
+	"github.com/youyun/dms-server-api/pkg/response"
 )
 
 func TestSystemInfoHandler_DBDisabled(t *testing.T) {

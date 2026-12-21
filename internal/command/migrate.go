@@ -5,8 +5,8 @@ import (
 
 	"github.com/spf13/cobra"
 
-	"github.com/youyun/go-service-kit/internal/config"
-	migratepkg "github.com/youyun/go-service-kit/internal/migrate"
+	"github.com/youyun/dms-server-api/internal/config"
+	migratepkg "github.com/youyun/dms-server-api/internal/migrate"
 )
 
 // newMigrateCmd 返回 migrate 子命令，用于执行 SQL Migration。

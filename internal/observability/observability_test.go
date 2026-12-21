@@ -11,7 +11,7 @@ import (
 	"github.com/gin-gonic/gin"
 	"github.com/prometheus/client_golang/prometheus"
 
-	"github.com/youyun/go-service-kit/internal/config"
+	"github.com/youyun/dms-server-api/internal/config"
 )
 
 func TestMetricsMiddleware_Collects(t *testing.T) {
@@ -112,12 +112,12 @@ func TestMetricsMiddleware_NoGlobalLeak(t *testing.T) {
 
 func TestItoa(t *testing.T) {
 	cases := map[int]string{
-		0:    "0",
-		1:    "1",
-		42:   "42",
-		100:  "100",
-		-1:   "-1",
-		-42:  "-42",
+		0:   "0",
+		1:   "1",
+		42:  "42",
+		100: "100",
+		-1:  "-1",
+		-42: "-42",
 	}
 	for in, want := range cases {
 		got := itoa(in)
@@ -138,7 +138,7 @@ func TestNewTracerProvider_Stdout(t *testing.T) {
 	tp, err := NewTracerProvider(config.TracingConfig{
 		Enabled:     true,
 		ServiceName: "test-svc",
-		Exporter:     "stdout",
+		Exporter:    "stdout",
 	})
 	if err != nil {
 		t.Fatalf("NewTracerProvider(stdout) error: %v", err)

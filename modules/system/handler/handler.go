@@ -6,8 +6,8 @@ import (
 
 	"github.com/gin-gonic/gin"
 
-	"github.com/youyun/go-service-kit/modules/system/service"
-	"github.com/youyun/go-service-kit/pkg/response"
+	"github.com/youyun/dms-server-api/modules/system/service"
+	"github.com/youyun/dms-server-api/pkg/response"
 )
 
 // Handler 封装 system 模块的所有 HTTP Handler。

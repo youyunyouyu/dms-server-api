@@ -14,9 +14,9 @@ package system
 import (
 	"github.com/gin-gonic/gin"
 
-	"github.com/youyun/go-service-kit/internal/db"
-	"github.com/youyun/go-service-kit/modules/system/handler"
-	"github.com/youyun/go-service-kit/modules/system/service"
+	"github.com/youyun/dms-server-api/internal/db"
+	"github.com/youyun/dms-server-api/modules/system/handler"
+	"github.com/youyun/dms-server-api/modules/system/service"
 )
 
 // RegisterRoutes 组装 system 模块并注册路由。

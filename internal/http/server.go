@@ -20,10 +20,10 @@ import (
 	"github.com/google/uuid"
 	"go.uber.org/zap"
 
-	"github.com/youyun/go-service-kit/internal/config"
-	"github.com/youyun/go-service-kit/internal/db"
-	"github.com/youyun/go-service-kit/internal/redis"
-	"github.com/youyun/go-service-kit/pkg/response"
+	"github.com/youyun/dms-server-api/internal/config"
+	"github.com/youyun/dms-server-api/internal/db"
+	"github.com/youyun/dms-server-api/internal/redis"
+	"github.com/youyun/dms-server-api/pkg/response"
 )
 
 // Server 封装 Gin Engine 和标准库 http.Server。
