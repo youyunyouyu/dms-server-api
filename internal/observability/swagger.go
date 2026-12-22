@@ -9,9 +9,12 @@ import (
 	swaggerFiles "github.com/swaggo/files"
 	ginSwagger "github.com/swaggo/gin-swagger"
 
-	// docs 是 swag 生成的包（项目根目录执行 `swag init` 后生成）。
-	_ "github.com/youyun/dms-server-api/docs"
+	// docs/swagger 是 swag 生成的包（项目根目录执行 `make swagger-all` 后生成）。
+	_ "github.com/youyun/dms-server-api/docs/swagger"
 )
+
+// SwaggerDocsDir 是 Swagger 文档根目录（swag init 的输出目录 + 拆分后的子文档目录）。
+const SwaggerDocsDir = "docs/swagger"
 
 // RegisterSwaggerRoutes 在 Gin Engine 上注册完整 Swagger UI 端点。
 //
@@ -20,7 +23,7 @@ import (
 //   - /docs/index.html → Swagger UI（加载根目录 doc.json）
 //   - /docs/doc.json  → Swagger JSON schema（swag init 生成的完整总览）
 //
-// 前置条件：必须已经在项目根目录执行过 `swag init` 生成 docs/ 包。
+// 前置条件：必须已经在项目根目录执行过 `swag init --output docs/swagger` 生成 docs/swagger 包。
 func RegisterSwaggerRoutes(engine *gin.Engine) {
 	fullURL := ginSwagger.URL("/docs/doc.json")
 	engine.GET("/docs", func(c *gin.Context) {
@@ -43,7 +46,7 @@ func RegisterSwaggerRoutes(engine *gin.Engine) {
 //   - 其余请求交给 Swagger UI 静态资源处理器
 //
 // 前置条件：必须执行过 `make swagger-all`，让 split 工具生成
-// docs/{platform,merchant,device,openapi}/swagger.json。
+// docs/swagger/{platform,merchant,device,openapi}/swagger.json。
 // 如果拆分后的文件不存在，对应那套路由不会注册。
 func RegisterSplitSwaggerRoutes(engine *gin.Engine, docsDir string) {
 	subDocs := []struct {

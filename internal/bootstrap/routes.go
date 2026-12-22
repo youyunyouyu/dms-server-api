@@ -62,7 +62,7 @@ func RegisterRoutes(deps *Dependencies, mode string) {
 	// Swagger 在业务路由后注册，避免与业务前缀冲突
 	if deps.Cfg.Observability.Swagger.Enabled {
 		observability.RegisterSwaggerRoutes(engine)
-		observability.RegisterSplitSwaggerRoutes(engine, "docs")
+		observability.RegisterSplitSwaggerRoutes(engine, observability.SwaggerDocsDir)
 		deps.Logger.Info("swagger docs enabled at /docs + 4 split docs under /docs-split/{platform,merchant,device,openapi}")
 	}
 

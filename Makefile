@@ -61,13 +61,13 @@ vulncheck:
 
 # ---- Swagger ----
 
-# 统一入口：先生成完整 swagger.json，再拆分 4 份子文档到 docs/<name>/swagger.json
+# 统一入口：先生成完整 swagger.json，再拆分 4 份子文档到 docs/swagger/<name>/swagger.json
 #浏览器访问 文档 `http://localhost:8080/docs` 完整总览
 #`http://localhost:8080/docs-split/platform` Platform 
 #`http://localhost:8080/docs-split/merchant` Merchant
 #`http://localhost:8080/docs-split/device` Device 
 #`http://localhost:8080/docs-split/openapi` Open
-SWAGGER_ROOT := docs
+SWAGGER_ROOT := docs/swagger
 
 swagger-all:
 	@swag init --generalInfo cmd/service/main.go --output $(SWAGGER_ROOT) --parseDependency --parseInternal

@@ -7,7 +7,7 @@
 #   make vet            go vet
 #   make lint           golangci-lint run
 #   make vulncheck      govulncheck ./...
-#   make swagger        swag init 重新生成 docs/
+#   make swagger        swag init 重新生成 docs/swagger/ 并拆分 4 份子文档
 #   make docker-build   构建 Docker 镜像
 #   make docker-up      docker compose up -d
 #   make docker-down    docker compose down
@@ -47,7 +47,8 @@ vulncheck:
 	govulncheck ./...
 
 swagger:
-	swag init --generalInfo cmd/service/main.go --output docs --parseDependency --parseInternal
+	swag init --generalInfo cmd/service/main.go --output docs/swagger --parseDependency --parseInternal
+	go run cmd/swagger-split/main.go --input docs/swagger/swagger.json --output docs/swagger
 
 version:
 	@echo "version: $(BUILD_VERSION)"

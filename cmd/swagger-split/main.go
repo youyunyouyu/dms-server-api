@@ -4,8 +4,8 @@
 // 用法：
 //
 //	go run cmd/swagger-split/main.go \
-//	    --input docs/swagger.json \
-//	    --output docs \
+//	    --input docs/swagger/swagger.json \
+//	    --output docs/swagger \
 //	    [--only platform|merchant|device|openapi]
 //
 // 拆分规则（路径前缀 → 文档）：
@@ -104,8 +104,8 @@ var docSpecs = []docSpec{
 // ------------------------------------------------------------------
 
 func main() {
-	input := flag.String("input", "docs/swagger.json", "swag init 生成的完整 swagger.json 路径")
-	output := flag.String("output", "docs", "输出目录")
+	input := flag.String("input", "docs/swagger/swagger.json", "swag init 生成的完整 swagger.json 路径")
+	output := flag.String("output", "docs/swagger", "输出目录")
 	only := flag.String("only", "", "只生成指定名称的文档（platform|merchant|device|openapi）；留空则生成全部")
 	flag.Parse()
 
@@ -242,7 +242,7 @@ func writeDoc(full SwaggerDoc, spec *docSpec, paths map[string]any, outputDir st
 		log.Fatalf("写入 %s 失败: %v", jsonPath, err)
 	}
 
-	// 同步更新 docs/<name>/docs.go 中对应的 SwaggerInfo 元数据
+	// 同步更新 docs/swagger/<name>/docs.go 中对应的 SwaggerInfo 元数据
 	updateSwaggerInfo(spec, subDir)
 
 	pathCount := len(paths)
@@ -343,15 +343,15 @@ func findSpec(specs []docSpec, name string) *docSpec {
 // 这是一个尽力而为的辅助逻辑——核心产物是 swagger.json，docs.go 仅用于
 // Swagger UI 在编译时被 import 进二进制时提供正确的 Info 元数据。
 func updateSwaggerInfo(spec *docSpec, dir string) {
-	// swag init --output docs/platform 会生成 docs.go（包含 SwaggerInfo）
+	// swag init --output docs/swagger/platform 会生成 docs.go（包含 SwaggerInfo）
 	// 拆分工具不负责生成这个文件——那是 swag init 的工作。
 	// 这里只打印一条提示，让调用方知道后续应该跑 swag init 到该目录。
 	//
-	// NOTE: 目前 Makefile 里跑 swag init 到 docs/ 根目录（统一元数据），
+	// NOTE: 目前 Makefile 里跑 swag init 到 docs/swagger 根目录（统一元数据），
 	// 拆分工具把完整 swagger.json 拆成 4 份 json 子文档，运行时 Swagger UI
 	// 通过 URL 参数指向对应的 swagger.json 即可。
 	// 所以 docs.go 不需要按拆分后的值修改——它只是 swagger.json 的 Go embed 版本。
 	_ = spec
 	_ = dir
-	fmt.Fprintf(os.Stderr, "  (提示：如需编译时嵌入 %s SwaggerInfo，请先执行 `swag init --output docs/%s`)\n", spec.Title, spec.Name)
+	fmt.Fprintf(os.Stderr, "  (提示：如需编译时嵌入 %s SwaggerInfo，请先执行 `swag init --output docs/swagger/%s`)\n", spec.Title, spec.Name)
 }
