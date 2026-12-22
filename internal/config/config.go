@@ -37,6 +37,9 @@ type Config struct {
 	// JWT 配置（Phase 3 新增）
 	JWT JWTOptions `mapstructure:"jwt"`
 
+	// 设备认证配置（设备身份注册与认证系统新增）
+	DeviceAuth DeviceAuthOptions `mapstructure:"device_auth"`
+
 	// Observability 配置（Phase 5 新增）
 	Observability ObservabilityConfig `mapstructure:"observability"`
 }
@@ -125,6 +128,17 @@ type JWTOptions struct {
 	AccessTTL time.Duration `mapstructure:"access_ttl"`
 	// RefreshTTL Refresh Token 有效期，默认 7d。
 	RefreshTTL time.Duration `mapstructure:"refresh_ttl"`
+}
+
+// DeviceAuthOptions 设备身份认证配置。
+//
+// ChallengeTTL 是 Redis 中一次性 nonce 的有效期；
+// TokenTTL 是设备专用 JWT 的有效期（独立于 jwt.access_ttl）。
+type DeviceAuthOptions struct {
+	// ChallengeTTL Challenge 有效期，默认 60s。
+	ChallengeTTL time.Duration `mapstructure:"challenge_ttl"`
+	// TokenTTL 设备 Token 有效期，默认 1h。
+	TokenTTL time.Duration `mapstructure:"token_ttl"`
 }
 
 // ObservabilityConfig 可观测性配置（Phase 5 新增）。
@@ -246,6 +260,10 @@ func setDefaults(v *viper.Viper) {
 	v.SetDefault("jwt.access_ttl", "2h")
 	v.SetDefault("jwt.refresh_ttl", "168h") // 7d
 
+	// 设备身份认证默认值
+	v.SetDefault("device_auth.challenge_ttl", "60s")
+	v.SetDefault("device_auth.token_ttl", "1h")
+
 	// Phase 5: Observability 三组件默认全部关闭
 	v.SetDefault("observability.prometheus.enabled", false)
 	v.SetDefault("observability.swagger.enabled", false)
@@ -280,6 +298,14 @@ func (c *Config) Validate() error {
 		if c.Redis.Addr == "" {
 			return fmt.Errorf("redis.addr is required when redis.enabled=true")
 		}
+	}
+
+	// 设备认证 TTL 必须为正数，避免签发立即过期的 Token 或永久 Challenge
+	if c.DeviceAuth.ChallengeTTL <= 0 {
+		return fmt.Errorf("device_auth.challenge_ttl must be positive")
+	}
+	if c.DeviceAuth.TokenTTL <= 0 {
+		return fmt.Errorf("device_auth.token_ttl must be positive")
 	}
 	return nil
 }

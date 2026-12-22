@@ -191,6 +191,11 @@ func classifyPaths(paths map[string]any, specs []docSpec) map[string]map[string]
 
 // writeDoc 根据 spec 从 full 中裁剪出一份独立 Swagger 文档并写入 output/<name>/swagger.json。
 func writeDoc(full SwaggerDoc, spec *docSpec, paths map[string]any, outputDir string) {
+	// Swagger UI 会把 basePath 与 paths 的 key 拼接成最终请求 URL，
+	// 因此必须先把 paths key 上的 basePath 前缀去掉，否则会出现
+	// /api/device/v1/api/device/v1/auth/challenge 这样的重复前缀。
+	paths = stripBasePath(paths, spec.BasePath)
+
 	// 收集这份文档中被 paths 引用的所有 schema / parameter / response / security
 	refs := collectRefs(paths, full)
 
@@ -247,6 +252,31 @@ func writeDoc(full SwaggerDoc, spec *docSpec, paths map[string]any, outputDir st
 
 	pathCount := len(paths)
 	log.Printf("[OK] %s → %s（%d 条 path）", spec.Title, jsonPath, pathCount)
+}
+
+// stripBasePath 去掉 paths key 上的 basePath 前缀，使其成为相对路径。
+//
+// 例如 basePath 为 /api/device/v1 时：
+//
+//	/api/device/v1/auth/challenge → /auth/challenge
+//
+// 若去掉前缀后为空（path 恰好等于 basePath），则替换为 "/"。
+func stripBasePath(paths map[string]any, basePath string) map[string]any {
+	if basePath == "" || basePath == "/" {
+		return paths
+	}
+	result := make(map[string]any, len(paths))
+	for p, v := range paths {
+		stripped := p
+		if strings.HasPrefix(p, basePath) {
+			stripped = strings.TrimPrefix(p, basePath)
+			if stripped == "" {
+				stripped = "/"
+			}
+		}
+		result[stripped] = v
+	}
+	return result
 }
 
 // buildInfo 构造每份文档的 info 对象。

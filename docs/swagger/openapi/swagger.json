@@ -7,7 +7,7 @@
   },
   "basePath": "/open",
   "paths": {
-    "/open/oauth/token": {
+    "/oauth/token": {
       "post": {
         "consumes": [
           "application/json"
@@ -71,7 +71,7 @@
         ]
       }
     },
-    "/open/v1/devices": {
+    "/v1/devices": {
       "get": {
         "description": "第三方应用查询自己授权范围内的设备列表（需 scope: devices:read）。",
         "produces": [
@@ -116,7 +116,7 @@
         ]
       }
     },
-    "/open/v1/devices/{id}": {
+    "/v1/devices/{id}": {
       "get": {
         "description": "第三方应用查询单个设备详情（需 scope: devices:read）。",
         "parameters": [
@@ -173,7 +173,7 @@
         ]
       }
     },
-    "/open/v1/devices/{id}/commands": {
+    "/v1/devices/{id}/commands": {
       "post": {
         "consumes": [
           "application/json"
@@ -233,7 +233,7 @@
         ]
       }
     },
-    "/open/v1/devices/{id}/status": {
+    "/v1/devices/{id}/status": {
       "get": {
         "description": "第三方应用查询设备当前在线状态（需 scope: devices:read）。",
         "parameters": [
@@ -284,7 +284,7 @@
         ]
       }
     },
-    "/open/v1/orders": {
+    "/v1/orders": {
       "get": {
         "description": "第三方应用查询自己授权范围内的订单列表（需 scope: orders:read）。",
         "produces": [
@@ -329,7 +329,7 @@
         ]
       }
     },
-    "/open/v1/orders/{id}": {
+    "/v1/orders/{id}": {
       "get": {
         "description": "第三方应用查询单个订单详情（需 scope: orders:read）。",
         "parameters": [

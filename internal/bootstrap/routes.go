@@ -13,6 +13,8 @@
 package bootstrap
 
 import (
+	"strings"
+
 	"go.uber.org/zap"
 
 	devicev1 "github.com/youyun/dms-server-api/api/device/v1"
@@ -40,30 +42,37 @@ func RegisterRoutes(deps *Dependencies, mode string) {
 
 	switch mode {
 	case "platform":
-		platformv1.RegisterRoutes(engine, deps.DB, deps.JWT)
+		platformv1.RegisterRoutes(engine, deps.DB, deps.JWT, deps.Redis, deps.Logger, deps.Cfg.DeviceAuth)
 	case "merchant":
 		merchantv1.RegisterRoutes(engine, deps.DB, deps.JWT)
 	case "device":
-		devicev1.RegisterRoutes(engine, deps.DB, deps.JWT)
+		devicev1.RegisterRoutes(engine, deps.DB, deps.JWT, deps.Redis, deps.Logger, deps.Cfg.DeviceAuth)
 	case "openapi":
 		openapi.RegisterRoutes(engine, deps.JWT)
 		openauth.RegisterRoutes(engine, deps.JWT)
 	case "backend":
-		platformv1.RegisterRoutes(engine, deps.DB, deps.JWT)
+		platformv1.RegisterRoutes(engine, deps.DB, deps.JWT, deps.Redis, deps.Logger, deps.Cfg.DeviceAuth)
 		merchantv1.RegisterRoutes(engine, deps.DB, deps.JWT)
 	default: // "all" 或未知值
-		platformv1.RegisterRoutes(engine, deps.DB, deps.JWT)
+		platformv1.RegisterRoutes(engine, deps.DB, deps.JWT, deps.Redis, deps.Logger, deps.Cfg.DeviceAuth)
 		merchantv1.RegisterRoutes(engine, deps.DB, deps.JWT)
-		devicev1.RegisterRoutes(engine, deps.DB, deps.JWT)
+		devicev1.RegisterRoutes(engine, deps.DB, deps.JWT, deps.Redis, deps.Logger, deps.Cfg.DeviceAuth)
 		openapi.RegisterRoutes(engine, deps.JWT)
 		openauth.RegisterRoutes(engine, deps.JWT)
 	}
 
 	// Swagger 在业务路由后注册，避免与业务前缀冲突
 	if deps.Cfg.Observability.Swagger.Enabled {
-		observability.RegisterSwaggerRoutes(engine)
-		observability.RegisterSplitSwaggerRoutes(engine, observability.SwaggerDocsDir)
-		deps.Logger.Info("swagger docs enabled at /docs + 4 split docs under /docs-split/{platform,merchant,device,openapi}")
+		observability.RegisterSwaggerRoutes(engine, deps.Logger)
+		observability.RegisterSplitSwaggerRoutes(engine, observability.SwaggerDocsDir, deps.Logger)
+
+		// 打印实际注册成功的 Swagger 相关路由，便于排查 404。
+		var swaggerRoutes []string
+		for _, r := range engine.Routes() {
+			if strings.HasPrefix(r.Path, "/docs") {
+				swaggerRoutes = append(swaggerRoutes, r.Method+" "+r.Path)
+			}
+		}
 	}
 
 	deps.Logger.Info("API routes registered", zap.String("mode", mode))

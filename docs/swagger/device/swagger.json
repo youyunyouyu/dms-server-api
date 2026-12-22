@@ -7,7 +7,71 @@
   },
   "basePath": "/api/device/v1",
   "paths": {
-    "/api/device/v1/auth/login": {
+    "/auth/challenge": {
+      "post": {
+        "consumes": [
+          "application/json"
+        ],
+        "description": "下发一次性 nonce，Redis 保存 mid / key_id / purpose 绑定信息，TTL 默认 60s。",
+        "parameters": [
+          {
+            "description": "Challenge 请求",
+            "in": "body",
+            "name": "req",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/github_com_youyun_dms-server-api_modules_deviceidentity_model.ChallengeRequest"
+            }
+          }
+        ],
+        "produces": [
+          "application/json"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "allOf": [
+                {
+                  "$ref": "#/definitions/github_com_youyun_dms-server-api_pkg_response.Response"
+                },
+                {
+                  "properties": {
+                    "data": {
+                      "$ref": "#/definitions/github_com_youyun_dms-server-api_modules_deviceidentity_model.ChallengeResponse"
+                    }
+                  },
+                  "type": "object"
+                }
+              ]
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "schema": {
+              "$ref": "#/definitions/github_com_youyun_dms-server-api_pkg_response.Response"
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "schema": {
+              "$ref": "#/definitions/github_com_youyun_dms-server-api_pkg_response.Response"
+            }
+          },
+          "503": {
+            "description": "Service Unavailable",
+            "schema": {
+              "$ref": "#/definitions/github_com_youyun_dms-server-api_pkg_response.Response"
+            }
+          }
+        },
+        "summary": "获取设备认证 Challenge",
+        "tags": [
+          "device-identity"
+        ]
+      }
+    },
+    "/auth/login": {
       "post": {
         "consumes": [
           "application/json"
@@ -77,7 +141,7 @@
         ]
       }
     },
-    "/api/device/v1/auth/logout": {
+    "/auth/logout": {
       "post": {
         "description": "使当前设备 Token 失效。",
         "produces": [
@@ -103,7 +167,7 @@
         ]
       }
     },
-    "/api/device/v1/auth/refresh": {
+    "/auth/refresh": {
       "post": {
         "consumes": [
           "application/json"
@@ -161,7 +225,71 @@
         ]
       }
     },
-    "/api/device/v1/config": {
+    "/auth/verify": {
+      "post": {
+        "consumes": [
+          "application/json"
+        ],
+        "description": "验证 Ed25519 签名后原子消费 Challenge，签发 device-api audience 的 Token。",
+        "parameters": [
+          {
+            "description": "验签请求",
+            "in": "body",
+            "name": "req",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/github_com_youyun_dms-server-api_modules_deviceidentity_model.VerifyRequest"
+            }
+          }
+        ],
+        "produces": [
+          "application/json"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "allOf": [
+                {
+                  "$ref": "#/definitions/github_com_youyun_dms-server-api_pkg_response.Response"
+                },
+                {
+                  "properties": {
+                    "data": {
+                      "$ref": "#/definitions/github_com_youyun_dms-server-api_modules_deviceidentity_model.VerifyResponse"
+                    }
+                  },
+                  "type": "object"
+                }
+              ]
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "schema": {
+              "$ref": "#/definitions/github_com_youyun_dms-server-api_pkg_response.Response"
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "schema": {
+              "$ref": "#/definitions/github_com_youyun_dms-server-api_pkg_response.Response"
+            }
+          },
+          "503": {
+            "description": "Service Unavailable",
+            "schema": {
+              "$ref": "#/definitions/github_com_youyun_dms-server-api_pkg_response.Response"
+            }
+          }
+        },
+        "summary": "提交签名换取设备 JWT",
+        "tags": [
+          "device-identity"
+        ]
+      }
+    },
+    "/config": {
       "get": {
         "description": "设备拉取最新配置（幂等）。",
         "produces": [
@@ -199,7 +327,7 @@
         ]
       }
     },
-    "/api/device/v1/config/ack": {
+    "/config/ack": {
       "post": {
         "consumes": [
           "application/json"
@@ -245,7 +373,71 @@
         ]
       }
     },
-    "/api/device/v1/events": {
+    "/enroll": {
+      "post": {
+        "consumes": [
+          "application/json"
+        ],
+        "description": "一次性激活码 + Ed25519 公钥注册设备，返回 MID 与 key_id（不返回长期令牌）。",
+        "parameters": [
+          {
+            "description": "注册请求",
+            "in": "body",
+            "name": "req",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/github_com_youyun_dms-server-api_modules_deviceidentity_model.EnrollRequest"
+            }
+          }
+        ],
+        "produces": [
+          "application/json"
+        ],
+        "responses": {
+          "201": {
+            "description": "Created",
+            "schema": {
+              "allOf": [
+                {
+                  "$ref": "#/definitions/github_com_youyun_dms-server-api_pkg_response.Response"
+                },
+                {
+                  "properties": {
+                    "data": {
+                      "$ref": "#/definitions/github_com_youyun_dms-server-api_modules_deviceidentity_model.EnrollResponse"
+                    }
+                  },
+                  "type": "object"
+                }
+              ]
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "schema": {
+              "$ref": "#/definitions/github_com_youyun_dms-server-api_pkg_response.Response"
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "schema": {
+              "$ref": "#/definitions/github_com_youyun_dms-server-api_pkg_response.Response"
+            }
+          },
+          "503": {
+            "description": "Service Unavailable",
+            "schema": {
+              "$ref": "#/definitions/github_com_youyun_dms-server-api_pkg_response.Response"
+            }
+          }
+        },
+        "summary": "设备激活码注册",
+        "tags": [
+          "device-identity"
+        ]
+      }
+    },
+    "/events": {
       "post": {
         "consumes": [
           "application/json"
@@ -291,7 +483,7 @@
         ]
       }
     },
-    "/api/device/v1/heartbeat": {
+    "/heartbeat": {
       "post": {
         "consumes": [
           "application/json"
@@ -361,7 +553,7 @@
         ]
       }
     },
-    "/api/device/v1/logs": {
+    "/logs": {
       "post": {
         "consumes": [
           "application/json"
@@ -407,7 +599,7 @@
         ]
       }
     },
-    "/api/device/v1/status": {
+    "/status": {
       "post": {
         "consumes": [
           "application/json"
@@ -625,6 +817,132 @@
         },
         "reported_at": {
           "description": "设备端时间戳（幂等去重用）",
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "github_com_youyun_dms-server-api_modules_deviceidentity_model.ChallengeRequest": {
+      "properties": {
+        "key_id": {
+          "type": "string"
+        },
+        "mid": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "key_id",
+        "mid"
+      ],
+      "type": "object"
+    },
+    "github_com_youyun_dms-server-api_modules_deviceidentity_model.ChallengeResponse": {
+      "properties": {
+        "algorithm": {
+          "type": "string"
+        },
+        "expires_in": {
+          "type": "integer"
+        },
+        "nonce": {
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "github_com_youyun_dms-server-api_modules_deviceidentity_model.EnrollRequest": {
+      "properties": {
+        "activation_code": {
+          "type": "string"
+        },
+        "client_version": {
+          "type": "string"
+        },
+        "device_info": {
+          "additionalProperties": {},
+          "type": "object"
+        },
+        "device_mac": {
+          "type": "string"
+        },
+        "device_name": {
+          "type": "string"
+        },
+        "device_type": {
+          "description": "DeviceType 仅用于一致性校验，不能覆盖激活码绑定的设备类型。",
+          "type": "string"
+        },
+        "fingerprint": {
+          "type": "string"
+        },
+        "fingerprint_type": {
+          "type": "string"
+        },
+        "public_key": {
+          "type": "string"
+        },
+        "shop_id": {
+          "description": "以下为可选的设备建档信息，不参与身份判定。",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "activation_code",
+        "fingerprint",
+        "public_key"
+      ],
+      "type": "object"
+    },
+    "github_com_youyun_dms-server-api_modules_deviceidentity_model.EnrollResponse": {
+      "properties": {
+        "device_type": {
+          "type": "string"
+        },
+        "key_id": {
+          "type": "string"
+        },
+        "mid": {
+          "type": "string"
+        },
+        "status": {
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "github_com_youyun_dms-server-api_modules_deviceidentity_model.VerifyRequest": {
+      "properties": {
+        "key_id": {
+          "type": "string"
+        },
+        "mid": {
+          "type": "string"
+        },
+        "nonce": {
+          "type": "string"
+        },
+        "signature": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "key_id",
+        "mid",
+        "nonce",
+        "signature"
+      ],
+      "type": "object"
+    },
+    "github_com_youyun_dms-server-api_modules_deviceidentity_model.VerifyResponse": {
+      "properties": {
+        "access_token": {
+          "type": "string"
+        },
+        "expires_in": {
+          "type": "integer"
+        },
+        "token_type": {
           "type": "string"
         }
       },

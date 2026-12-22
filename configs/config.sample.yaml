@@ -67,6 +67,14 @@ redis:
   password: ""
   db: 0
 
+# 设备身份认证配置
+# Challenge-Response 认证中 nonce 的 Redis 有效期，以及设备专用 JWT 的有效期。
+device_auth:
+  # Challenge（nonce）有效期，默认 60s
+  challenge_ttl: "60s"
+  # 设备 Access Token 有效期，默认 1h
+  token_ttl: "1h"
+
 # Phase 5: 可观测性
 # 三组件（Prometheus / Swagger / Tracing）独立开关，互不依赖。
 observability:

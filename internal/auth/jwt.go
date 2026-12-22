@@ -41,6 +41,8 @@ type Principal struct {
 	ShopIDs     []string `json:"shop_ids,omitempty"`      // 数据权限范围内的门店 ID
 	Permissions []string `json:"permissions,omitempty"`   // user 主体的权限点
 	Scopes      []string `json:"scopes,omitempty"`        // application 主体的 OAuth scope
+	Mid         string   `json:"mid,omitempty"`           // 设备主体：设备 MID
+	KeyID       string   `json:"key_id,omitempty"`        // 设备主体：认证凭证编号
 	ExpiresAt   time.Time `json:"exp"`                    // 过期时间（Unix）
 }
 
@@ -130,6 +132,17 @@ func (m *Manager) SignAccess(p Principal) (string, error) {
 	return m.sign(p)
 }
 
+// SignAccessWithTTL 用指定的有效期签发 access token。
+// ttl <= 0 时回退到 Manager 的默认 access TTL。
+// 用于设备 Challenge-Response 认证（device_auth.token_ttl 独立配置）。
+func (m *Manager) SignAccessWithTTL(p Principal, ttl time.Duration) (string, error) {
+	if ttl <= 0 {
+		ttl = m.accessTTL
+	}
+	p.ExpiresAt = time.Now().Add(ttl)
+	return m.sign(p)
+}
+
 // SignRefresh 根据 Principal 签一个 refresh token（audience 追加 ":refresh"）。
 func (m *Manager) SignRefresh(p Principal) (string, error) {
 	p.ExpiresAt = time.Now().Add(m.refreshTTL)
@@ -191,16 +204,20 @@ func (m *Manager) Verify(tokenStr, expectedAudience string) (*Principal, error) 
 		return nil, ErrTokenMalformed
 	}
 
-	// 标准 claims 先解析出来
+	// 标准 claims 先解析出来。
+	// exp 兼容两种形态：Unix 秒（标准 JWT）与 RFC3339 字符串
+	// （Principal.ExpiresAt 是 time.Time，默认会序列化成字符串）。
 	var stdClaims struct {
-		Exp int64 `json:"exp"`
+		Exp json.RawMessage `json:"exp"`
 	}
 	if err := json.Unmarshal(payloadJSON, &stdClaims); err != nil {
 		return nil, ErrTokenMalformed
 	}
 
 	// 过期检查
-	if stdClaims.Exp > 0 && time.Now().Unix() > stdClaims.Exp {
+	if expUnix, err := parseExpClaim(stdClaims.Exp); err != nil {
+		return nil, ErrTokenMalformed
+	} else if expUnix > 0 && time.Now().Unix() > expUnix {
 		return nil, ErrTokenExpired
 	}
 
@@ -278,4 +295,27 @@ func hmacEqual(a, b []byte) bool {
 		return false
 	}
 	return hmac.Equal(a, b)
+}
+
+// parseExpClaim 解析 exp claim，兼容 Unix 秒与 RFC3339 字符串两种形态。
+// 空值返回 0（表示未设置过期时间）。
+func parseExpClaim(raw json.RawMessage) (int64, error) {
+	if len(raw) == 0 || string(raw) == "null" {
+		return 0, nil
+	}
+
+	var unix int64
+	if err := json.Unmarshal(raw, &unix); err == nil {
+		return unix, nil
+	}
+
+	var str string
+	if err := json.Unmarshal(raw, &str); err != nil {
+		return 0, err
+	}
+	t, err := time.Parse(time.RFC3339Nano, str)
+	if err != nil {
+		return 0, err
+	}
+	return t.Unix(), nil
 }

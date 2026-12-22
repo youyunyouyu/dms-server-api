@@ -7,7 +7,7 @@
   },
   "basePath": "/api/platform/v1",
   "paths": {
-    "/api/platform/v1/auth/login": {
+    "/auth/login": {
       "post": {
         "consumes": [
           "application/json"
@@ -71,7 +71,7 @@
         ]
       }
     },
-    "/api/platform/v1/auth/logout": {
+    "/auth/logout": {
       "post": {
         "description": "使当前 Token 失效。",
         "produces": [
@@ -97,7 +97,7 @@
         ]
       }
     },
-    "/api/platform/v1/auth/me": {
+    "/auth/me": {
       "get": {
         "description": "返回当前 Token 对应的用户基本信息。",
         "produces": [
@@ -135,7 +135,7 @@
         ]
       }
     },
-    "/api/platform/v1/auth/refresh": {
+    "/auth/refresh": {
       "post": {
         "consumes": [
           "application/json"
@@ -193,7 +193,212 @@
         ]
       }
     },
-    "/api/platform/v1/devices": {
+    "/device-activation-codes": {
+      "get": {
+        "parameters": [
+          {
+            "description": "状态过滤",
+            "in": "query",
+            "name": "status",
+            "type": "string"
+          },
+          {
+            "description": "设备类型过滤",
+            "in": "query",
+            "name": "device_type",
+            "type": "string"
+          },
+          {
+            "description": "页码",
+            "in": "query",
+            "name": "page",
+            "type": "integer"
+          },
+          {
+            "description": "每页数量",
+            "in": "query",
+            "name": "size",
+            "type": "integer"
+          }
+        ],
+        "produces": [
+          "application/json"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "allOf": [
+                {
+                  "$ref": "#/definitions/github_com_youyun_dms-server-api_pkg_response.Response"
+                },
+                {
+                  "properties": {
+                    "data": {
+                      "$ref": "#/definitions/github_com_youyun_dms-server-api_modules_deviceidentity_model.ListActivationCodesResponse"
+                    }
+                  },
+                  "type": "object"
+                }
+              ]
+            }
+          }
+        },
+        "summary": "激活码列表（不含明文）",
+        "tags": [
+          "device-identity"
+        ]
+      },
+      "post": {
+        "consumes": [
+          "application/json"
+        ],
+        "description": "明文激活码只在本响应返回一次，数据库仅保存 SHA-256 摘要。",
+        "parameters": [
+          {
+            "description": "生成请求",
+            "in": "body",
+            "name": "req",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/github_com_youyun_dms-server-api_modules_deviceidentity_model.GenerateActivationCodesRequest"
+            }
+          }
+        ],
+        "produces": [
+          "application/json"
+        ],
+        "responses": {
+          "201": {
+            "description": "Created",
+            "schema": {
+              "allOf": [
+                {
+                  "$ref": "#/definitions/github_com_youyun_dms-server-api_pkg_response.Response"
+                },
+                {
+                  "properties": {
+                    "data": {
+                      "$ref": "#/definitions/github_com_youyun_dms-server-api_modules_deviceidentity_model.GeneratedActivationCodesResponse"
+                    }
+                  },
+                  "type": "object"
+                }
+              ]
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "schema": {
+              "$ref": "#/definitions/github_com_youyun_dms-server-api_pkg_response.Response"
+            }
+          }
+        },
+        "summary": "批量生成设备激活码",
+        "tags": [
+          "device-identity"
+        ]
+      }
+    },
+    "/device-activation-codes/{id}": {
+      "get": {
+        "parameters": [
+          {
+            "description": "激活码 ID",
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "type": "integer"
+          }
+        ],
+        "produces": [
+          "application/json"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "allOf": [
+                {
+                  "$ref": "#/definitions/github_com_youyun_dms-server-api_pkg_response.Response"
+                },
+                {
+                  "properties": {
+                    "data": {
+                      "$ref": "#/definitions/github_com_youyun_dms-server-api_modules_deviceidentity_model.ActivationCodeListItem"
+                    }
+                  },
+                  "type": "object"
+                }
+              ]
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "schema": {
+              "$ref": "#/definitions/github_com_youyun_dms-server-api_pkg_response.Response"
+            }
+          }
+        },
+        "summary": "激活码详情（不含明文）",
+        "tags": [
+          "device-identity"
+        ]
+      }
+    },
+    "/device-activation-codes/{id}/revoke": {
+      "post": {
+        "parameters": [
+          {
+            "description": "激活码 ID",
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "type": "integer"
+          }
+        ],
+        "produces": [
+          "application/json"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "allOf": [
+                {
+                  "$ref": "#/definitions/github_com_youyun_dms-server-api_pkg_response.Response"
+                },
+                {
+                  "properties": {
+                    "data": {
+                      "$ref": "#/definitions/github_com_youyun_dms-server-api_modules_deviceidentity_model.ActivationCodeListItem"
+                    }
+                  },
+                  "type": "object"
+                }
+              ]
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "schema": {
+              "$ref": "#/definitions/github_com_youyun_dms-server-api_pkg_response.Response"
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "schema": {
+              "$ref": "#/definitions/github_com_youyun_dms-server-api_pkg_response.Response"
+            }
+          }
+        },
+        "summary": "撤销激活码",
+        "tags": [
+          "device-identity"
+        ]
+      }
+    },
+    "/devices": {
       "get": {
         "description": "支持按 page/size 分页",
         "parameters": [
@@ -295,7 +500,7 @@
         ]
       }
     },
-    "/api/platform/v1/devices/{id}": {
+    "/devices/{id}": {
       "delete": {
         "description": "按 ID 删除",
         "parameters": [
@@ -432,7 +637,216 @@
         ]
       }
     },
-    "/api/platform/v1/system/info": {
+    "/devices/{id}/credentials": {
+      "get": {
+        "description": "返回该设备全部凭证（含已吊销）。",
+        "parameters": [
+          {
+            "description": "设备 MID",
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "type": "string"
+          }
+        ],
+        "produces": [
+          "application/json"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "allOf": [
+                {
+                  "$ref": "#/definitions/github_com_youyun_dms-server-api_pkg_response.Response"
+                },
+                {
+                  "properties": {
+                    "data": {
+                      "items": {
+                        "$ref": "#/definitions/github_com_youyun_dms-server-api_modules_deviceidentity_model.CredentialItem"
+                      },
+                      "type": "array"
+                    }
+                  },
+                  "type": "object"
+                }
+              ]
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "schema": {
+              "$ref": "#/definitions/github_com_youyun_dms-server-api_pkg_response.Response"
+            }
+          }
+        },
+        "summary": "查询设备凭证",
+        "tags": [
+          "device-identity"
+        ]
+      }
+    },
+    "/devices/{id}/credentials/{key_id}/revoke": {
+      "post": {
+        "parameters": [
+          {
+            "description": "设备 MID",
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "type": "string"
+          },
+          {
+            "description": "凭证 key_id",
+            "in": "path",
+            "name": "key_id",
+            "required": true,
+            "type": "string"
+          }
+        ],
+        "produces": [
+          "application/json"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "$ref": "#/definitions/github_com_youyun_dms-server-api_pkg_response.Response"
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "schema": {
+              "$ref": "#/definitions/github_com_youyun_dms-server-api_pkg_response.Response"
+            }
+          }
+        },
+        "summary": "吊销设备凭证",
+        "tags": [
+          "device-identity"
+        ]
+      }
+    },
+    "/devices/{id}/disable": {
+      "post": {
+        "description": "禁用后不能签发新的设备 Token。",
+        "parameters": [
+          {
+            "description": "设备 MID",
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "type": "string"
+          }
+        ],
+        "produces": [
+          "application/json"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "$ref": "#/definitions/github_com_youyun_dms-server-api_pkg_response.Response"
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "schema": {
+              "$ref": "#/definitions/github_com_youyun_dms-server-api_pkg_response.Response"
+            }
+          }
+        },
+        "summary": "禁用设备",
+        "tags": [
+          "device-identity"
+        ]
+      }
+    },
+    "/devices/{id}/enable": {
+      "post": {
+        "parameters": [
+          {
+            "description": "设备 MID",
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "type": "string"
+          }
+        ],
+        "produces": [
+          "application/json"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "$ref": "#/definitions/github_com_youyun_dms-server-api_pkg_response.Response"
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "schema": {
+              "$ref": "#/definitions/github_com_youyun_dms-server-api_pkg_response.Response"
+            }
+          }
+        },
+        "summary": "启用设备",
+        "tags": [
+          "device-identity"
+        ]
+      }
+    },
+    "/devices/{id}/fingerprints": {
+      "get": {
+        "parameters": [
+          {
+            "description": "设备 MID",
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "type": "string"
+          }
+        ],
+        "produces": [
+          "application/json"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "allOf": [
+                {
+                  "$ref": "#/definitions/github_com_youyun_dms-server-api_pkg_response.Response"
+                },
+                {
+                  "properties": {
+                    "data": {
+                      "items": {
+                        "$ref": "#/definitions/github_com_youyun_dms-server-api_modules_deviceidentity_model.FingerprintItem"
+                      },
+                      "type": "array"
+                    }
+                  },
+                  "type": "object"
+                }
+              ]
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "schema": {
+              "$ref": "#/definitions/github_com_youyun_dms-server-api_pkg_response.Response"
+            }
+          }
+        },
+        "summary": "查询设备指纹历史",
+        "tags": [
+          "device-identity"
+        ]
+      }
+    },
+    "/system/info": {
       "get": {
         "description": "返回版本、Go 版本、运行时间、goroutine 数量、DB 状态、Redis 状态",
         "produces": [
@@ -465,7 +879,7 @@
         ]
       }
     },
-    "/api/platform/v1/users": {
+    "/users": {
       "get": {
         "description": "支持按 page/size 分页",
         "parameters": [
@@ -567,7 +981,7 @@
         ]
       }
     },
-    "/api/platform/v1/users/{id}": {
+    "/users/{id}": {
       "delete": {
         "description": "按 ID 删除用户",
         "parameters": [
@@ -981,6 +1395,146 @@
         },
         "warranty_end_date": {
           "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "github_com_youyun_dms-server-api_modules_deviceidentity_model.ActivationCodeListItem": {
+      "properties": {
+        "code_hash_hint": {
+          "type": "string"
+        },
+        "created_at": {
+          "type": "string"
+        },
+        "device_type": {
+          "type": "string"
+        },
+        "expires_at": {
+          "type": "string"
+        },
+        "id": {
+          "type": "integer"
+        },
+        "mid": {
+          "type": "string"
+        },
+        "status": {
+          "type": "integer"
+        },
+        "status_text": {
+          "type": "string"
+        },
+        "used_at": {
+          "type": "string"
+        },
+        "used_key_id": {
+          "type": "string"
+        },
+        "used_mid": {
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "github_com_youyun_dms-server-api_modules_deviceidentity_model.CredentialItem": {
+      "properties": {
+        "algorithm": {
+          "type": "string"
+        },
+        "created_at": {
+          "type": "string"
+        },
+        "key_id": {
+          "type": "string"
+        },
+        "mid": {
+          "type": "string"
+        },
+        "public_key": {
+          "type": "string"
+        },
+        "status": {
+          "type": "integer"
+        }
+      },
+      "type": "object"
+    },
+    "github_com_youyun_dms-server-api_modules_deviceidentity_model.FingerprintItem": {
+      "properties": {
+        "created_at": {
+          "type": "string"
+        },
+        "detail": {
+          "type": "string"
+        },
+        "fingerprint": {
+          "type": "string"
+        },
+        "id": {
+          "type": "integer"
+        },
+        "mid": {
+          "type": "string"
+        },
+        "type": {
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "github_com_youyun_dms-server-api_modules_deviceidentity_model.GenerateActivationCodesRequest": {
+      "properties": {
+        "device_type": {
+          "type": "string"
+        },
+        "expires_at": {
+          "type": "string"
+        },
+        "mid": {
+          "type": "string"
+        },
+        "quantity": {
+          "type": "integer"
+        }
+      },
+      "required": [
+        "device_type",
+        "expires_at",
+        "quantity"
+      ],
+      "type": "object"
+    },
+    "github_com_youyun_dms-server-api_modules_deviceidentity_model.GeneratedActivationCodesResponse": {
+      "properties": {
+        "items": {
+          "items": {
+            "$ref": "#/definitions/github_com_youyun_dms-server-api_modules_deviceidentity_model.ActivationCodePlain"
+          },
+          "type": "array"
+        },
+        "total": {
+          "type": "integer"
+        }
+      },
+      "type": "object"
+    },
+    "github_com_youyun_dms-server-api_modules_deviceidentity_model.ListActivationCodesResponse": {
+      "properties": {
+        "items": {
+          "items": {
+            "$ref": "#/definitions/github_com_youyun_dms-server-api_modules_deviceidentity_model.ActivationCodeListItem"
+          },
+          "type": "array"
+        },
+        "page": {
+          "type": "integer"
+        },
+        "size": {
+          "type": "integer"
+        },
+        "total": {
+          "type": "integer"
         }
       },
       "type": "object"

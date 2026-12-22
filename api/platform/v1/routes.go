@@ -12,12 +12,16 @@ package v1
 
 import (
 	"github.com/gin-gonic/gin"
+	"go.uber.org/zap"
 	"gorm.io/gorm"
 
 	"github.com/youyun/dms-server-api/internal/auth"
+	"github.com/youyun/dms-server-api/internal/config"
 	"github.com/youyun/dms-server-api/internal/db"
 	"github.com/youyun/dms-server-api/internal/middleware"
+	goredis "github.com/youyun/dms-server-api/internal/redis"
 	"github.com/youyun/dms-server-api/modules/device"
+	"github.com/youyun/dms-server-api/modules/deviceidentity"
 	"github.com/youyun/dms-server-api/modules/identity"
 	"github.com/youyun/dms-server-api/modules/system"
 	"github.com/youyun/dms-server-api/modules/user"
@@ -33,8 +37,16 @@ import (
 //	/api/platform/v1/auth/me         ← platform-api 认证
 //	/api/platform/v1/users/*         ← platform-api 认证
 //	/api/platform/v1/devices/*       ← platform-api 认证
+//	/api/platform/v1/device-activation-codes/* ← platform-api 认证
 //	/api/platform/v1/system/info     ← platform-api 认证
-func RegisterRoutes(engine *gin.Engine, database *db.DB, jwt *auth.Manager) {
+func RegisterRoutes(
+	engine *gin.Engine,
+	database *db.DB,
+	jwt *auth.Manager,
+	redisClient *goredis.Client,
+	logger *zap.Logger,
+	deviceAuth config.DeviceAuthOptions,
+) {
 	gormDB := safeGormDB(database)
 
 	// Platform API 顶层 group
@@ -50,6 +62,16 @@ func RegisterRoutes(engine *gin.Engine, database *db.DB, jwt *auth.Manager) {
 	system.RegisterRoutes(protected, database, "")
 	user.RegisterRoutes(protected, gormDB)
 	device.RegisterRoutes(protected, gormDB)
+
+	// 3. 设备身份治理 —— 激活码 / 凭证 / 指纹 / 设备启停
+	deviceidentity.RegisterPlatformRoutes(protected, deviceidentity.Options{
+		DB:           gormDB,
+		JWT:          jwt,
+		Redis:        redisClient,
+		Logger:       logger,
+		ChallengeTTL: deviceAuth.ChallengeTTL,
+		TokenTTL:     deviceAuth.TokenTTL,
+	})
 }
 
 // safeGormDB 从 *db.DB 中提取 *gorm.DB，nil 安全。

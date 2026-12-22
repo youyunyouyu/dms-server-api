@@ -45,7 +45,7 @@ build:
 	set CGO_ENABLED=0 && go build -ldflags="-s -w -X '$(GO_PKG)/cmd/service.BuildVersion=$(BUILD_VERSION)'" -o $(BUILD_DIR)/$(BINARY_NAME) ./cmd/service
 
 start:
-	$(BUILD_DIR)/$(BINARY_NAME) serve
+	$(BUILD_DIR)/$(BINARY_NAME) serve --config="configs/config.yaml"
 
 test:
 	go test ./... -count=1

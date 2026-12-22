@@ -10,7 +10,7 @@
 //	@title			dms-server-api API
 //	@version		v0.5.0
 //	@description	Modular Monolith scaffold — 示例业务模块包含 system 和 user。
-//	@BasePath		/api/v1
+//	@BasePath		/
 package main
 
 import (

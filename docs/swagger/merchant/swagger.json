@@ -7,7 +7,7 @@
   },
   "basePath": "/api/merchant/v1",
   "paths": {
-    "/api/merchant/v1/auth/login": {
+    "/auth/login": {
       "post": {
         "consumes": [
           "application/json"
@@ -71,7 +71,7 @@
         ]
       }
     },
-    "/api/merchant/v1/auth/logout": {
+    "/auth/logout": {
       "post": {
         "description": "使当前 Token 失效。",
         "produces": [
@@ -97,7 +97,7 @@
         ]
       }
     },
-    "/api/merchant/v1/auth/me": {
+    "/auth/me": {
       "get": {
         "description": "返回当前 Token 对应的用户基本信息。",
         "produces": [
@@ -135,7 +135,7 @@
         ]
       }
     },
-    "/api/merchant/v1/auth/refresh": {
+    "/auth/refresh": {
       "post": {
         "consumes": [
           "application/json"
@@ -193,7 +193,7 @@
         ]
       }
     },
-    "/api/merchant/v1/members": {
+    "/members": {
       "get": {
         "description": "分页返回当前商家下的所有成员。",
         "parameters": [
@@ -307,7 +307,7 @@
         ]
       }
     },
-    "/api/merchant/v1/members/{id}": {
+    "/members/{id}": {
       "delete": {
         "description": "将指定成员从当前商家中移除。",
         "parameters": [
@@ -405,7 +405,7 @@
         ]
       }
     },
-    "/api/merchant/v1/profile": {
+    "/profile": {
       "get": {
         "description": "返回当前商家的基本信息。",
         "produces": [
@@ -499,7 +499,7 @@
         ]
       }
     },
-    "/api/merchant/v1/shops": {
+    "/shops": {
       "get": {
         "description": "分页返回当前商家下的所有门店。",
         "parameters": [
@@ -607,7 +607,7 @@
         ]
       }
     },
-    "/api/merchant/v1/shops/{id}": {
+    "/shops/{id}": {
       "delete": {
         "description": "删除指定门店（属于当前商家）。",
         "parameters": [
