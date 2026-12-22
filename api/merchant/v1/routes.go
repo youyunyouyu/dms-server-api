@@ -14,15 +14,15 @@ import (
 	"github.com/gin-gonic/gin"
 	"gorm.io/gorm"
 
-	"github.com/youyun/dms-server-api/internal/auth"
-	"github.com/youyun/dms-server-api/internal/db"
-	"github.com/youyun/dms-server-api/internal/middleware"
-	"github.com/youyun/dms-server-api/modules/identity"
-	identitysvc "github.com/youyun/dms-server-api/modules/identity/service"
-	"github.com/youyun/dms-server-api/modules/merchant"
-	merchantrepo "github.com/youyun/dms-server-api/modules/merchant/repository"
-	merchantsvc "github.com/youyun/dms-server-api/modules/merchant/service"
-	"github.com/youyun/dms-server-api/modules/shop"
+	"dms-server-api/internal/auth"
+	"dms-server-api/internal/db"
+	"dms-server-api/internal/middleware"
+	"dms-server-api/modules/identity"
+	identitysvc "dms-server-api/modules/identity/service"
+	"dms-server-api/modules/merchant"
+	merchantrepo "dms-server-api/modules/merchant/repository"
+	merchantsvc "dms-server-api/modules/merchant/service"
+	"dms-server-api/modules/shop"
 )
 
 // RegisterRoutes 将 Merchant API v1 的所有路由注册到 engine 上。

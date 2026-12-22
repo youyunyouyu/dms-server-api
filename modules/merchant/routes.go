@@ -8,9 +8,9 @@ import (
 	"github.com/gin-gonic/gin"
 	"gorm.io/gorm"
 
-	"github.com/youyun/dms-server-api/modules/merchant/handler"
-	"github.com/youyun/dms-server-api/modules/merchant/repository"
-	"github.com/youyun/dms-server-api/modules/merchant/service"
+	"dms-server-api/modules/merchant/handler"
+	"dms-server-api/modules/merchant/repository"
+	"dms-server-api/modules/merchant/service"
 )
 
 // RegisterRoutes 在 parent group 上注册 /profile 和 /members 路由。

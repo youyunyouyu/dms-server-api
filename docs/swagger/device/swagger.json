@@ -20,7 +20,7 @@
             "name": "req",
             "required": true,
             "schema": {
-              "$ref": "#/definitions/github_com_youyun_dms-server-api_modules_deviceidentity_model.ChallengeRequest"
+              "$ref": "#/definitions/dms-server-api_modules_deviceidentity_model.ChallengeRequest"
             }
           }
         ],
@@ -33,12 +33,12 @@
             "schema": {
               "allOf": [
                 {
-                  "$ref": "#/definitions/github_com_youyun_dms-server-api_pkg_response.Response"
+                  "$ref": "#/definitions/dms-server-api_pkg_response.Response"
                 },
                 {
                   "properties": {
                     "data": {
-                      "$ref": "#/definitions/github_com_youyun_dms-server-api_modules_deviceidentity_model.ChallengeResponse"
+                      "$ref": "#/definitions/dms-server-api_modules_deviceidentity_model.ChallengeResponse"
                     }
                   },
                   "type": "object"
@@ -49,19 +49,19 @@
           "400": {
             "description": "Bad Request",
             "schema": {
-              "$ref": "#/definitions/github_com_youyun_dms-server-api_pkg_response.Response"
+              "$ref": "#/definitions/dms-server-api_pkg_response.Response"
             }
           },
           "401": {
             "description": "Unauthorized",
             "schema": {
-              "$ref": "#/definitions/github_com_youyun_dms-server-api_pkg_response.Response"
+              "$ref": "#/definitions/dms-server-api_pkg_response.Response"
             }
           },
           "503": {
             "description": "Service Unavailable",
             "schema": {
-              "$ref": "#/definitions/github_com_youyun_dms-server-api_pkg_response.Response"
+              "$ref": "#/definitions/dms-server-api_pkg_response.Response"
             }
           }
         },
@@ -84,7 +84,7 @@
             "name": "req",
             "required": true,
             "schema": {
-              "$ref": "#/definitions/github_com_youyun_dms-server-api_modules_deviceauth_model.DeviceLoginRequest"
+              "$ref": "#/definitions/dms-server-api_modules_deviceauth_model.DeviceLoginRequest"
             }
           }
         ],
@@ -97,12 +97,12 @@
             "schema": {
               "allOf": [
                 {
-                  "$ref": "#/definitions/github_com_youyun_dms-server-api_pkg_response.Response"
+                  "$ref": "#/definitions/dms-server-api_pkg_response.Response"
                 },
                 {
                   "properties": {
                     "data": {
-                      "$ref": "#/definitions/github_com_youyun_dms-server-api_internal_auth.TokenPair"
+                      "$ref": "#/definitions/dms-server-api_internal_auth.TokenPair"
                     }
                   },
                   "type": "object"
@@ -113,25 +113,25 @@
           "400": {
             "description": "Bad Request",
             "schema": {
-              "$ref": "#/definitions/github_com_youyun_dms-server-api_pkg_response.Response"
+              "$ref": "#/definitions/dms-server-api_pkg_response.Response"
             }
           },
           "401": {
             "description": "Unauthorized",
             "schema": {
-              "$ref": "#/definitions/github_com_youyun_dms-server-api_pkg_response.Response"
+              "$ref": "#/definitions/dms-server-api_pkg_response.Response"
             }
           },
           "403": {
             "description": "Forbidden",
             "schema": {
-              "$ref": "#/definitions/github_com_youyun_dms-server-api_pkg_response.Response"
+              "$ref": "#/definitions/dms-server-api_pkg_response.Response"
             }
           },
           "503": {
             "description": "Service Unavailable",
             "schema": {
-              "$ref": "#/definitions/github_com_youyun_dms-server-api_pkg_response.Response"
+              "$ref": "#/definitions/dms-server-api_pkg_response.Response"
             }
           }
         },
@@ -151,13 +151,13 @@
           "200": {
             "description": "OK",
             "schema": {
-              "$ref": "#/definitions/github_com_youyun_dms-server-api_pkg_response.Response"
+              "$ref": "#/definitions/dms-server-api_pkg_response.Response"
             }
           },
           "401": {
             "description": "Unauthorized",
             "schema": {
-              "$ref": "#/definitions/github_com_youyun_dms-server-api_pkg_response.Response"
+              "$ref": "#/definitions/dms-server-api_pkg_response.Response"
             }
           }
         },
@@ -180,7 +180,7 @@
             "name": "req",
             "required": true,
             "schema": {
-              "$ref": "#/definitions/github_com_youyun_dms-server-api_modules_deviceauth_model.DeviceRefreshRequest"
+              "$ref": "#/definitions/dms-server-api_modules_deviceauth_model.DeviceRefreshRequest"
             }
           }
         ],
@@ -193,12 +193,12 @@
             "schema": {
               "allOf": [
                 {
-                  "$ref": "#/definitions/github_com_youyun_dms-server-api_pkg_response.Response"
+                  "$ref": "#/definitions/dms-server-api_pkg_response.Response"
                 },
                 {
                   "properties": {
                     "data": {
-                      "$ref": "#/definitions/github_com_youyun_dms-server-api_internal_auth.TokenPair"
+                      "$ref": "#/definitions/dms-server-api_internal_auth.TokenPair"
                     }
                   },
                   "type": "object"
@@ -209,13 +209,13 @@
           "400": {
             "description": "Bad Request",
             "schema": {
-              "$ref": "#/definitions/github_com_youyun_dms-server-api_pkg_response.Response"
+              "$ref": "#/definitions/dms-server-api_pkg_response.Response"
             }
           },
           "401": {
             "description": "Unauthorized",
             "schema": {
-              "$ref": "#/definitions/github_com_youyun_dms-server-api_pkg_response.Response"
+              "$ref": "#/definitions/dms-server-api_pkg_response.Response"
             }
           }
         },
@@ -238,7 +238,7 @@
             "name": "req",
             "required": true,
             "schema": {
-              "$ref": "#/definitions/github_com_youyun_dms-server-api_modules_deviceidentity_model.VerifyRequest"
+              "$ref": "#/definitions/dms-server-api_modules_deviceidentity_model.VerifyRequest"
             }
           }
         ],
@@ -251,12 +251,12 @@
             "schema": {
               "allOf": [
                 {
-                  "$ref": "#/definitions/github_com_youyun_dms-server-api_pkg_response.Response"
+                  "$ref": "#/definitions/dms-server-api_pkg_response.Response"
                 },
                 {
                   "properties": {
                     "data": {
-                      "$ref": "#/definitions/github_com_youyun_dms-server-api_modules_deviceidentity_model.VerifyResponse"
+                      "$ref": "#/definitions/dms-server-api_modules_deviceidentity_model.VerifyResponse"
                     }
                   },
                   "type": "object"
@@ -267,19 +267,19 @@
           "400": {
             "description": "Bad Request",
             "schema": {
-              "$ref": "#/definitions/github_com_youyun_dms-server-api_pkg_response.Response"
+              "$ref": "#/definitions/dms-server-api_pkg_response.Response"
             }
           },
           "401": {
             "description": "Unauthorized",
             "schema": {
-              "$ref": "#/definitions/github_com_youyun_dms-server-api_pkg_response.Response"
+              "$ref": "#/definitions/dms-server-api_pkg_response.Response"
             }
           },
           "503": {
             "description": "Service Unavailable",
             "schema": {
-              "$ref": "#/definitions/github_com_youyun_dms-server-api_pkg_response.Response"
+              "$ref": "#/definitions/dms-server-api_pkg_response.Response"
             }
           }
         },
@@ -301,12 +301,12 @@
             "schema": {
               "allOf": [
                 {
-                  "$ref": "#/definitions/github_com_youyun_dms-server-api_pkg_response.Response"
+                  "$ref": "#/definitions/dms-server-api_pkg_response.Response"
                 },
                 {
                   "properties": {
                     "data": {
-                      "$ref": "#/definitions/github_com_youyun_dms-server-api_modules_devicecomm_model.ConfigResponse"
+                      "$ref": "#/definitions/dms-server-api_modules_devicecomm_model.ConfigResponse"
                     }
                   },
                   "type": "object"
@@ -317,7 +317,7 @@
           "401": {
             "description": "Unauthorized",
             "schema": {
-              "$ref": "#/definitions/github_com_youyun_dms-server-api_pkg_response.Response"
+              "$ref": "#/definitions/dms-server-api_pkg_response.Response"
             }
           }
         },
@@ -340,7 +340,7 @@
             "name": "req",
             "required": true,
             "schema": {
-              "$ref": "#/definitions/github_com_youyun_dms-server-api_modules_devicecomm_model.ConfigAckRequest"
+              "$ref": "#/definitions/dms-server-api_modules_devicecomm_model.ConfigAckRequest"
             }
           }
         ],
@@ -351,19 +351,19 @@
           "200": {
             "description": "OK",
             "schema": {
-              "$ref": "#/definitions/github_com_youyun_dms-server-api_pkg_response.Response"
+              "$ref": "#/definitions/dms-server-api_pkg_response.Response"
             }
           },
           "400": {
             "description": "Bad Request",
             "schema": {
-              "$ref": "#/definitions/github_com_youyun_dms-server-api_pkg_response.Response"
+              "$ref": "#/definitions/dms-server-api_pkg_response.Response"
             }
           },
           "401": {
             "description": "Unauthorized",
             "schema": {
-              "$ref": "#/definitions/github_com_youyun_dms-server-api_pkg_response.Response"
+              "$ref": "#/definitions/dms-server-api_pkg_response.Response"
             }
           }
         },
@@ -386,7 +386,7 @@
             "name": "req",
             "required": true,
             "schema": {
-              "$ref": "#/definitions/github_com_youyun_dms-server-api_modules_deviceidentity_model.EnrollRequest"
+              "$ref": "#/definitions/dms-server-api_modules_deviceidentity_model.EnrollRequest"
             }
           }
         ],
@@ -399,12 +399,12 @@
             "schema": {
               "allOf": [
                 {
-                  "$ref": "#/definitions/github_com_youyun_dms-server-api_pkg_response.Response"
+                  "$ref": "#/definitions/dms-server-api_pkg_response.Response"
                 },
                 {
                   "properties": {
                     "data": {
-                      "$ref": "#/definitions/github_com_youyun_dms-server-api_modules_deviceidentity_model.EnrollResponse"
+                      "$ref": "#/definitions/dms-server-api_modules_deviceidentity_model.EnrollResponse"
                     }
                   },
                   "type": "object"
@@ -415,19 +415,19 @@
           "400": {
             "description": "Bad Request",
             "schema": {
-              "$ref": "#/definitions/github_com_youyun_dms-server-api_pkg_response.Response"
+              "$ref": "#/definitions/dms-server-api_pkg_response.Response"
             }
           },
           "409": {
             "description": "Conflict",
             "schema": {
-              "$ref": "#/definitions/github_com_youyun_dms-server-api_pkg_response.Response"
+              "$ref": "#/definitions/dms-server-api_pkg_response.Response"
             }
           },
           "503": {
             "description": "Service Unavailable",
             "schema": {
-              "$ref": "#/definitions/github_com_youyun_dms-server-api_pkg_response.Response"
+              "$ref": "#/definitions/dms-server-api_pkg_response.Response"
             }
           }
         },
@@ -450,7 +450,7 @@
             "name": "req",
             "required": true,
             "schema": {
-              "$ref": "#/definitions/github_com_youyun_dms-server-api_modules_devicecomm_model.EventRequest"
+              "$ref": "#/definitions/dms-server-api_modules_devicecomm_model.EventRequest"
             }
           }
         ],
@@ -461,19 +461,19 @@
           "200": {
             "description": "OK",
             "schema": {
-              "$ref": "#/definitions/github_com_youyun_dms-server-api_pkg_response.Response"
+              "$ref": "#/definitions/dms-server-api_pkg_response.Response"
             }
           },
           "400": {
             "description": "Bad Request",
             "schema": {
-              "$ref": "#/definitions/github_com_youyun_dms-server-api_pkg_response.Response"
+              "$ref": "#/definitions/dms-server-api_pkg_response.Response"
             }
           },
           "401": {
             "description": "Unauthorized",
             "schema": {
-              "$ref": "#/definitions/github_com_youyun_dms-server-api_pkg_response.Response"
+              "$ref": "#/definitions/dms-server-api_pkg_response.Response"
             }
           }
         },
@@ -496,7 +496,7 @@
             "name": "req",
             "required": true,
             "schema": {
-              "$ref": "#/definitions/github_com_youyun_dms-server-api_modules_devicecomm_model.HeartbeatRequest"
+              "$ref": "#/definitions/dms-server-api_modules_devicecomm_model.HeartbeatRequest"
             }
           }
         ],
@@ -509,12 +509,12 @@
             "schema": {
               "allOf": [
                 {
-                  "$ref": "#/definitions/github_com_youyun_dms-server-api_pkg_response.Response"
+                  "$ref": "#/definitions/dms-server-api_pkg_response.Response"
                 },
                 {
                   "properties": {
                     "data": {
-                      "$ref": "#/definitions/github_com_youyun_dms-server-api_modules_devicecomm_model.HeartbeatResponse"
+                      "$ref": "#/definitions/dms-server-api_modules_devicecomm_model.HeartbeatResponse"
                     }
                   },
                   "type": "object"
@@ -525,25 +525,25 @@
           "400": {
             "description": "Bad Request",
             "schema": {
-              "$ref": "#/definitions/github_com_youyun_dms-server-api_pkg_response.Response"
+              "$ref": "#/definitions/dms-server-api_pkg_response.Response"
             }
           },
           "401": {
             "description": "Unauthorized",
             "schema": {
-              "$ref": "#/definitions/github_com_youyun_dms-server-api_pkg_response.Response"
+              "$ref": "#/definitions/dms-server-api_pkg_response.Response"
             }
           },
           "404": {
             "description": "Not Found",
             "schema": {
-              "$ref": "#/definitions/github_com_youyun_dms-server-api_pkg_response.Response"
+              "$ref": "#/definitions/dms-server-api_pkg_response.Response"
             }
           },
           "503": {
             "description": "Service Unavailable",
             "schema": {
-              "$ref": "#/definitions/github_com_youyun_dms-server-api_pkg_response.Response"
+              "$ref": "#/definitions/dms-server-api_pkg_response.Response"
             }
           }
         },
@@ -566,7 +566,7 @@
             "name": "req",
             "required": true,
             "schema": {
-              "$ref": "#/definitions/github_com_youyun_dms-server-api_modules_devicecomm_model.LogRequest"
+              "$ref": "#/definitions/dms-server-api_modules_devicecomm_model.LogRequest"
             }
           }
         ],
@@ -577,19 +577,19 @@
           "200": {
             "description": "OK",
             "schema": {
-              "$ref": "#/definitions/github_com_youyun_dms-server-api_pkg_response.Response"
+              "$ref": "#/definitions/dms-server-api_pkg_response.Response"
             }
           },
           "400": {
             "description": "Bad Request",
             "schema": {
-              "$ref": "#/definitions/github_com_youyun_dms-server-api_pkg_response.Response"
+              "$ref": "#/definitions/dms-server-api_pkg_response.Response"
             }
           },
           "401": {
             "description": "Unauthorized",
             "schema": {
-              "$ref": "#/definitions/github_com_youyun_dms-server-api_pkg_response.Response"
+              "$ref": "#/definitions/dms-server-api_pkg_response.Response"
             }
           }
         },
@@ -612,7 +612,7 @@
             "name": "req",
             "required": true,
             "schema": {
-              "$ref": "#/definitions/github_com_youyun_dms-server-api_modules_devicecomm_model.StatusRequest"
+              "$ref": "#/definitions/dms-server-api_modules_devicecomm_model.StatusRequest"
             }
           }
         ],
@@ -623,19 +623,19 @@
           "200": {
             "description": "OK",
             "schema": {
-              "$ref": "#/definitions/github_com_youyun_dms-server-api_pkg_response.Response"
+              "$ref": "#/definitions/dms-server-api_pkg_response.Response"
             }
           },
           "400": {
             "description": "Bad Request",
             "schema": {
-              "$ref": "#/definitions/github_com_youyun_dms-server-api_pkg_response.Response"
+              "$ref": "#/definitions/dms-server-api_pkg_response.Response"
             }
           },
           "401": {
             "description": "Unauthorized",
             "schema": {
-              "$ref": "#/definitions/github_com_youyun_dms-server-api_pkg_response.Response"
+              "$ref": "#/definitions/dms-server-api_pkg_response.Response"
             }
           }
         },
@@ -647,7 +647,7 @@
     }
   },
   "definitions": {
-    "github_com_youyun_dms-server-api_internal_auth.TokenPair": {
+    "dms-server-api_internal_auth.TokenPair": {
       "properties": {
         "access_token": {
           "type": "string"
@@ -664,7 +664,7 @@
       },
       "type": "object"
     },
-    "github_com_youyun_dms-server-api_modules_deviceauth_model.DeviceLoginRequest": {
+    "dms-server-api_modules_deviceauth_model.DeviceLoginRequest": {
       "properties": {
         "client_version": {
           "type": "string"
@@ -683,7 +683,7 @@
       ],
       "type": "object"
     },
-    "github_com_youyun_dms-server-api_modules_deviceauth_model.DeviceRefreshRequest": {
+    "dms-server-api_modules_deviceauth_model.DeviceRefreshRequest": {
       "properties": {
         "refresh_token": {
           "type": "string"
@@ -694,7 +694,7 @@
       ],
       "type": "object"
     },
-    "github_com_youyun_dms-server-api_modules_devicecomm_model.ConfigAckRequest": {
+    "dms-server-api_modules_devicecomm_model.ConfigAckRequest": {
       "properties": {
         "applied_at": {
           "description": "设备端应用时间（Unix ms）",
@@ -713,7 +713,7 @@
       ],
       "type": "object"
     },
-    "github_com_youyun_dms-server-api_modules_devicecomm_model.ConfigResponse": {
+    "dms-server-api_modules_devicecomm_model.ConfigResponse": {
       "properties": {
         "content": {
           "description": "JSON 配置串，保持原样让设备自己解析",
@@ -728,7 +728,7 @@
       },
       "type": "object"
     },
-    "github_com_youyun_dms-server-api_modules_devicecomm_model.EventRequest": {
+    "dms-server-api_modules_devicecomm_model.EventRequest": {
       "properties": {
         "event_id": {
           "description": "设备生成的幂等 ID",
@@ -751,7 +751,7 @@
       ],
       "type": "object"
     },
-    "github_com_youyun_dms-server-api_modules_devicecomm_model.HeartbeatRequest": {
+    "dms-server-api_modules_devicecomm_model.HeartbeatRequest": {
       "properties": {
         "client_version": {
           "type": "string"
@@ -766,7 +766,7 @@
       },
       "type": "object"
     },
-    "github_com_youyun_dms-server-api_modules_devicecomm_model.HeartbeatResponse": {
+    "dms-server-api_modules_devicecomm_model.HeartbeatResponse": {
       "properties": {
         "config_version": {
           "description": "当前配置版本，设备本地版本低于此值时调 /config",
@@ -782,7 +782,7 @@
       },
       "type": "object"
     },
-    "github_com_youyun_dms-server-api_modules_devicecomm_model.LogRequest": {
+    "dms-server-api_modules_devicecomm_model.LogRequest": {
       "properties": {
         "content": {
           "description": "日志内容",
@@ -798,7 +798,7 @@
       },
       "type": "object"
     },
-    "github_com_youyun_dms-server-api_modules_devicecomm_model.StatusRequest": {
+    "dms-server-api_modules_devicecomm_model.StatusRequest": {
       "properties": {
         "address": {
           "type": "string"
@@ -822,7 +822,7 @@
       },
       "type": "object"
     },
-    "github_com_youyun_dms-server-api_modules_deviceidentity_model.ChallengeRequest": {
+    "dms-server-api_modules_deviceidentity_model.ChallengeRequest": {
       "properties": {
         "key_id": {
           "type": "string"
@@ -837,7 +837,7 @@
       ],
       "type": "object"
     },
-    "github_com_youyun_dms-server-api_modules_deviceidentity_model.ChallengeResponse": {
+    "dms-server-api_modules_deviceidentity_model.ChallengeResponse": {
       "properties": {
         "algorithm": {
           "type": "string"
@@ -851,7 +851,7 @@
       },
       "type": "object"
     },
-    "github_com_youyun_dms-server-api_modules_deviceidentity_model.EnrollRequest": {
+    "dms-server-api_modules_deviceidentity_model.EnrollRequest": {
       "properties": {
         "activation_code": {
           "type": "string"
@@ -894,7 +894,7 @@
       ],
       "type": "object"
     },
-    "github_com_youyun_dms-server-api_modules_deviceidentity_model.EnrollResponse": {
+    "dms-server-api_modules_deviceidentity_model.EnrollResponse": {
       "properties": {
         "device_type": {
           "type": "string"
@@ -911,7 +911,7 @@
       },
       "type": "object"
     },
-    "github_com_youyun_dms-server-api_modules_deviceidentity_model.VerifyRequest": {
+    "dms-server-api_modules_deviceidentity_model.VerifyRequest": {
       "properties": {
         "key_id": {
           "type": "string"
@@ -934,7 +934,7 @@
       ],
       "type": "object"
     },
-    "github_com_youyun_dms-server-api_modules_deviceidentity_model.VerifyResponse": {
+    "dms-server-api_modules_deviceidentity_model.VerifyResponse": {
       "properties": {
         "access_token": {
           "type": "string"
@@ -948,7 +948,7 @@
       },
       "type": "object"
     },
-    "github_com_youyun_dms-server-api_pkg_response.Response": {
+    "dms-server-api_pkg_response.Response": {
       "properties": {
         "code": {
           "type": "integer"

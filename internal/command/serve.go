@@ -10,8 +10,8 @@ import (
 	"github.com/spf13/cobra"
 	"go.uber.org/zap"
 
-	"github.com/youyun/dms-server-api/internal/bootstrap"
-	"github.com/youyun/dms-server-api/internal/config"
+	"dms-server-api/internal/bootstrap"
+	"dms-server-api/internal/config"
 )
 
 // serveMode --mode flag 值，文档 §12 定义。

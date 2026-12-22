@@ -5,7 +5,7 @@ import (
 	"errors"
 	"testing"
 
-	"github.com/youyun/dms-server-api/modules/user/model"
+	"dms-server-api/modules/user/model"
 )
 
 func TestCreateUserInvalidEmail(t *testing.T) {

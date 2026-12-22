@@ -20,7 +20,7 @@ import (
 
 	"gorm.io/gorm"
 
-	"github.com/youyun/dms-server-api/modules/devicecomm/model"
+	"dms-server-api/modules/devicecomm/model"
 )
 
 var (

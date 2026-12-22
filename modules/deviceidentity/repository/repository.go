@@ -15,7 +15,7 @@ import (
 	"gorm.io/gorm"
 	"gorm.io/gorm/clause"
 
-	"github.com/youyun/dms-server-api/modules/deviceidentity/model"
+	"dms-server-api/modules/deviceidentity/model"
 )
 
 // 本包哨兵错误，Service / Handler 层用 errors.Is 判断。

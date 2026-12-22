@@ -1,4 +1,4 @@
-module github.com/youyun/dms-server-api
+module dms-server-api
 
 go 1.27.3
 

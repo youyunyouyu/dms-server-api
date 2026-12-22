@@ -5,8 +5,8 @@ import (
 
 	"github.com/spf13/cobra"
 
-	"github.com/youyun/dms-server-api/internal/config"
-	migratepkg "github.com/youyun/dms-server-api/internal/migrate"
+	"dms-server-api/internal/config"
+	migratepkg "dms-server-api/internal/migrate"
 )
 
 // newMigrateCmd 返回 migrate 子命令，用于执行 SQL Migration。

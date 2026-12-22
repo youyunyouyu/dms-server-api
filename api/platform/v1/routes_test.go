@@ -6,8 +6,8 @@ import (
 
 	"github.com/gin-gonic/gin"
 
-	"github.com/youyun/dms-server-api/internal/auth"
-	"github.com/youyun/dms-server-api/internal/config"
+	"dms-server-api/internal/auth"
+	"dms-server-api/internal/config"
 )
 
 // TestRegisterRoutesRegistersDeviceIdentityEndpoints 校验：

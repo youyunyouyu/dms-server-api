@@ -15,8 +15,8 @@ import (
 	"errors"
 	"strings"
 
-	"github.com/youyun/dms-server-api/internal/auth"
-	openmodel "github.com/youyun/dms-server-api/modules/openauth/model"
+	"dms-server-api/internal/auth"
+	openmodel "dms-server-api/modules/openauth/model"
 )
 
 // demoApps scaffold 阶段硬编码的开放应用。

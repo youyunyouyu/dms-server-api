@@ -7,10 +7,10 @@ import (
 
 	"github.com/gin-gonic/gin"
 
-	"github.com/youyun/dms-server-api/internal/auth"
-	identitymodel "github.com/youyun/dms-server-api/modules/identity/model"
-	"github.com/youyun/dms-server-api/modules/identity/service"
-	"github.com/youyun/dms-server-api/pkg/response"
+	"dms-server-api/internal/auth"
+	identitymodel "dms-server-api/modules/identity/model"
+	"dms-server-api/modules/identity/service"
+	"dms-server-api/pkg/response"
 )
 
 // Handler 封装 identity 模块的 HTTP Handler。

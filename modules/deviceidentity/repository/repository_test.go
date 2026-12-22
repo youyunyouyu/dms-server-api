@@ -11,7 +11,7 @@ import (
 	"github.com/glebarez/sqlite"
 	"gorm.io/gorm"
 
-	"github.com/youyun/dms-server-api/modules/deviceidentity/model"
+	"dms-server-api/modules/deviceidentity/model"
 )
 
 // testDB 返回一个 sqlite 内存库，并建好设备身份相关表。

@@ -3,9 +3,9 @@ package handler
 import (
 	"github.com/gin-gonic/gin"
 
-	_ "github.com/youyun/dms-server-api/modules/deviceidentity/model"
-	"github.com/youyun/dms-server-api/modules/deviceidentity/service"
-	"github.com/youyun/dms-server-api/pkg/response"
+	_ "dms-server-api/modules/deviceidentity/model"
+	"dms-server-api/modules/deviceidentity/service"
+	"dms-server-api/pkg/response"
 )
 
 // CredentialHandler 处理平台端设备治理接口（凭证 / 指纹 / 启停）。

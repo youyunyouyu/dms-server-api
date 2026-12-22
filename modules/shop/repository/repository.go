@@ -9,7 +9,7 @@ import (
 
 	"gorm.io/gorm"
 
-	"github.com/youyun/dms-server-api/modules/shop/model"
+	"dms-server-api/modules/shop/model"
 )
 
 var (

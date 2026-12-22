@@ -14,8 +14,8 @@ import (
 	"fmt"
 	"strconv"
 
-	"github.com/youyun/dms-server-api/modules/device/model"
-	"github.com/youyun/dms-server-api/modules/device/repository"
+	"dms-server-api/modules/device/model"
+	"dms-server-api/modules/device/repository"
 )
 
 // Service 封装 device 模块的业务逻辑。

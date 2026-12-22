@@ -13,10 +13,10 @@ import (
 	"errors"
 	"fmt"
 
-	"github.com/youyun/dms-server-api/internal/auth"
-	identitymodel "github.com/youyun/dms-server-api/modules/identity/model"
-	usermodel "github.com/youyun/dms-server-api/modules/user/model"
-	userrepo "github.com/youyun/dms-server-api/modules/user/repository"
+	"dms-server-api/internal/auth"
+	identitymodel "dms-server-api/modules/identity/model"
+	usermodel "dms-server-api/modules/user/model"
+	userrepo "dms-server-api/modules/user/repository"
 )
 
 // 哨兵错误，Handler 层映射 HTTP 状态码。

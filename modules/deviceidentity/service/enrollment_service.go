@@ -11,9 +11,9 @@ import (
 
 	"github.com/google/uuid"
 
-	"github.com/youyun/dms-server-api/modules/deviceidentity/crypto"
-	"github.com/youyun/dms-server-api/modules/deviceidentity/model"
-	"github.com/youyun/dms-server-api/modules/deviceidentity/repository"
+	"dms-server-api/modules/deviceidentity/crypto"
+	"dms-server-api/modules/deviceidentity/model"
+	"dms-server-api/modules/deviceidentity/repository"
 )
 
 // EnrollmentService 负责设备首次注册（一次性激活码 + Ed25519 公钥）。

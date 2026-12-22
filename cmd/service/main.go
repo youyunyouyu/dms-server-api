@@ -16,7 +16,7 @@ package main
 import (
 	"os"
 
-	"github.com/youyun/dms-server-api/internal/command"
+	"dms-server-api/internal/command"
 )
 
 // 版本信息占位变量，构建时通过 ldflags 注入。

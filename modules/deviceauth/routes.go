@@ -13,11 +13,11 @@ import (
 	"github.com/gin-gonic/gin"
 	"gorm.io/gorm"
 
-	"github.com/youyun/dms-server-api/internal/auth"
-	"github.com/youyun/dms-server-api/internal/middleware"
-	"github.com/youyun/dms-server-api/modules/deviceauth/handler"
-	"github.com/youyun/dms-server-api/modules/deviceauth/service"
-	devicerepo "github.com/youyun/dms-server-api/modules/device/repository"
+	"dms-server-api/internal/auth"
+	"dms-server-api/internal/middleware"
+	"dms-server-api/modules/deviceauth/handler"
+	"dms-server-api/modules/deviceauth/service"
+	devicerepo "dms-server-api/modules/device/repository"
 )
 
 // RegisterRoutes 在 parent group 上注册 /auth/* 路由。

@@ -18,8 +18,8 @@ import (
 
 	"github.com/gin-gonic/gin"
 
-	"github.com/youyun/dms-server-api/internal/auth"
-	"github.com/youyun/dms-server-api/pkg/response"
+	"dms-server-api/internal/auth"
+	"dms-server-api/pkg/response"
 )
 
 // MerchantContext 从 Principal 里取出 merchant_id 注入 context。

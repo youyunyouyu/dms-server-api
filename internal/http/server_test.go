@@ -13,8 +13,8 @@ import (
 	"github.com/gin-gonic/gin"
 	"go.uber.org/zap"
 
-	"github.com/youyun/dms-server-api/internal/config"
-	"github.com/youyun/dms-server-api/pkg/response"
+	"dms-server-api/internal/config"
+	"dms-server-api/pkg/response"
 )
 
 // testLogger 返回一个可用但不会刷屏的 *zap.Logger（dev 级别 info 足够）。

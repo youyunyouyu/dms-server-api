@@ -1106,7 +1106,7 @@ def main():
     module_name = args.module.lower().strip()
     table_name = args.table.lower().strip()
     entity_name = args.entity or to_pascal_case(module_name)
-    go_pkg = "github.com/youyun/dms-server-api"
+    go_pkg = "dms-server-api"
 
     # 1. 获取 DSN
     dsn = args.dsn or read_dsn_from_config()

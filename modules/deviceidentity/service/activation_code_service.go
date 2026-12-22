@@ -8,9 +8,9 @@ import (
 
 	"go.uber.org/zap"
 
-	"github.com/youyun/dms-server-api/modules/deviceidentity/crypto"
-	"github.com/youyun/dms-server-api/modules/deviceidentity/model"
-	"github.com/youyun/dms-server-api/modules/deviceidentity/repository"
+	"dms-server-api/modules/deviceidentity/crypto"
+	"dms-server-api/modules/deviceidentity/model"
+	"dms-server-api/modules/deviceidentity/repository"
 )
 
 // maxGenerateQuantity 是单次批量生成激活码的数量上限。

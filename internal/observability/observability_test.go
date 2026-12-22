@@ -11,7 +11,7 @@ import (
 	"github.com/gin-gonic/gin"
 	"github.com/prometheus/client_golang/prometheus"
 
-	"github.com/youyun/dms-server-api/internal/config"
+	"dms-server-api/internal/config"
 )
 
 func TestMetricsMiddleware_Collects(t *testing.T) {

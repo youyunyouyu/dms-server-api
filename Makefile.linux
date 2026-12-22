@@ -20,9 +20,13 @@
 # ============================================================================
 
 BINARY_NAME   := dms-server-api
-GO_PKG        := github.com/youyun/dms-server-api
 BUILD_VERSION := $(shell git describe --tags --always --dirty 2>/dev/null || echo dev)
+BUILD_COMMIT  := $(shell git rev-parse --short HEAD 2>/dev/null || echo none)
+BUILD_TIME    := $(shell date -u +%Y-%m-%dT%H:%M:%SZ)
 BUILD_DIR     := bin
+
+# 版本信息注入 cmd/service 包（package main，符号前缀必须是 main.）
+LDFLAGS       := -s -w -X 'main.Version=$(BUILD_VERSION)' -X 'main.Commit=$(BUILD_COMMIT)' -X 'main.BuildTime=$(BUILD_TIME)'
 
 .PHONY: all build test vet lint vulncheck swagger docker-build docker-up docker-down clean version
 
@@ -32,7 +36,7 @@ all: vet test build
 
 build:
 	@mkdir -p $(BUILD_DIR)
-	CGO_ENABLED=0 go build -ldflags="-s -w -X '$(GO_PKG)/cmd/service.BuildVersion=$(BUILD_VERSION)'" -o $(BUILD_DIR)/$(BINARY_NAME) ./cmd/service
+	CGO_ENABLED=0 go build -ldflags="$(LDFLAGS)" -o $(BUILD_DIR)/$(BINARY_NAME) ./cmd/service
 
 test:
 	go test ./... -count=1
@@ -60,6 +64,8 @@ DOCKER_IMAGE  := $(BINARY_NAME):latest
 docker-build:
 	docker build \
 		--build-arg BUILD_VERSION=$(BUILD_VERSION) \
+		--build-arg BUILD_COMMIT=$(BUILD_COMMIT) \
+		--build-arg BUILD_TIME=$(BUILD_TIME) \
 		-t $(DOCKER_IMAGE) \
 		.
 

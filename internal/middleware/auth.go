@@ -8,8 +8,8 @@ import (
 
 	"github.com/gin-gonic/gin"
 
-	"github.com/youyun/dms-server-api/internal/auth"
-	"github.com/youyun/dms-server-api/pkg/response"
+	"dms-server-api/internal/auth"
+	"dms-server-api/pkg/response"
 )
 
 // Authenticate 返回一个认证中间件：

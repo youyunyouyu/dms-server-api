@@ -10,7 +10,7 @@ import (
 	"go.uber.org/zap"
 
 	// docs/swagger 是 swag 生成的包（项目根目录执行 `make swagger-all` 后生成）。
-	_ "github.com/youyun/dms-server-api/docs/swagger"
+	_ "dms-server-api/docs/swagger"
 )
 
 // SwaggerDocsDir 是 Swagger 文档根目录（swag init 的输出目录 + 拆分后的子文档目录）。

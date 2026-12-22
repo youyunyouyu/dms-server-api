@@ -14,7 +14,7 @@ import (
 
 	"github.com/redis/go-redis/v9"
 
-	"github.com/youyun/dms-server-api/internal/config"
+	"dms-server-api/internal/config"
 )
 
 // Client 包装 go-redis 客户端，提供 Close / Ping。

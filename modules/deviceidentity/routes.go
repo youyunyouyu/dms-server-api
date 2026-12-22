@@ -20,11 +20,11 @@ import (
 	"go.uber.org/zap"
 	"gorm.io/gorm"
 
-	"github.com/youyun/dms-server-api/internal/auth"
-	goredis "github.com/youyun/dms-server-api/internal/redis"
-	"github.com/youyun/dms-server-api/modules/deviceidentity/handler"
-	"github.com/youyun/dms-server-api/modules/deviceidentity/repository"
-	"github.com/youyun/dms-server-api/modules/deviceidentity/service"
+	"dms-server-api/internal/auth"
+	goredis "dms-server-api/internal/redis"
+	"dms-server-api/modules/deviceidentity/handler"
+	"dms-server-api/modules/deviceidentity/repository"
+	"dms-server-api/modules/deviceidentity/service"
 )
 
 // Options 聚合设备身份模块需要的依赖。

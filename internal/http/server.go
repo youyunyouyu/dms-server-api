@@ -20,10 +20,10 @@ import (
 	"github.com/google/uuid"
 	"go.uber.org/zap"
 
-	"github.com/youyun/dms-server-api/internal/config"
-	"github.com/youyun/dms-server-api/internal/db"
-	"github.com/youyun/dms-server-api/internal/redis"
-	"github.com/youyun/dms-server-api/pkg/response"
+	"dms-server-api/internal/config"
+	"dms-server-api/internal/db"
+	"dms-server-api/internal/redis"
+	"dms-server-api/pkg/response"
 )
 
 // Server 封装 Gin Engine 和标准库 http.Server。

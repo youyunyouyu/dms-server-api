@@ -14,9 +14,9 @@ package system
 import (
 	"github.com/gin-gonic/gin"
 
-	"github.com/youyun/dms-server-api/internal/db"
-	"github.com/youyun/dms-server-api/modules/system/handler"
-	"github.com/youyun/dms-server-api/modules/system/service"
+	"dms-server-api/internal/db"
+	"dms-server-api/modules/system/handler"
+	"dms-server-api/modules/system/service"
 )
 
 // RegisterRoutes 在 parent group 上注册 system 模块的路由。

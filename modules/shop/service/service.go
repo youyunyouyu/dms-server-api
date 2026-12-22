@@ -6,8 +6,8 @@ import (
 	"errors"
 	"fmt"
 
-	"github.com/youyun/dms-server-api/modules/shop/model"
-	"github.com/youyun/dms-server-api/modules/shop/repository"
+	"dms-server-api/modules/shop/model"
+	"dms-server-api/modules/shop/repository"
 )
 
 var (

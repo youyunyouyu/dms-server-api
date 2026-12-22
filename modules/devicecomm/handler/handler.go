@@ -8,10 +8,10 @@ import (
 
 	"github.com/gin-gonic/gin"
 
-	"github.com/youyun/dms-server-api/internal/auth"
-	devicecommmodel "github.com/youyun/dms-server-api/modules/devicecomm/model"
-	"github.com/youyun/dms-server-api/modules/devicecomm/service"
-	"github.com/youyun/dms-server-api/pkg/response"
+	"dms-server-api/internal/auth"
+	devicecommmodel "dms-server-api/modules/devicecomm/model"
+	"dms-server-api/modules/devicecomm/service"
+	"dms-server-api/pkg/response"
 )
 
 // Handler 封装 devicecomm 模块 HTTP Handler。

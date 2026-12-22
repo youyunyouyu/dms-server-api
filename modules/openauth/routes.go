@@ -13,9 +13,9 @@ package openauth
 import (
 	"github.com/gin-gonic/gin"
 
-	"github.com/youyun/dms-server-api/internal/auth"
-	"github.com/youyun/dms-server-api/modules/openauth/handler"
-	"github.com/youyun/dms-server-api/modules/openauth/service"
+	"dms-server-api/internal/auth"
+	"dms-server-api/modules/openauth/handler"
+	"dms-server-api/modules/openauth/service"
 )
 
 // RegisterRoutes 在 root 上注册 /open/oauth/token 端点（不带 v1 前缀）。

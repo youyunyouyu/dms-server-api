@@ -9,10 +9,10 @@ import (
 
 	"github.com/gin-gonic/gin"
 
-	shopmodel "github.com/youyun/dms-server-api/modules/shop/model"
-	"github.com/youyun/dms-server-api/modules/shop/repository"
-	"github.com/youyun/dms-server-api/modules/shop/service"
-	"github.com/youyun/dms-server-api/pkg/response"
+	shopmodel "dms-server-api/modules/shop/model"
+	"dms-server-api/modules/shop/repository"
+	"dms-server-api/modules/shop/service"
+	"dms-server-api/pkg/response"
 )
 
 // Handler 封装 shop 模块的 HTTP Handler。

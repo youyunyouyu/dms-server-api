@@ -7,10 +7,10 @@ import (
 
 	"github.com/gin-gonic/gin"
 
-	"github.com/youyun/dms-server-api/internal/auth"
-	deviceauthmodel "github.com/youyun/dms-server-api/modules/deviceauth/model"
-	"github.com/youyun/dms-server-api/modules/deviceauth/service"
-	"github.com/youyun/dms-server-api/pkg/response"
+	"dms-server-api/internal/auth"
+	deviceauthmodel "dms-server-api/modules/deviceauth/model"
+	"dms-server-api/modules/deviceauth/service"
+	"dms-server-api/pkg/response"
 )
 
 // Handler 封装 deviceauth 模块 HTTP Handler。

@@ -19,7 +19,7 @@ import (
 	"gorm.io/gorm"
 	gormlogger "gorm.io/gorm/logger"
 
-	"github.com/youyun/dms-server-api/internal/config"
+	"dms-server-api/internal/config"
 )
 
 // DB 包装 gorm.DB 和底层 *sql.DB，便于 Close。

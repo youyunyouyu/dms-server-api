@@ -12,9 +12,9 @@ import (
 	"errors"
 	"fmt"
 
-	"github.com/youyun/dms-server-api/internal/auth"
-	"github.com/youyun/dms-server-api/modules/deviceauth/model"
-	devicerepo "github.com/youyun/dms-server-api/modules/device/repository"
+	"dms-server-api/internal/auth"
+	"dms-server-api/modules/deviceauth/model"
+	devicerepo "dms-server-api/modules/device/repository"
 )
 
 var (

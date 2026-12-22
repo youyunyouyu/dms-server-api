@@ -7,9 +7,9 @@ import (
 
 	"github.com/gin-gonic/gin"
 
-	openmodel "github.com/youyun/dms-server-api/modules/openauth/model"
-	"github.com/youyun/dms-server-api/modules/openauth/service"
-	"github.com/youyun/dms-server-api/pkg/response"
+	openmodel "dms-server-api/modules/openauth/model"
+	"dms-server-api/modules/openauth/service"
+	"dms-server-api/pkg/response"
 )
 
 // Handler 封装 openauth 模块 HTTP Handler。

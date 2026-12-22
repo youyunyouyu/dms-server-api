@@ -13,7 +13,7 @@ import (
 	"runtime/debug"
 	"time"
 
-	"github.com/youyun/dms-server-api/internal/db"
+	"dms-server-api/internal/db"
 )
 
 // SystemInfo 是 GET /api/v1/system/info 的返回结构，纯数据结构。

@@ -12,8 +12,8 @@ import (
 
 	"github.com/gin-gonic/gin"
 
-	"github.com/youyun/dms-server-api/modules/deviceidentity/service"
-	"github.com/youyun/dms-server-api/pkg/response"
+	"dms-server-api/modules/deviceidentity/service"
+	"dms-server-api/pkg/response"
 )
 
 // mapError 将 Service 层哨兵错误映射为 HTTP 状态码 + 统一响应。

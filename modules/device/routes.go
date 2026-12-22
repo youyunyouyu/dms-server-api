@@ -17,9 +17,9 @@ import (
 	"github.com/gin-gonic/gin"
 	"gorm.io/gorm"
 
-	"github.com/youyun/dms-server-api/modules/device/handler"
-	"github.com/youyun/dms-server-api/modules/device/repository"
-	"github.com/youyun/dms-server-api/modules/device/service"
+	"dms-server-api/modules/device/handler"
+	"dms-server-api/modules/device/repository"
+	"dms-server-api/modules/device/service"
 )
 
 // RegisterRoutes 在 parent group 上注册 device 模块的 CRUD 路由。

@@ -15,13 +15,13 @@ import (
 	"go.uber.org/zap"
 	"gorm.io/gorm"
 
-	"github.com/youyun/dms-server-api/internal/auth"
-	"github.com/youyun/dms-server-api/internal/config"
-	"github.com/youyun/dms-server-api/internal/db"
-	"github.com/youyun/dms-server-api/internal/http"
-	"github.com/youyun/dms-server-api/internal/logger"
-	"github.com/youyun/dms-server-api/internal/observability"
-	goredis "github.com/youyun/dms-server-api/internal/redis"
+	"dms-server-api/internal/auth"
+	"dms-server-api/internal/config"
+	"dms-server-api/internal/db"
+	"dms-server-api/internal/http"
+	"dms-server-api/internal/logger"
+	"dms-server-api/internal/observability"
+	goredis "dms-server-api/internal/redis"
 )
 
 // Dependencies 聚合启动阶段构造的所有基础设施组件。

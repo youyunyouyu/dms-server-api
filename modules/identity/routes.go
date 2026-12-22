@@ -9,11 +9,11 @@ import (
 	"github.com/gin-gonic/gin"
 	"gorm.io/gorm"
 
-	"github.com/youyun/dms-server-api/internal/auth"
-	"github.com/youyun/dms-server-api/internal/middleware"
-	"github.com/youyun/dms-server-api/modules/identity/handler"
-	"github.com/youyun/dms-server-api/modules/identity/service"
-	userrepo "github.com/youyun/dms-server-api/modules/user/repository"
+	"dms-server-api/internal/auth"
+	"dms-server-api/internal/middleware"
+	"dms-server-api/modules/identity/handler"
+	"dms-server-api/modules/identity/service"
+	userrepo "dms-server-api/modules/user/repository"
 )
 
 // RegisterRoutes 在 parent group 上注册 /auth/* 路由（平台端 / 无 merchant_id 变体）。

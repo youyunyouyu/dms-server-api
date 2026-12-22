@@ -35,7 +35,7 @@ const docTemplate = `{
                         "in": "body",
                         "required": true,
                         "schema": {
-                            "$ref": "#/definitions/github_com_youyun_dms-server-api_modules_deviceidentity_model.ChallengeRequest"
+                            "$ref": "#/definitions/dms-server-api_modules_deviceidentity_model.ChallengeRequest"
                         }
                     }
                 ],
@@ -45,13 +45,13 @@ const docTemplate = `{
                         "schema": {
                             "allOf": [
                                 {
-                                    "$ref": "#/definitions/github_com_youyun_dms-server-api_pkg_response.Response"
+                                    "$ref": "#/definitions/dms-server-api_pkg_response.Response"
                                 },
                                 {
                                     "type": "object",
                                     "properties": {
                                         "data": {
-                                            "$ref": "#/definitions/github_com_youyun_dms-server-api_modules_deviceidentity_model.ChallengeResponse"
+                                            "$ref": "#/definitions/dms-server-api_modules_deviceidentity_model.ChallengeResponse"
                                         }
                                     }
                                 }
@@ -61,19 +61,19 @@ const docTemplate = `{
                     "400": {
                         "description": "Bad Request",
                         "schema": {
-                            "$ref": "#/definitions/github_com_youyun_dms-server-api_pkg_response.Response"
+                            "$ref": "#/definitions/dms-server-api_pkg_response.Response"
                         }
                     },
                     "401": {
                         "description": "Unauthorized",
                         "schema": {
-                            "$ref": "#/definitions/github_com_youyun_dms-server-api_pkg_response.Response"
+                            "$ref": "#/definitions/dms-server-api_pkg_response.Response"
                         }
                     },
                     "503": {
                         "description": "Service Unavailable",
                         "schema": {
-                            "$ref": "#/definitions/github_com_youyun_dms-server-api_pkg_response.Response"
+                            "$ref": "#/definitions/dms-server-api_pkg_response.Response"
                         }
                     }
                 }
@@ -99,7 +99,7 @@ const docTemplate = `{
                         "in": "body",
                         "required": true,
                         "schema": {
-                            "$ref": "#/definitions/github_com_youyun_dms-server-api_modules_deviceauth_model.DeviceLoginRequest"
+                            "$ref": "#/definitions/dms-server-api_modules_deviceauth_model.DeviceLoginRequest"
                         }
                     }
                 ],
@@ -109,13 +109,13 @@ const docTemplate = `{
                         "schema": {
                             "allOf": [
                                 {
-                                    "$ref": "#/definitions/github_com_youyun_dms-server-api_pkg_response.Response"
+                                    "$ref": "#/definitions/dms-server-api_pkg_response.Response"
                                 },
                                 {
                                     "type": "object",
                                     "properties": {
                                         "data": {
-                                            "$ref": "#/definitions/github_com_youyun_dms-server-api_internal_auth.TokenPair"
+                                            "$ref": "#/definitions/dms-server-api_internal_auth.TokenPair"
                                         }
                                     }
                                 }
@@ -125,25 +125,25 @@ const docTemplate = `{
                     "400": {
                         "description": "Bad Request",
                         "schema": {
-                            "$ref": "#/definitions/github_com_youyun_dms-server-api_pkg_response.Response"
+                            "$ref": "#/definitions/dms-server-api_pkg_response.Response"
                         }
                     },
                     "401": {
                         "description": "Unauthorized",
                         "schema": {
-                            "$ref": "#/definitions/github_com_youyun_dms-server-api_pkg_response.Response"
+                            "$ref": "#/definitions/dms-server-api_pkg_response.Response"
                         }
                     },
                     "403": {
                         "description": "Forbidden",
                         "schema": {
-                            "$ref": "#/definitions/github_com_youyun_dms-server-api_pkg_response.Response"
+                            "$ref": "#/definitions/dms-server-api_pkg_response.Response"
                         }
                     },
                     "503": {
                         "description": "Service Unavailable",
                         "schema": {
-                            "$ref": "#/definitions/github_com_youyun_dms-server-api_pkg_response.Response"
+                            "$ref": "#/definitions/dms-server-api_pkg_response.Response"
                         }
                     }
                 }
@@ -163,13 +163,13 @@ const docTemplate = `{
                     "200": {
                         "description": "OK",
                         "schema": {
-                            "$ref": "#/definitions/github_com_youyun_dms-server-api_pkg_response.Response"
+                            "$ref": "#/definitions/dms-server-api_pkg_response.Response"
                         }
                     },
                     "401": {
                         "description": "Unauthorized",
                         "schema": {
-                            "$ref": "#/definitions/github_com_youyun_dms-server-api_pkg_response.Response"
+                            "$ref": "#/definitions/dms-server-api_pkg_response.Response"
                         }
                     }
                 }
@@ -195,7 +195,7 @@ const docTemplate = `{
                         "in": "body",
                         "required": true,
                         "schema": {
-                            "$ref": "#/definitions/github_com_youyun_dms-server-api_modules_deviceauth_model.DeviceRefreshRequest"
+                            "$ref": "#/definitions/dms-server-api_modules_deviceauth_model.DeviceRefreshRequest"
                         }
                     }
                 ],
@@ -205,13 +205,13 @@ const docTemplate = `{
                         "schema": {
                             "allOf": [
                                 {
-                                    "$ref": "#/definitions/github_com_youyun_dms-server-api_pkg_response.Response"
+                                    "$ref": "#/definitions/dms-server-api_pkg_response.Response"
                                 },
                                 {
                                     "type": "object",
                                     "properties": {
                                         "data": {
-                                            "$ref": "#/definitions/github_com_youyun_dms-server-api_internal_auth.TokenPair"
+                                            "$ref": "#/definitions/dms-server-api_internal_auth.TokenPair"
                                         }
                                     }
                                 }
@@ -221,13 +221,13 @@ const docTemplate = `{
                     "400": {
                         "description": "Bad Request",
                         "schema": {
-                            "$ref": "#/definitions/github_com_youyun_dms-server-api_pkg_response.Response"
+                            "$ref": "#/definitions/dms-server-api_pkg_response.Response"
                         }
                     },
                     "401": {
                         "description": "Unauthorized",
                         "schema": {
-                            "$ref": "#/definitions/github_com_youyun_dms-server-api_pkg_response.Response"
+                            "$ref": "#/definitions/dms-server-api_pkg_response.Response"
                         }
                     }
                 }
@@ -253,7 +253,7 @@ const docTemplate = `{
                         "in": "body",
                         "required": true,
                         "schema": {
-                            "$ref": "#/definitions/github_com_youyun_dms-server-api_modules_deviceidentity_model.VerifyRequest"
+                            "$ref": "#/definitions/dms-server-api_modules_deviceidentity_model.VerifyRequest"
                         }
                     }
                 ],
@@ -263,13 +263,13 @@ const docTemplate = `{
                         "schema": {
                             "allOf": [
                                 {
-                                    "$ref": "#/definitions/github_com_youyun_dms-server-api_pkg_response.Response"
+                                    "$ref": "#/definitions/dms-server-api_pkg_response.Response"
                                 },
                                 {
                                     "type": "object",
                                     "properties": {
                                         "data": {
-                                            "$ref": "#/definitions/github_com_youyun_dms-server-api_modules_deviceidentity_model.VerifyResponse"
+                                            "$ref": "#/definitions/dms-server-api_modules_deviceidentity_model.VerifyResponse"
                                         }
                                     }
                                 }
@@ -279,19 +279,19 @@ const docTemplate = `{
                     "400": {
                         "description": "Bad Request",
                         "schema": {
-                            "$ref": "#/definitions/github_com_youyun_dms-server-api_pkg_response.Response"
+                            "$ref": "#/definitions/dms-server-api_pkg_response.Response"
                         }
                     },
                     "401": {
                         "description": "Unauthorized",
                         "schema": {
-                            "$ref": "#/definitions/github_com_youyun_dms-server-api_pkg_response.Response"
+                            "$ref": "#/definitions/dms-server-api_pkg_response.Response"
                         }
                     },
                     "503": {
                         "description": "Service Unavailable",
                         "schema": {
-                            "$ref": "#/definitions/github_com_youyun_dms-server-api_pkg_response.Response"
+                            "$ref": "#/definitions/dms-server-api_pkg_response.Response"
                         }
                     }
                 }
@@ -313,13 +313,13 @@ const docTemplate = `{
                         "schema": {
                             "allOf": [
                                 {
-                                    "$ref": "#/definitions/github_com_youyun_dms-server-api_pkg_response.Response"
+                                    "$ref": "#/definitions/dms-server-api_pkg_response.Response"
                                 },
                                 {
                                     "type": "object",
                                     "properties": {
                                         "data": {
-                                            "$ref": "#/definitions/github_com_youyun_dms-server-api_modules_devicecomm_model.ConfigResponse"
+                                            "$ref": "#/definitions/dms-server-api_modules_devicecomm_model.ConfigResponse"
                                         }
                                     }
                                 }
@@ -329,7 +329,7 @@ const docTemplate = `{
                     "401": {
                         "description": "Unauthorized",
                         "schema": {
-                            "$ref": "#/definitions/github_com_youyun_dms-server-api_pkg_response.Response"
+                            "$ref": "#/definitions/dms-server-api_pkg_response.Response"
                         }
                     }
                 }
@@ -355,7 +355,7 @@ const docTemplate = `{
                         "in": "body",
                         "required": true,
                         "schema": {
-                            "$ref": "#/definitions/github_com_youyun_dms-server-api_modules_devicecomm_model.ConfigAckRequest"
+                            "$ref": "#/definitions/dms-server-api_modules_devicecomm_model.ConfigAckRequest"
                         }
                     }
                 ],
@@ -363,19 +363,19 @@ const docTemplate = `{
                     "200": {
                         "description": "OK",
                         "schema": {
-                            "$ref": "#/definitions/github_com_youyun_dms-server-api_pkg_response.Response"
+                            "$ref": "#/definitions/dms-server-api_pkg_response.Response"
                         }
                     },
                     "400": {
                         "description": "Bad Request",
                         "schema": {
-                            "$ref": "#/definitions/github_com_youyun_dms-server-api_pkg_response.Response"
+                            "$ref": "#/definitions/dms-server-api_pkg_response.Response"
                         }
                     },
                     "401": {
                         "description": "Unauthorized",
                         "schema": {
-                            "$ref": "#/definitions/github_com_youyun_dms-server-api_pkg_response.Response"
+                            "$ref": "#/definitions/dms-server-api_pkg_response.Response"
                         }
                     }
                 }
@@ -401,7 +401,7 @@ const docTemplate = `{
                         "in": "body",
                         "required": true,
                         "schema": {
-                            "$ref": "#/definitions/github_com_youyun_dms-server-api_modules_deviceidentity_model.EnrollRequest"
+                            "$ref": "#/definitions/dms-server-api_modules_deviceidentity_model.EnrollRequest"
                         }
                     }
                 ],
@@ -411,13 +411,13 @@ const docTemplate = `{
                         "schema": {
                             "allOf": [
                                 {
-                                    "$ref": "#/definitions/github_com_youyun_dms-server-api_pkg_response.Response"
+                                    "$ref": "#/definitions/dms-server-api_pkg_response.Response"
                                 },
                                 {
                                     "type": "object",
                                     "properties": {
                                         "data": {
-                                            "$ref": "#/definitions/github_com_youyun_dms-server-api_modules_deviceidentity_model.EnrollResponse"
+                                            "$ref": "#/definitions/dms-server-api_modules_deviceidentity_model.EnrollResponse"
                                         }
                                     }
                                 }
@@ -427,19 +427,19 @@ const docTemplate = `{
                     "400": {
                         "description": "Bad Request",
                         "schema": {
-                            "$ref": "#/definitions/github_com_youyun_dms-server-api_pkg_response.Response"
+                            "$ref": "#/definitions/dms-server-api_pkg_response.Response"
                         }
                     },
                     "409": {
                         "description": "Conflict",
                         "schema": {
-                            "$ref": "#/definitions/github_com_youyun_dms-server-api_pkg_response.Response"
+                            "$ref": "#/definitions/dms-server-api_pkg_response.Response"
                         }
                     },
                     "503": {
                         "description": "Service Unavailable",
                         "schema": {
-                            "$ref": "#/definitions/github_com_youyun_dms-server-api_pkg_response.Response"
+                            "$ref": "#/definitions/dms-server-api_pkg_response.Response"
                         }
                     }
                 }
@@ -465,7 +465,7 @@ const docTemplate = `{
                         "in": "body",
                         "required": true,
                         "schema": {
-                            "$ref": "#/definitions/github_com_youyun_dms-server-api_modules_devicecomm_model.EventRequest"
+                            "$ref": "#/definitions/dms-server-api_modules_devicecomm_model.EventRequest"
                         }
                     }
                 ],
@@ -473,19 +473,19 @@ const docTemplate = `{
                     "200": {
                         "description": "OK",
                         "schema": {
-                            "$ref": "#/definitions/github_com_youyun_dms-server-api_pkg_response.Response"
+                            "$ref": "#/definitions/dms-server-api_pkg_response.Response"
                         }
                     },
                     "400": {
                         "description": "Bad Request",
                         "schema": {
-                            "$ref": "#/definitions/github_com_youyun_dms-server-api_pkg_response.Response"
+                            "$ref": "#/definitions/dms-server-api_pkg_response.Response"
                         }
                     },
                     "401": {
                         "description": "Unauthorized",
                         "schema": {
-                            "$ref": "#/definitions/github_com_youyun_dms-server-api_pkg_response.Response"
+                            "$ref": "#/definitions/dms-server-api_pkg_response.Response"
                         }
                     }
                 }
@@ -511,7 +511,7 @@ const docTemplate = `{
                         "in": "body",
                         "required": true,
                         "schema": {
-                            "$ref": "#/definitions/github_com_youyun_dms-server-api_modules_devicecomm_model.HeartbeatRequest"
+                            "$ref": "#/definitions/dms-server-api_modules_devicecomm_model.HeartbeatRequest"
                         }
                     }
                 ],
@@ -521,13 +521,13 @@ const docTemplate = `{
                         "schema": {
                             "allOf": [
                                 {
-                                    "$ref": "#/definitions/github_com_youyun_dms-server-api_pkg_response.Response"
+                                    "$ref": "#/definitions/dms-server-api_pkg_response.Response"
                                 },
                                 {
                                     "type": "object",
                                     "properties": {
                                         "data": {
-                                            "$ref": "#/definitions/github_com_youyun_dms-server-api_modules_devicecomm_model.HeartbeatResponse"
+                                            "$ref": "#/definitions/dms-server-api_modules_devicecomm_model.HeartbeatResponse"
                                         }
                                     }
                                 }
@@ -537,25 +537,25 @@ const docTemplate = `{
                     "400": {
                         "description": "Bad Request",
                         "schema": {
-                            "$ref": "#/definitions/github_com_youyun_dms-server-api_pkg_response.Response"
+                            "$ref": "#/definitions/dms-server-api_pkg_response.Response"
                         }
                     },
                     "401": {
                         "description": "Unauthorized",
                         "schema": {
-                            "$ref": "#/definitions/github_com_youyun_dms-server-api_pkg_response.Response"
+                            "$ref": "#/definitions/dms-server-api_pkg_response.Response"
                         }
                     },
                     "404": {
                         "description": "Not Found",
                         "schema": {
-                            "$ref": "#/definitions/github_com_youyun_dms-server-api_pkg_response.Response"
+                            "$ref": "#/definitions/dms-server-api_pkg_response.Response"
                         }
                     },
                     "503": {
                         "description": "Service Unavailable",
                         "schema": {
-                            "$ref": "#/definitions/github_com_youyun_dms-server-api_pkg_response.Response"
+                            "$ref": "#/definitions/dms-server-api_pkg_response.Response"
                         }
                     }
                 }
@@ -581,7 +581,7 @@ const docTemplate = `{
                         "in": "body",
                         "required": true,
                         "schema": {
-                            "$ref": "#/definitions/github_com_youyun_dms-server-api_modules_devicecomm_model.LogRequest"
+                            "$ref": "#/definitions/dms-server-api_modules_devicecomm_model.LogRequest"
                         }
                     }
                 ],
@@ -589,19 +589,19 @@ const docTemplate = `{
                     "200": {
                         "description": "OK",
                         "schema": {
-                            "$ref": "#/definitions/github_com_youyun_dms-server-api_pkg_response.Response"
+                            "$ref": "#/definitions/dms-server-api_pkg_response.Response"
                         }
                     },
                     "400": {
                         "description": "Bad Request",
                         "schema": {
-                            "$ref": "#/definitions/github_com_youyun_dms-server-api_pkg_response.Response"
+                            "$ref": "#/definitions/dms-server-api_pkg_response.Response"
                         }
                     },
                     "401": {
                         "description": "Unauthorized",
                         "schema": {
-                            "$ref": "#/definitions/github_com_youyun_dms-server-api_pkg_response.Response"
+                            "$ref": "#/definitions/dms-server-api_pkg_response.Response"
                         }
                     }
                 }
@@ -627,7 +627,7 @@ const docTemplate = `{
                         "in": "body",
                         "required": true,
                         "schema": {
-                            "$ref": "#/definitions/github_com_youyun_dms-server-api_modules_devicecomm_model.StatusRequest"
+                            "$ref": "#/definitions/dms-server-api_modules_devicecomm_model.StatusRequest"
                         }
                     }
                 ],
@@ -635,19 +635,19 @@ const docTemplate = `{
                     "200": {
                         "description": "OK",
                         "schema": {
-                            "$ref": "#/definitions/github_com_youyun_dms-server-api_pkg_response.Response"
+                            "$ref": "#/definitions/dms-server-api_pkg_response.Response"
                         }
                     },
                     "400": {
                         "description": "Bad Request",
                         "schema": {
-                            "$ref": "#/definitions/github_com_youyun_dms-server-api_pkg_response.Response"
+                            "$ref": "#/definitions/dms-server-api_pkg_response.Response"
                         }
                     },
                     "401": {
                         "description": "Unauthorized",
                         "schema": {
-                            "$ref": "#/definitions/github_com_youyun_dms-server-api_pkg_response.Response"
+                            "$ref": "#/definitions/dms-server-api_pkg_response.Response"
                         }
                     }
                 }
@@ -673,7 +673,7 @@ const docTemplate = `{
                         "in": "body",
                         "required": true,
                         "schema": {
-                            "$ref": "#/definitions/github_com_youyun_dms-server-api_modules_identity_model.LoginRequest"
+                            "$ref": "#/definitions/dms-server-api_modules_identity_model.LoginRequest"
                         }
                     }
                 ],
@@ -683,13 +683,13 @@ const docTemplate = `{
                         "schema": {
                             "allOf": [
                                 {
-                                    "$ref": "#/definitions/github_com_youyun_dms-server-api_pkg_response.Response"
+                                    "$ref": "#/definitions/dms-server-api_pkg_response.Response"
                                 },
                                 {
                                     "type": "object",
                                     "properties": {
                                         "data": {
-                                            "$ref": "#/definitions/github_com_youyun_dms-server-api_internal_auth.TokenPair"
+                                            "$ref": "#/definitions/dms-server-api_internal_auth.TokenPair"
                                         }
                                     }
                                 }
@@ -699,19 +699,19 @@ const docTemplate = `{
                     "400": {
                         "description": "Bad Request",
                         "schema": {
-                            "$ref": "#/definitions/github_com_youyun_dms-server-api_pkg_response.Response"
+                            "$ref": "#/definitions/dms-server-api_pkg_response.Response"
                         }
                     },
                     "401": {
                         "description": "Unauthorized",
                         "schema": {
-                            "$ref": "#/definitions/github_com_youyun_dms-server-api_pkg_response.Response"
+                            "$ref": "#/definitions/dms-server-api_pkg_response.Response"
                         }
                     },
                     "403": {
                         "description": "Forbidden",
                         "schema": {
-                            "$ref": "#/definitions/github_com_youyun_dms-server-api_pkg_response.Response"
+                            "$ref": "#/definitions/dms-server-api_pkg_response.Response"
                         }
                     }
                 }
@@ -731,13 +731,13 @@ const docTemplate = `{
                     "200": {
                         "description": "OK",
                         "schema": {
-                            "$ref": "#/definitions/github_com_youyun_dms-server-api_pkg_response.Response"
+                            "$ref": "#/definitions/dms-server-api_pkg_response.Response"
                         }
                     },
                     "401": {
                         "description": "Unauthorized",
                         "schema": {
-                            "$ref": "#/definitions/github_com_youyun_dms-server-api_pkg_response.Response"
+                            "$ref": "#/definitions/dms-server-api_pkg_response.Response"
                         }
                     }
                 }
@@ -759,13 +759,13 @@ const docTemplate = `{
                         "schema": {
                             "allOf": [
                                 {
-                                    "$ref": "#/definitions/github_com_youyun_dms-server-api_pkg_response.Response"
+                                    "$ref": "#/definitions/dms-server-api_pkg_response.Response"
                                 },
                                 {
                                     "type": "object",
                                     "properties": {
                                         "data": {
-                                            "$ref": "#/definitions/github_com_youyun_dms-server-api_modules_identity_model.MeResponse"
+                                            "$ref": "#/definitions/dms-server-api_modules_identity_model.MeResponse"
                                         }
                                     }
                                 }
@@ -775,7 +775,7 @@ const docTemplate = `{
                     "401": {
                         "description": "Unauthorized",
                         "schema": {
-                            "$ref": "#/definitions/github_com_youyun_dms-server-api_pkg_response.Response"
+                            "$ref": "#/definitions/dms-server-api_pkg_response.Response"
                         }
                     }
                 }
@@ -801,7 +801,7 @@ const docTemplate = `{
                         "in": "body",
                         "required": true,
                         "schema": {
-                            "$ref": "#/definitions/github_com_youyun_dms-server-api_modules_identity_model.RefreshRequest"
+                            "$ref": "#/definitions/dms-server-api_modules_identity_model.RefreshRequest"
                         }
                     }
                 ],
@@ -811,13 +811,13 @@ const docTemplate = `{
                         "schema": {
                             "allOf": [
                                 {
-                                    "$ref": "#/definitions/github_com_youyun_dms-server-api_pkg_response.Response"
+                                    "$ref": "#/definitions/dms-server-api_pkg_response.Response"
                                 },
                                 {
                                     "type": "object",
                                     "properties": {
                                         "data": {
-                                            "$ref": "#/definitions/github_com_youyun_dms-server-api_internal_auth.TokenPair"
+                                            "$ref": "#/definitions/dms-server-api_internal_auth.TokenPair"
                                         }
                                     }
                                 }
@@ -827,13 +827,13 @@ const docTemplate = `{
                     "400": {
                         "description": "Bad Request",
                         "schema": {
-                            "$ref": "#/definitions/github_com_youyun_dms-server-api_pkg_response.Response"
+                            "$ref": "#/definitions/dms-server-api_pkg_response.Response"
                         }
                     },
                     "401": {
                         "description": "Unauthorized",
                         "schema": {
-                            "$ref": "#/definitions/github_com_youyun_dms-server-api_pkg_response.Response"
+                            "$ref": "#/definitions/dms-server-api_pkg_response.Response"
                         }
                     }
                 }
@@ -869,13 +869,13 @@ const docTemplate = `{
                         "schema": {
                             "allOf": [
                                 {
-                                    "$ref": "#/definitions/github_com_youyun_dms-server-api_pkg_response.Response"
+                                    "$ref": "#/definitions/dms-server-api_pkg_response.Response"
                                 },
                                 {
                                     "type": "object",
                                     "properties": {
                                         "data": {
-                                            "$ref": "#/definitions/github_com_youyun_dms-server-api_modules_merchant_model.ListMerchantMembersResponse"
+                                            "$ref": "#/definitions/dms-server-api_modules_merchant_model.ListMerchantMembersResponse"
                                         }
                                     }
                                 }
@@ -885,7 +885,7 @@ const docTemplate = `{
                     "401": {
                         "description": "Unauthorized",
                         "schema": {
-                            "$ref": "#/definitions/github_com_youyun_dms-server-api_pkg_response.Response"
+                            "$ref": "#/definitions/dms-server-api_pkg_response.Response"
                         }
                     }
                 }
@@ -909,7 +909,7 @@ const docTemplate = `{
                         "in": "body",
                         "required": true,
                         "schema": {
-                            "$ref": "#/definitions/github_com_youyun_dms-server-api_modules_merchant_model.AddMemberRequest"
+                            "$ref": "#/definitions/dms-server-api_modules_merchant_model.AddMemberRequest"
                         }
                     }
                 ],
@@ -919,13 +919,13 @@ const docTemplate = `{
                         "schema": {
                             "allOf": [
                                 {
-                                    "$ref": "#/definitions/github_com_youyun_dms-server-api_pkg_response.Response"
+                                    "$ref": "#/definitions/dms-server-api_pkg_response.Response"
                                 },
                                 {
                                     "type": "object",
                                     "properties": {
                                         "data": {
-                                            "$ref": "#/definitions/github_com_youyun_dms-server-api_modules_merchant_model.MerchantMember"
+                                            "$ref": "#/definitions/dms-server-api_modules_merchant_model.MerchantMember"
                                         }
                                     }
                                 }
@@ -935,19 +935,19 @@ const docTemplate = `{
                     "400": {
                         "description": "Bad Request",
                         "schema": {
-                            "$ref": "#/definitions/github_com_youyun_dms-server-api_pkg_response.Response"
+                            "$ref": "#/definitions/dms-server-api_pkg_response.Response"
                         }
                     },
                     "401": {
                         "description": "Unauthorized",
                         "schema": {
-                            "$ref": "#/definitions/github_com_youyun_dms-server-api_pkg_response.Response"
+                            "$ref": "#/definitions/dms-server-api_pkg_response.Response"
                         }
                     },
                     "409": {
                         "description": "Conflict",
                         "schema": {
-                            "$ref": "#/definitions/github_com_youyun_dms-server-api_pkg_response.Response"
+                            "$ref": "#/definitions/dms-server-api_pkg_response.Response"
                         }
                     }
                 }
@@ -980,7 +980,7 @@ const docTemplate = `{
                         "in": "body",
                         "required": true,
                         "schema": {
-                            "$ref": "#/definitions/github_com_youyun_dms-server-api_modules_merchant_model.UpdateMemberRequest"
+                            "$ref": "#/definitions/dms-server-api_modules_merchant_model.UpdateMemberRequest"
                         }
                     }
                 ],
@@ -988,25 +988,25 @@ const docTemplate = `{
                     "200": {
                         "description": "OK",
                         "schema": {
-                            "$ref": "#/definitions/github_com_youyun_dms-server-api_pkg_response.Response"
+                            "$ref": "#/definitions/dms-server-api_pkg_response.Response"
                         }
                     },
                     "400": {
                         "description": "Bad Request",
                         "schema": {
-                            "$ref": "#/definitions/github_com_youyun_dms-server-api_pkg_response.Response"
+                            "$ref": "#/definitions/dms-server-api_pkg_response.Response"
                         }
                     },
                     "401": {
                         "description": "Unauthorized",
                         "schema": {
-                            "$ref": "#/definitions/github_com_youyun_dms-server-api_pkg_response.Response"
+                            "$ref": "#/definitions/dms-server-api_pkg_response.Response"
                         }
                     },
                     "404": {
                         "description": "Not Found",
                         "schema": {
-                            "$ref": "#/definitions/github_com_youyun_dms-server-api_pkg_response.Response"
+                            "$ref": "#/definitions/dms-server-api_pkg_response.Response"
                         }
                     }
                 }
@@ -1033,19 +1033,19 @@ const docTemplate = `{
                     "200": {
                         "description": "OK",
                         "schema": {
-                            "$ref": "#/definitions/github_com_youyun_dms-server-api_pkg_response.Response"
+                            "$ref": "#/definitions/dms-server-api_pkg_response.Response"
                         }
                     },
                     "401": {
                         "description": "Unauthorized",
                         "schema": {
-                            "$ref": "#/definitions/github_com_youyun_dms-server-api_pkg_response.Response"
+                            "$ref": "#/definitions/dms-server-api_pkg_response.Response"
                         }
                     },
                     "404": {
                         "description": "Not Found",
                         "schema": {
-                            "$ref": "#/definitions/github_com_youyun_dms-server-api_pkg_response.Response"
+                            "$ref": "#/definitions/dms-server-api_pkg_response.Response"
                         }
                     }
                 }
@@ -1067,13 +1067,13 @@ const docTemplate = `{
                         "schema": {
                             "allOf": [
                                 {
-                                    "$ref": "#/definitions/github_com_youyun_dms-server-api_pkg_response.Response"
+                                    "$ref": "#/definitions/dms-server-api_pkg_response.Response"
                                 },
                                 {
                                     "type": "object",
                                     "properties": {
                                         "data": {
-                                            "$ref": "#/definitions/github_com_youyun_dms-server-api_modules_merchant_model.Merchant"
+                                            "$ref": "#/definitions/dms-server-api_modules_merchant_model.Merchant"
                                         }
                                     }
                                 }
@@ -1083,7 +1083,7 @@ const docTemplate = `{
                     "401": {
                         "description": "Unauthorized",
                         "schema": {
-                            "$ref": "#/definitions/github_com_youyun_dms-server-api_pkg_response.Response"
+                            "$ref": "#/definitions/dms-server-api_pkg_response.Response"
                         }
                     }
                 }
@@ -1107,7 +1107,7 @@ const docTemplate = `{
                         "in": "body",
                         "required": true,
                         "schema": {
-                            "$ref": "#/definitions/github_com_youyun_dms-server-api_modules_merchant_model.UpdateProfileRequest"
+                            "$ref": "#/definitions/dms-server-api_modules_merchant_model.UpdateProfileRequest"
                         }
                     }
                 ],
@@ -1117,13 +1117,13 @@ const docTemplate = `{
                         "schema": {
                             "allOf": [
                                 {
-                                    "$ref": "#/definitions/github_com_youyun_dms-server-api_pkg_response.Response"
+                                    "$ref": "#/definitions/dms-server-api_pkg_response.Response"
                                 },
                                 {
                                     "type": "object",
                                     "properties": {
                                         "data": {
-                                            "$ref": "#/definitions/github_com_youyun_dms-server-api_modules_merchant_model.Merchant"
+                                            "$ref": "#/definitions/dms-server-api_modules_merchant_model.Merchant"
                                         }
                                     }
                                 }
@@ -1133,13 +1133,13 @@ const docTemplate = `{
                     "400": {
                         "description": "Bad Request",
                         "schema": {
-                            "$ref": "#/definitions/github_com_youyun_dms-server-api_pkg_response.Response"
+                            "$ref": "#/definitions/dms-server-api_pkg_response.Response"
                         }
                     },
                     "401": {
                         "description": "Unauthorized",
                         "schema": {
-                            "$ref": "#/definitions/github_com_youyun_dms-server-api_pkg_response.Response"
+                            "$ref": "#/definitions/dms-server-api_pkg_response.Response"
                         }
                     }
                 }
@@ -1175,13 +1175,13 @@ const docTemplate = `{
                         "schema": {
                             "allOf": [
                                 {
-                                    "$ref": "#/definitions/github_com_youyun_dms-server-api_pkg_response.Response"
+                                    "$ref": "#/definitions/dms-server-api_pkg_response.Response"
                                 },
                                 {
                                     "type": "object",
                                     "properties": {
                                         "data": {
-                                            "$ref": "#/definitions/github_com_youyun_dms-server-api_modules_shop_model.ListShopsResponse"
+                                            "$ref": "#/definitions/dms-server-api_modules_shop_model.ListShopsResponse"
                                         }
                                     }
                                 }
@@ -1191,7 +1191,7 @@ const docTemplate = `{
                     "401": {
                         "description": "Unauthorized",
                         "schema": {
-                            "$ref": "#/definitions/github_com_youyun_dms-server-api_pkg_response.Response"
+                            "$ref": "#/definitions/dms-server-api_pkg_response.Response"
                         }
                     }
                 }
@@ -1215,7 +1215,7 @@ const docTemplate = `{
                         "in": "body",
                         "required": true,
                         "schema": {
-                            "$ref": "#/definitions/github_com_youyun_dms-server-api_modules_shop_model.CreateShopRequest"
+                            "$ref": "#/definitions/dms-server-api_modules_shop_model.CreateShopRequest"
                         }
                     }
                 ],
@@ -1225,13 +1225,13 @@ const docTemplate = `{
                         "schema": {
                             "allOf": [
                                 {
-                                    "$ref": "#/definitions/github_com_youyun_dms-server-api_pkg_response.Response"
+                                    "$ref": "#/definitions/dms-server-api_pkg_response.Response"
                                 },
                                 {
                                     "type": "object",
                                     "properties": {
                                         "data": {
-                                            "$ref": "#/definitions/github_com_youyun_dms-server-api_modules_shop_model.Shop"
+                                            "$ref": "#/definitions/dms-server-api_modules_shop_model.Shop"
                                         }
                                     }
                                 }
@@ -1241,13 +1241,13 @@ const docTemplate = `{
                     "400": {
                         "description": "Bad Request",
                         "schema": {
-                            "$ref": "#/definitions/github_com_youyun_dms-server-api_pkg_response.Response"
+                            "$ref": "#/definitions/dms-server-api_pkg_response.Response"
                         }
                     },
                     "401": {
                         "description": "Unauthorized",
                         "schema": {
-                            "$ref": "#/definitions/github_com_youyun_dms-server-api_pkg_response.Response"
+                            "$ref": "#/definitions/dms-server-api_pkg_response.Response"
                         }
                     }
                 }
@@ -1278,13 +1278,13 @@ const docTemplate = `{
                         "schema": {
                             "allOf": [
                                 {
-                                    "$ref": "#/definitions/github_com_youyun_dms-server-api_pkg_response.Response"
+                                    "$ref": "#/definitions/dms-server-api_pkg_response.Response"
                                 },
                                 {
                                     "type": "object",
                                     "properties": {
                                         "data": {
-                                            "$ref": "#/definitions/github_com_youyun_dms-server-api_modules_shop_model.Shop"
+                                            "$ref": "#/definitions/dms-server-api_modules_shop_model.Shop"
                                         }
                                     }
                                 }
@@ -1294,13 +1294,13 @@ const docTemplate = `{
                     "401": {
                         "description": "Unauthorized",
                         "schema": {
-                            "$ref": "#/definitions/github_com_youyun_dms-server-api_pkg_response.Response"
+                            "$ref": "#/definitions/dms-server-api_pkg_response.Response"
                         }
                     },
                     "404": {
                         "description": "Not Found",
                         "schema": {
-                            "$ref": "#/definitions/github_com_youyun_dms-server-api_pkg_response.Response"
+                            "$ref": "#/definitions/dms-server-api_pkg_response.Response"
                         }
                     }
                 }
@@ -1331,7 +1331,7 @@ const docTemplate = `{
                         "in": "body",
                         "required": true,
                         "schema": {
-                            "$ref": "#/definitions/github_com_youyun_dms-server-api_modules_shop_model.UpdateShopRequest"
+                            "$ref": "#/definitions/dms-server-api_modules_shop_model.UpdateShopRequest"
                         }
                     }
                 ],
@@ -1341,13 +1341,13 @@ const docTemplate = `{
                         "schema": {
                             "allOf": [
                                 {
-                                    "$ref": "#/definitions/github_com_youyun_dms-server-api_pkg_response.Response"
+                                    "$ref": "#/definitions/dms-server-api_pkg_response.Response"
                                 },
                                 {
                                     "type": "object",
                                     "properties": {
                                         "data": {
-                                            "$ref": "#/definitions/github_com_youyun_dms-server-api_modules_shop_model.Shop"
+                                            "$ref": "#/definitions/dms-server-api_modules_shop_model.Shop"
                                         }
                                     }
                                 }
@@ -1357,19 +1357,19 @@ const docTemplate = `{
                     "400": {
                         "description": "Bad Request",
                         "schema": {
-                            "$ref": "#/definitions/github_com_youyun_dms-server-api_pkg_response.Response"
+                            "$ref": "#/definitions/dms-server-api_pkg_response.Response"
                         }
                     },
                     "401": {
                         "description": "Unauthorized",
                         "schema": {
-                            "$ref": "#/definitions/github_com_youyun_dms-server-api_pkg_response.Response"
+                            "$ref": "#/definitions/dms-server-api_pkg_response.Response"
                         }
                     },
                     "404": {
                         "description": "Not Found",
                         "schema": {
-                            "$ref": "#/definitions/github_com_youyun_dms-server-api_pkg_response.Response"
+                            "$ref": "#/definitions/dms-server-api_pkg_response.Response"
                         }
                     }
                 }
@@ -1396,19 +1396,19 @@ const docTemplate = `{
                     "200": {
                         "description": "OK",
                         "schema": {
-                            "$ref": "#/definitions/github_com_youyun_dms-server-api_pkg_response.Response"
+                            "$ref": "#/definitions/dms-server-api_pkg_response.Response"
                         }
                     },
                     "401": {
                         "description": "Unauthorized",
                         "schema": {
-                            "$ref": "#/definitions/github_com_youyun_dms-server-api_pkg_response.Response"
+                            "$ref": "#/definitions/dms-server-api_pkg_response.Response"
                         }
                     },
                     "404": {
                         "description": "Not Found",
                         "schema": {
-                            "$ref": "#/definitions/github_com_youyun_dms-server-api_pkg_response.Response"
+                            "$ref": "#/definitions/dms-server-api_pkg_response.Response"
                         }
                     }
                 }
@@ -1434,7 +1434,7 @@ const docTemplate = `{
                         "in": "body",
                         "required": true,
                         "schema": {
-                            "$ref": "#/definitions/github_com_youyun_dms-server-api_modules_identity_model.LoginRequest"
+                            "$ref": "#/definitions/dms-server-api_modules_identity_model.LoginRequest"
                         }
                     }
                 ],
@@ -1444,13 +1444,13 @@ const docTemplate = `{
                         "schema": {
                             "allOf": [
                                 {
-                                    "$ref": "#/definitions/github_com_youyun_dms-server-api_pkg_response.Response"
+                                    "$ref": "#/definitions/dms-server-api_pkg_response.Response"
                                 },
                                 {
                                     "type": "object",
                                     "properties": {
                                         "data": {
-                                            "$ref": "#/definitions/github_com_youyun_dms-server-api_internal_auth.TokenPair"
+                                            "$ref": "#/definitions/dms-server-api_internal_auth.TokenPair"
                                         }
                                     }
                                 }
@@ -1460,19 +1460,19 @@ const docTemplate = `{
                     "400": {
                         "description": "Bad Request",
                         "schema": {
-                            "$ref": "#/definitions/github_com_youyun_dms-server-api_pkg_response.Response"
+                            "$ref": "#/definitions/dms-server-api_pkg_response.Response"
                         }
                     },
                     "401": {
                         "description": "Unauthorized",
                         "schema": {
-                            "$ref": "#/definitions/github_com_youyun_dms-server-api_pkg_response.Response"
+                            "$ref": "#/definitions/dms-server-api_pkg_response.Response"
                         }
                     },
                     "403": {
                         "description": "Forbidden",
                         "schema": {
-                            "$ref": "#/definitions/github_com_youyun_dms-server-api_pkg_response.Response"
+                            "$ref": "#/definitions/dms-server-api_pkg_response.Response"
                         }
                     }
                 }
@@ -1492,13 +1492,13 @@ const docTemplate = `{
                     "200": {
                         "description": "OK",
                         "schema": {
-                            "$ref": "#/definitions/github_com_youyun_dms-server-api_pkg_response.Response"
+                            "$ref": "#/definitions/dms-server-api_pkg_response.Response"
                         }
                     },
                     "401": {
                         "description": "Unauthorized",
                         "schema": {
-                            "$ref": "#/definitions/github_com_youyun_dms-server-api_pkg_response.Response"
+                            "$ref": "#/definitions/dms-server-api_pkg_response.Response"
                         }
                     }
                 }
@@ -1520,13 +1520,13 @@ const docTemplate = `{
                         "schema": {
                             "allOf": [
                                 {
-                                    "$ref": "#/definitions/github_com_youyun_dms-server-api_pkg_response.Response"
+                                    "$ref": "#/definitions/dms-server-api_pkg_response.Response"
                                 },
                                 {
                                     "type": "object",
                                     "properties": {
                                         "data": {
-                                            "$ref": "#/definitions/github_com_youyun_dms-server-api_modules_identity_model.MeResponse"
+                                            "$ref": "#/definitions/dms-server-api_modules_identity_model.MeResponse"
                                         }
                                     }
                                 }
@@ -1536,7 +1536,7 @@ const docTemplate = `{
                     "401": {
                         "description": "Unauthorized",
                         "schema": {
-                            "$ref": "#/definitions/github_com_youyun_dms-server-api_pkg_response.Response"
+                            "$ref": "#/definitions/dms-server-api_pkg_response.Response"
                         }
                     }
                 }
@@ -1562,7 +1562,7 @@ const docTemplate = `{
                         "in": "body",
                         "required": true,
                         "schema": {
-                            "$ref": "#/definitions/github_com_youyun_dms-server-api_modules_identity_model.RefreshRequest"
+                            "$ref": "#/definitions/dms-server-api_modules_identity_model.RefreshRequest"
                         }
                     }
                 ],
@@ -1572,13 +1572,13 @@ const docTemplate = `{
                         "schema": {
                             "allOf": [
                                 {
-                                    "$ref": "#/definitions/github_com_youyun_dms-server-api_pkg_response.Response"
+                                    "$ref": "#/definitions/dms-server-api_pkg_response.Response"
                                 },
                                 {
                                     "type": "object",
                                     "properties": {
                                         "data": {
-                                            "$ref": "#/definitions/github_com_youyun_dms-server-api_internal_auth.TokenPair"
+                                            "$ref": "#/definitions/dms-server-api_internal_auth.TokenPair"
                                         }
                                     }
                                 }
@@ -1588,13 +1588,13 @@ const docTemplate = `{
                     "400": {
                         "description": "Bad Request",
                         "schema": {
-                            "$ref": "#/definitions/github_com_youyun_dms-server-api_pkg_response.Response"
+                            "$ref": "#/definitions/dms-server-api_pkg_response.Response"
                         }
                     },
                     "401": {
                         "description": "Unauthorized",
                         "schema": {
-                            "$ref": "#/definitions/github_com_youyun_dms-server-api_pkg_response.Response"
+                            "$ref": "#/definitions/dms-server-api_pkg_response.Response"
                         }
                     }
                 }
@@ -1641,13 +1641,13 @@ const docTemplate = `{
                         "schema": {
                             "allOf": [
                                 {
-                                    "$ref": "#/definitions/github_com_youyun_dms-server-api_pkg_response.Response"
+                                    "$ref": "#/definitions/dms-server-api_pkg_response.Response"
                                 },
                                 {
                                     "type": "object",
                                     "properties": {
                                         "data": {
-                                            "$ref": "#/definitions/github_com_youyun_dms-server-api_modules_deviceidentity_model.ListActivationCodesResponse"
+                                            "$ref": "#/definitions/dms-server-api_modules_deviceidentity_model.ListActivationCodesResponse"
                                         }
                                     }
                                 }
@@ -1675,7 +1675,7 @@ const docTemplate = `{
                         "in": "body",
                         "required": true,
                         "schema": {
-                            "$ref": "#/definitions/github_com_youyun_dms-server-api_modules_deviceidentity_model.GenerateActivationCodesRequest"
+                            "$ref": "#/definitions/dms-server-api_modules_deviceidentity_model.GenerateActivationCodesRequest"
                         }
                     }
                 ],
@@ -1685,13 +1685,13 @@ const docTemplate = `{
                         "schema": {
                             "allOf": [
                                 {
-                                    "$ref": "#/definitions/github_com_youyun_dms-server-api_pkg_response.Response"
+                                    "$ref": "#/definitions/dms-server-api_pkg_response.Response"
                                 },
                                 {
                                     "type": "object",
                                     "properties": {
                                         "data": {
-                                            "$ref": "#/definitions/github_com_youyun_dms-server-api_modules_deviceidentity_model.GeneratedActivationCodesResponse"
+                                            "$ref": "#/definitions/dms-server-api_modules_deviceidentity_model.GeneratedActivationCodesResponse"
                                         }
                                     }
                                 }
@@ -1701,7 +1701,7 @@ const docTemplate = `{
                     "400": {
                         "description": "Bad Request",
                         "schema": {
-                            "$ref": "#/definitions/github_com_youyun_dms-server-api_pkg_response.Response"
+                            "$ref": "#/definitions/dms-server-api_pkg_response.Response"
                         }
                     }
                 }
@@ -1731,13 +1731,13 @@ const docTemplate = `{
                         "schema": {
                             "allOf": [
                                 {
-                                    "$ref": "#/definitions/github_com_youyun_dms-server-api_pkg_response.Response"
+                                    "$ref": "#/definitions/dms-server-api_pkg_response.Response"
                                 },
                                 {
                                     "type": "object",
                                     "properties": {
                                         "data": {
-                                            "$ref": "#/definitions/github_com_youyun_dms-server-api_modules_deviceidentity_model.ActivationCodeListItem"
+                                            "$ref": "#/definitions/dms-server-api_modules_deviceidentity_model.ActivationCodeListItem"
                                         }
                                     }
                                 }
@@ -1747,7 +1747,7 @@ const docTemplate = `{
                     "404": {
                         "description": "Not Found",
                         "schema": {
-                            "$ref": "#/definitions/github_com_youyun_dms-server-api_pkg_response.Response"
+                            "$ref": "#/definitions/dms-server-api_pkg_response.Response"
                         }
                     }
                 }
@@ -1777,13 +1777,13 @@ const docTemplate = `{
                         "schema": {
                             "allOf": [
                                 {
-                                    "$ref": "#/definitions/github_com_youyun_dms-server-api_pkg_response.Response"
+                                    "$ref": "#/definitions/dms-server-api_pkg_response.Response"
                                 },
                                 {
                                     "type": "object",
                                     "properties": {
                                         "data": {
-                                            "$ref": "#/definitions/github_com_youyun_dms-server-api_modules_deviceidentity_model.ActivationCodeListItem"
+                                            "$ref": "#/definitions/dms-server-api_modules_deviceidentity_model.ActivationCodeListItem"
                                         }
                                     }
                                 }
@@ -1793,13 +1793,13 @@ const docTemplate = `{
                     "404": {
                         "description": "Not Found",
                         "schema": {
-                            "$ref": "#/definitions/github_com_youyun_dms-server-api_pkg_response.Response"
+                            "$ref": "#/definitions/dms-server-api_pkg_response.Response"
                         }
                     },
                     "409": {
                         "description": "Conflict",
                         "schema": {
-                            "$ref": "#/definitions/github_com_youyun_dms-server-api_pkg_response.Response"
+                            "$ref": "#/definitions/dms-server-api_pkg_response.Response"
                         }
                     }
                 }
@@ -1835,13 +1835,13 @@ const docTemplate = `{
                         "schema": {
                             "allOf": [
                                 {
-                                    "$ref": "#/definitions/github_com_youyun_dms-server-api_pkg_response.Response"
+                                    "$ref": "#/definitions/dms-server-api_pkg_response.Response"
                                 },
                                 {
                                     "type": "object",
                                     "properties": {
                                         "data": {
-                                            "$ref": "#/definitions/github_com_youyun_dms-server-api_modules_device_model.ListDeviceResponse"
+                                            "$ref": "#/definitions/dms-server-api_modules_device_model.ListDeviceResponse"
                                         }
                                     }
                                 }
@@ -1869,7 +1869,7 @@ const docTemplate = `{
                         "in": "body",
                         "required": true,
                         "schema": {
-                            "$ref": "#/definitions/github_com_youyun_dms-server-api_modules_device_model.CreateDeviceRequest"
+                            "$ref": "#/definitions/dms-server-api_modules_device_model.CreateDeviceRequest"
                         }
                     }
                 ],
@@ -1879,13 +1879,13 @@ const docTemplate = `{
                         "schema": {
                             "allOf": [
                                 {
-                                    "$ref": "#/definitions/github_com_youyun_dms-server-api_pkg_response.Response"
+                                    "$ref": "#/definitions/dms-server-api_pkg_response.Response"
                                 },
                                 {
                                     "type": "object",
                                     "properties": {
                                         "data": {
-                                            "$ref": "#/definitions/github_com_youyun_dms-server-api_modules_device_model.Device"
+                                            "$ref": "#/definitions/dms-server-api_modules_device_model.Device"
                                         }
                                     }
                                 }
@@ -1895,13 +1895,13 @@ const docTemplate = `{
                     "400": {
                         "description": "Bad Request",
                         "schema": {
-                            "$ref": "#/definitions/github_com_youyun_dms-server-api_pkg_response.Response"
+                            "$ref": "#/definitions/dms-server-api_pkg_response.Response"
                         }
                     },
                     "409": {
                         "description": "Conflict",
                         "schema": {
-                            "$ref": "#/definitions/github_com_youyun_dms-server-api_pkg_response.Response"
+                            "$ref": "#/definitions/dms-server-api_pkg_response.Response"
                         }
                     }
                 }
@@ -1932,13 +1932,13 @@ const docTemplate = `{
                         "schema": {
                             "allOf": [
                                 {
-                                    "$ref": "#/definitions/github_com_youyun_dms-server-api_pkg_response.Response"
+                                    "$ref": "#/definitions/dms-server-api_pkg_response.Response"
                                 },
                                 {
                                     "type": "object",
                                     "properties": {
                                         "data": {
-                                            "$ref": "#/definitions/github_com_youyun_dms-server-api_modules_device_model.Device"
+                                            "$ref": "#/definitions/dms-server-api_modules_device_model.Device"
                                         }
                                     }
                                 }
@@ -1948,7 +1948,7 @@ const docTemplate = `{
                     "404": {
                         "description": "Not Found",
                         "schema": {
-                            "$ref": "#/definitions/github_com_youyun_dms-server-api_pkg_response.Response"
+                            "$ref": "#/definitions/dms-server-api_pkg_response.Response"
                         }
                     }
                 }
@@ -1979,7 +1979,7 @@ const docTemplate = `{
                         "in": "body",
                         "required": true,
                         "schema": {
-                            "$ref": "#/definitions/github_com_youyun_dms-server-api_modules_device_model.UpdateDeviceRequest"
+                            "$ref": "#/definitions/dms-server-api_modules_device_model.UpdateDeviceRequest"
                         }
                     }
                 ],
@@ -1989,13 +1989,13 @@ const docTemplate = `{
                         "schema": {
                             "allOf": [
                                 {
-                                    "$ref": "#/definitions/github_com_youyun_dms-server-api_pkg_response.Response"
+                                    "$ref": "#/definitions/dms-server-api_pkg_response.Response"
                                 },
                                 {
                                     "type": "object",
                                     "properties": {
                                         "data": {
-                                            "$ref": "#/definitions/github_com_youyun_dms-server-api_modules_device_model.Device"
+                                            "$ref": "#/definitions/dms-server-api_modules_device_model.Device"
                                         }
                                     }
                                 }
@@ -2005,7 +2005,7 @@ const docTemplate = `{
                     "404": {
                         "description": "Not Found",
                         "schema": {
-                            "$ref": "#/definitions/github_com_youyun_dms-server-api_pkg_response.Response"
+                            "$ref": "#/definitions/dms-server-api_pkg_response.Response"
                         }
                     }
                 }
@@ -2032,13 +2032,13 @@ const docTemplate = `{
                     "200": {
                         "description": "OK",
                         "schema": {
-                            "$ref": "#/definitions/github_com_youyun_dms-server-api_pkg_response.Response"
+                            "$ref": "#/definitions/dms-server-api_pkg_response.Response"
                         }
                     },
                     "404": {
                         "description": "Not Found",
                         "schema": {
-                            "$ref": "#/definitions/github_com_youyun_dms-server-api_pkg_response.Response"
+                            "$ref": "#/definitions/dms-server-api_pkg_response.Response"
                         }
                     }
                 }
@@ -2069,7 +2069,7 @@ const docTemplate = `{
                         "schema": {
                             "allOf": [
                                 {
-                                    "$ref": "#/definitions/github_com_youyun_dms-server-api_pkg_response.Response"
+                                    "$ref": "#/definitions/dms-server-api_pkg_response.Response"
                                 },
                                 {
                                     "type": "object",
@@ -2077,7 +2077,7 @@ const docTemplate = `{
                                         "data": {
                                             "type": "array",
                                             "items": {
-                                                "$ref": "#/definitions/github_com_youyun_dms-server-api_modules_deviceidentity_model.CredentialItem"
+                                                "$ref": "#/definitions/dms-server-api_modules_deviceidentity_model.CredentialItem"
                                             }
                                         }
                                     }
@@ -2088,7 +2088,7 @@ const docTemplate = `{
                     "404": {
                         "description": "Not Found",
                         "schema": {
-                            "$ref": "#/definitions/github_com_youyun_dms-server-api_pkg_response.Response"
+                            "$ref": "#/definitions/dms-server-api_pkg_response.Response"
                         }
                     }
                 }
@@ -2123,13 +2123,13 @@ const docTemplate = `{
                     "200": {
                         "description": "OK",
                         "schema": {
-                            "$ref": "#/definitions/github_com_youyun_dms-server-api_pkg_response.Response"
+                            "$ref": "#/definitions/dms-server-api_pkg_response.Response"
                         }
                     },
                     "404": {
                         "description": "Not Found",
                         "schema": {
-                            "$ref": "#/definitions/github_com_youyun_dms-server-api_pkg_response.Response"
+                            "$ref": "#/definitions/dms-server-api_pkg_response.Response"
                         }
                     }
                 }
@@ -2158,13 +2158,13 @@ const docTemplate = `{
                     "200": {
                         "description": "OK",
                         "schema": {
-                            "$ref": "#/definitions/github_com_youyun_dms-server-api_pkg_response.Response"
+                            "$ref": "#/definitions/dms-server-api_pkg_response.Response"
                         }
                     },
                     "404": {
                         "description": "Not Found",
                         "schema": {
-                            "$ref": "#/definitions/github_com_youyun_dms-server-api_pkg_response.Response"
+                            "$ref": "#/definitions/dms-server-api_pkg_response.Response"
                         }
                     }
                 }
@@ -2192,13 +2192,13 @@ const docTemplate = `{
                     "200": {
                         "description": "OK",
                         "schema": {
-                            "$ref": "#/definitions/github_com_youyun_dms-server-api_pkg_response.Response"
+                            "$ref": "#/definitions/dms-server-api_pkg_response.Response"
                         }
                     },
                     "404": {
                         "description": "Not Found",
                         "schema": {
-                            "$ref": "#/definitions/github_com_youyun_dms-server-api_pkg_response.Response"
+                            "$ref": "#/definitions/dms-server-api_pkg_response.Response"
                         }
                     }
                 }
@@ -2228,7 +2228,7 @@ const docTemplate = `{
                         "schema": {
                             "allOf": [
                                 {
-                                    "$ref": "#/definitions/github_com_youyun_dms-server-api_pkg_response.Response"
+                                    "$ref": "#/definitions/dms-server-api_pkg_response.Response"
                                 },
                                 {
                                     "type": "object",
@@ -2236,7 +2236,7 @@ const docTemplate = `{
                                         "data": {
                                             "type": "array",
                                             "items": {
-                                                "$ref": "#/definitions/github_com_youyun_dms-server-api_modules_deviceidentity_model.FingerprintItem"
+                                                "$ref": "#/definitions/dms-server-api_modules_deviceidentity_model.FingerprintItem"
                                             }
                                         }
                                     }
@@ -2247,7 +2247,7 @@ const docTemplate = `{
                     "404": {
                         "description": "Not Found",
                         "schema": {
-                            "$ref": "#/definitions/github_com_youyun_dms-server-api_pkg_response.Response"
+                            "$ref": "#/definitions/dms-server-api_pkg_response.Response"
                         }
                     }
                 }
@@ -2269,7 +2269,7 @@ const docTemplate = `{
                         "schema": {
                             "allOf": [
                                 {
-                                    "$ref": "#/definitions/github_com_youyun_dms-server-api_pkg_response.Response"
+                                    "$ref": "#/definitions/dms-server-api_pkg_response.Response"
                                 },
                                 {
                                     "type": "object",
@@ -2316,13 +2316,13 @@ const docTemplate = `{
                         "schema": {
                             "allOf": [
                                 {
-                                    "$ref": "#/definitions/github_com_youyun_dms-server-api_pkg_response.Response"
+                                    "$ref": "#/definitions/dms-server-api_pkg_response.Response"
                                 },
                                 {
                                     "type": "object",
                                     "properties": {
                                         "data": {
-                                            "$ref": "#/definitions/github_com_youyun_dms-server-api_modules_user_model.ListUserResponse"
+                                            "$ref": "#/definitions/dms-server-api_modules_user_model.ListUserResponse"
                                         }
                                     }
                                 }
@@ -2350,7 +2350,7 @@ const docTemplate = `{
                         "in": "body",
                         "required": true,
                         "schema": {
-                            "$ref": "#/definitions/github_com_youyun_dms-server-api_modules_user_model.CreateUserRequest"
+                            "$ref": "#/definitions/dms-server-api_modules_user_model.CreateUserRequest"
                         }
                     }
                 ],
@@ -2360,13 +2360,13 @@ const docTemplate = `{
                         "schema": {
                             "allOf": [
                                 {
-                                    "$ref": "#/definitions/github_com_youyun_dms-server-api_pkg_response.Response"
+                                    "$ref": "#/definitions/dms-server-api_pkg_response.Response"
                                 },
                                 {
                                     "type": "object",
                                     "properties": {
                                         "data": {
-                                            "$ref": "#/definitions/github_com_youyun_dms-server-api_modules_user_model.User"
+                                            "$ref": "#/definitions/dms-server-api_modules_user_model.User"
                                         }
                                     }
                                 }
@@ -2376,13 +2376,13 @@ const docTemplate = `{
                     "400": {
                         "description": "Bad Request",
                         "schema": {
-                            "$ref": "#/definitions/github_com_youyun_dms-server-api_pkg_response.Response"
+                            "$ref": "#/definitions/dms-server-api_pkg_response.Response"
                         }
                     },
                     "409": {
                         "description": "Conflict",
                         "schema": {
-                            "$ref": "#/definitions/github_com_youyun_dms-server-api_pkg_response.Response"
+                            "$ref": "#/definitions/dms-server-api_pkg_response.Response"
                         }
                     }
                 }
@@ -2413,13 +2413,13 @@ const docTemplate = `{
                         "schema": {
                             "allOf": [
                                 {
-                                    "$ref": "#/definitions/github_com_youyun_dms-server-api_pkg_response.Response"
+                                    "$ref": "#/definitions/dms-server-api_pkg_response.Response"
                                 },
                                 {
                                     "type": "object",
                                     "properties": {
                                         "data": {
-                                            "$ref": "#/definitions/github_com_youyun_dms-server-api_modules_user_model.User"
+                                            "$ref": "#/definitions/dms-server-api_modules_user_model.User"
                                         }
                                     }
                                 }
@@ -2429,7 +2429,7 @@ const docTemplate = `{
                     "404": {
                         "description": "Not Found",
                         "schema": {
-                            "$ref": "#/definitions/github_com_youyun_dms-server-api_pkg_response.Response"
+                            "$ref": "#/definitions/dms-server-api_pkg_response.Response"
                         }
                     }
                 }
@@ -2460,7 +2460,7 @@ const docTemplate = `{
                         "in": "body",
                         "required": true,
                         "schema": {
-                            "$ref": "#/definitions/github_com_youyun_dms-server-api_modules_user_model.UpdateUserRequest"
+                            "$ref": "#/definitions/dms-server-api_modules_user_model.UpdateUserRequest"
                         }
                     }
                 ],
@@ -2470,13 +2470,13 @@ const docTemplate = `{
                         "schema": {
                             "allOf": [
                                 {
-                                    "$ref": "#/definitions/github_com_youyun_dms-server-api_pkg_response.Response"
+                                    "$ref": "#/definitions/dms-server-api_pkg_response.Response"
                                 },
                                 {
                                     "type": "object",
                                     "properties": {
                                         "data": {
-                                            "$ref": "#/definitions/github_com_youyun_dms-server-api_modules_user_model.User"
+                                            "$ref": "#/definitions/dms-server-api_modules_user_model.User"
                                         }
                                     }
                                 }
@@ -2486,7 +2486,7 @@ const docTemplate = `{
                     "404": {
                         "description": "Not Found",
                         "schema": {
-                            "$ref": "#/definitions/github_com_youyun_dms-server-api_pkg_response.Response"
+                            "$ref": "#/definitions/dms-server-api_pkg_response.Response"
                         }
                     }
                 }
@@ -2513,13 +2513,13 @@ const docTemplate = `{
                     "200": {
                         "description": "OK",
                         "schema": {
-                            "$ref": "#/definitions/github_com_youyun_dms-server-api_pkg_response.Response"
+                            "$ref": "#/definitions/dms-server-api_pkg_response.Response"
                         }
                     },
                     "404": {
                         "description": "Not Found",
                         "schema": {
-                            "$ref": "#/definitions/github_com_youyun_dms-server-api_pkg_response.Response"
+                            "$ref": "#/definitions/dms-server-api_pkg_response.Response"
                         }
                     }
                 }
@@ -2545,7 +2545,7 @@ const docTemplate = `{
                         "in": "body",
                         "required": true,
                         "schema": {
-                            "$ref": "#/definitions/github_com_youyun_dms-server-api_modules_openauth_model.TokenRequest"
+                            "$ref": "#/definitions/dms-server-api_modules_openauth_model.TokenRequest"
                         }
                     }
                 ],
@@ -2555,13 +2555,13 @@ const docTemplate = `{
                         "schema": {
                             "allOf": [
                                 {
-                                    "$ref": "#/definitions/github_com_youyun_dms-server-api_pkg_response.Response"
+                                    "$ref": "#/definitions/dms-server-api_pkg_response.Response"
                                 },
                                 {
                                     "type": "object",
                                     "properties": {
                                         "data": {
-                                            "$ref": "#/definitions/github_com_youyun_dms-server-api_modules_openauth_model.TokenResponse"
+                                            "$ref": "#/definitions/dms-server-api_modules_openauth_model.TokenResponse"
                                         }
                                     }
                                 }
@@ -2571,19 +2571,19 @@ const docTemplate = `{
                     "400": {
                         "description": "Bad Request",
                         "schema": {
-                            "$ref": "#/definitions/github_com_youyun_dms-server-api_pkg_response.Response"
+                            "$ref": "#/definitions/dms-server-api_pkg_response.Response"
                         }
                     },
                     "401": {
                         "description": "Unauthorized",
                         "schema": {
-                            "$ref": "#/definitions/github_com_youyun_dms-server-api_pkg_response.Response"
+                            "$ref": "#/definitions/dms-server-api_pkg_response.Response"
                         }
                     },
                     "403": {
                         "description": "Forbidden",
                         "schema": {
-                            "$ref": "#/definitions/github_com_youyun_dms-server-api_pkg_response.Response"
+                            "$ref": "#/definitions/dms-server-api_pkg_response.Response"
                         }
                     }
                 }
@@ -2605,7 +2605,7 @@ const docTemplate = `{
                         "schema": {
                             "allOf": [
                                 {
-                                    "$ref": "#/definitions/github_com_youyun_dms-server-api_pkg_response.Response"
+                                    "$ref": "#/definitions/dms-server-api_pkg_response.Response"
                                 },
                                 {
                                     "type": "object",
@@ -2622,13 +2622,13 @@ const docTemplate = `{
                     "401": {
                         "description": "Unauthorized",
                         "schema": {
-                            "$ref": "#/definitions/github_com_youyun_dms-server-api_pkg_response.Response"
+                            "$ref": "#/definitions/dms-server-api_pkg_response.Response"
                         }
                     },
                     "403": {
                         "description": "Forbidden",
                         "schema": {
-                            "$ref": "#/definitions/github_com_youyun_dms-server-api_pkg_response.Response"
+                            "$ref": "#/definitions/dms-server-api_pkg_response.Response"
                         }
                     }
                 }
@@ -2659,7 +2659,7 @@ const docTemplate = `{
                         "schema": {
                             "allOf": [
                                 {
-                                    "$ref": "#/definitions/github_com_youyun_dms-server-api_pkg_response.Response"
+                                    "$ref": "#/definitions/dms-server-api_pkg_response.Response"
                                 },
                                 {
                                     "type": "object",
@@ -2673,19 +2673,19 @@ const docTemplate = `{
                     "401": {
                         "description": "Unauthorized",
                         "schema": {
-                            "$ref": "#/definitions/github_com_youyun_dms-server-api_pkg_response.Response"
+                            "$ref": "#/definitions/dms-server-api_pkg_response.Response"
                         }
                     },
                     "403": {
                         "description": "Forbidden",
                         "schema": {
-                            "$ref": "#/definitions/github_com_youyun_dms-server-api_pkg_response.Response"
+                            "$ref": "#/definitions/dms-server-api_pkg_response.Response"
                         }
                     },
                     "404": {
                         "description": "Not Found",
                         "schema": {
-                            "$ref": "#/definitions/github_com_youyun_dms-server-api_pkg_response.Response"
+                            "$ref": "#/definitions/dms-server-api_pkg_response.Response"
                         }
                     }
                 }
@@ -2719,7 +2719,7 @@ const docTemplate = `{
                         "schema": {
                             "allOf": [
                                 {
-                                    "$ref": "#/definitions/github_com_youyun_dms-server-api_pkg_response.Response"
+                                    "$ref": "#/definitions/dms-server-api_pkg_response.Response"
                                 },
                                 {
                                     "type": "object",
@@ -2733,19 +2733,19 @@ const docTemplate = `{
                     "400": {
                         "description": "Bad Request",
                         "schema": {
-                            "$ref": "#/definitions/github_com_youyun_dms-server-api_pkg_response.Response"
+                            "$ref": "#/definitions/dms-server-api_pkg_response.Response"
                         }
                     },
                     "401": {
                         "description": "Unauthorized",
                         "schema": {
-                            "$ref": "#/definitions/github_com_youyun_dms-server-api_pkg_response.Response"
+                            "$ref": "#/definitions/dms-server-api_pkg_response.Response"
                         }
                     },
                     "403": {
                         "description": "Forbidden",
                         "schema": {
-                            "$ref": "#/definitions/github_com_youyun_dms-server-api_pkg_response.Response"
+                            "$ref": "#/definitions/dms-server-api_pkg_response.Response"
                         }
                     }
                 }
@@ -2776,7 +2776,7 @@ const docTemplate = `{
                         "schema": {
                             "allOf": [
                                 {
-                                    "$ref": "#/definitions/github_com_youyun_dms-server-api_pkg_response.Response"
+                                    "$ref": "#/definitions/dms-server-api_pkg_response.Response"
                                 },
                                 {
                                     "type": "object",
@@ -2790,13 +2790,13 @@ const docTemplate = `{
                     "401": {
                         "description": "Unauthorized",
                         "schema": {
-                            "$ref": "#/definitions/github_com_youyun_dms-server-api_pkg_response.Response"
+                            "$ref": "#/definitions/dms-server-api_pkg_response.Response"
                         }
                     },
                     "403": {
                         "description": "Forbidden",
                         "schema": {
-                            "$ref": "#/definitions/github_com_youyun_dms-server-api_pkg_response.Response"
+                            "$ref": "#/definitions/dms-server-api_pkg_response.Response"
                         }
                     }
                 }
@@ -2818,7 +2818,7 @@ const docTemplate = `{
                         "schema": {
                             "allOf": [
                                 {
-                                    "$ref": "#/definitions/github_com_youyun_dms-server-api_pkg_response.Response"
+                                    "$ref": "#/definitions/dms-server-api_pkg_response.Response"
                                 },
                                 {
                                     "type": "object",
@@ -2835,13 +2835,13 @@ const docTemplate = `{
                     "401": {
                         "description": "Unauthorized",
                         "schema": {
-                            "$ref": "#/definitions/github_com_youyun_dms-server-api_pkg_response.Response"
+                            "$ref": "#/definitions/dms-server-api_pkg_response.Response"
                         }
                     },
                     "403": {
                         "description": "Forbidden",
                         "schema": {
-                            "$ref": "#/definitions/github_com_youyun_dms-server-api_pkg_response.Response"
+                            "$ref": "#/definitions/dms-server-api_pkg_response.Response"
                         }
                     }
                 }
@@ -2872,7 +2872,7 @@ const docTemplate = `{
                         "schema": {
                             "allOf": [
                                 {
-                                    "$ref": "#/definitions/github_com_youyun_dms-server-api_pkg_response.Response"
+                                    "$ref": "#/definitions/dms-server-api_pkg_response.Response"
                                 },
                                 {
                                     "type": "object",
@@ -2886,19 +2886,19 @@ const docTemplate = `{
                     "401": {
                         "description": "Unauthorized",
                         "schema": {
-                            "$ref": "#/definitions/github_com_youyun_dms-server-api_pkg_response.Response"
+                            "$ref": "#/definitions/dms-server-api_pkg_response.Response"
                         }
                     },
                     "403": {
                         "description": "Forbidden",
                         "schema": {
-                            "$ref": "#/definitions/github_com_youyun_dms-server-api_pkg_response.Response"
+                            "$ref": "#/definitions/dms-server-api_pkg_response.Response"
                         }
                     },
                     "404": {
                         "description": "Not Found",
                         "schema": {
-                            "$ref": "#/definitions/github_com_youyun_dms-server-api_pkg_response.Response"
+                            "$ref": "#/definitions/dms-server-api_pkg_response.Response"
                         }
                     }
                 }
@@ -2906,7 +2906,7 @@ const docTemplate = `{
         }
     },
     "definitions": {
-        "github_com_youyun_dms-server-api_internal_auth.TokenPair": {
+        "dms-server-api_internal_auth.TokenPair": {
             "type": "object",
             "properties": {
                 "access_token": {
@@ -2923,7 +2923,7 @@ const docTemplate = `{
                 }
             }
         },
-        "github_com_youyun_dms-server-api_modules_device_model.CreateDeviceRequest": {
+        "dms-server-api_modules_device_model.CreateDeviceRequest": {
             "type": "object",
             "required": [
                 "address",
@@ -3014,7 +3014,7 @@ const docTemplate = `{
                 }
             }
         },
-        "github_com_youyun_dms-server-api_modules_device_model.Device": {
+        "dms-server-api_modules_device_model.Device": {
             "type": "object",
             "properties": {
                 "address": {
@@ -3094,13 +3094,13 @@ const docTemplate = `{
                 }
             }
         },
-        "github_com_youyun_dms-server-api_modules_device_model.ListDeviceResponse": {
+        "dms-server-api_modules_device_model.ListDeviceResponse": {
             "type": "object",
             "properties": {
                 "items": {
                     "type": "array",
                     "items": {
-                        "$ref": "#/definitions/github_com_youyun_dms-server-api_modules_device_model.Device"
+                        "$ref": "#/definitions/dms-server-api_modules_device_model.Device"
                     }
                 },
                 "page": {
@@ -3114,7 +3114,7 @@ const docTemplate = `{
                 }
             }
         },
-        "github_com_youyun_dms-server-api_modules_device_model.UpdateDeviceRequest": {
+        "dms-server-api_modules_device_model.UpdateDeviceRequest": {
             "type": "object",
             "properties": {
                 "address": {
@@ -3185,7 +3185,7 @@ const docTemplate = `{
                 }
             }
         },
-        "github_com_youyun_dms-server-api_modules_deviceauth_model.DeviceLoginRequest": {
+        "dms-server-api_modules_deviceauth_model.DeviceLoginRequest": {
             "type": "object",
             "required": [
                 "mid",
@@ -3204,7 +3204,7 @@ const docTemplate = `{
                 }
             }
         },
-        "github_com_youyun_dms-server-api_modules_deviceauth_model.DeviceRefreshRequest": {
+        "dms-server-api_modules_deviceauth_model.DeviceRefreshRequest": {
             "type": "object",
             "required": [
                 "refresh_token"
@@ -3215,7 +3215,7 @@ const docTemplate = `{
                 }
             }
         },
-        "github_com_youyun_dms-server-api_modules_devicecomm_model.ConfigAckRequest": {
+        "dms-server-api_modules_devicecomm_model.ConfigAckRequest": {
             "type": "object",
             "required": [
                 "version"
@@ -3234,7 +3234,7 @@ const docTemplate = `{
                 }
             }
         },
-        "github_com_youyun_dms-server-api_modules_devicecomm_model.ConfigResponse": {
+        "dms-server-api_modules_devicecomm_model.ConfigResponse": {
             "type": "object",
             "properties": {
                 "content": {
@@ -3249,7 +3249,7 @@ const docTemplate = `{
                 }
             }
         },
-        "github_com_youyun_dms-server-api_modules_devicecomm_model.EventRequest": {
+        "dms-server-api_modules_devicecomm_model.EventRequest": {
             "type": "object",
             "required": [
                 "event_id",
@@ -3272,7 +3272,7 @@ const docTemplate = `{
                 }
             }
         },
-        "github_com_youyun_dms-server-api_modules_devicecomm_model.HeartbeatRequest": {
+        "dms-server-api_modules_devicecomm_model.HeartbeatRequest": {
             "type": "object",
             "properties": {
                 "client_version": {
@@ -3287,7 +3287,7 @@ const docTemplate = `{
                 }
             }
         },
-        "github_com_youyun_dms-server-api_modules_devicecomm_model.HeartbeatResponse": {
+        "dms-server-api_modules_devicecomm_model.HeartbeatResponse": {
             "type": "object",
             "properties": {
                 "config_version": {
@@ -3303,7 +3303,7 @@ const docTemplate = `{
                 }
             }
         },
-        "github_com_youyun_dms-server-api_modules_devicecomm_model.LogRequest": {
+        "dms-server-api_modules_devicecomm_model.LogRequest": {
             "type": "object",
             "properties": {
                 "content": {
@@ -3319,7 +3319,7 @@ const docTemplate = `{
                 }
             }
         },
-        "github_com_youyun_dms-server-api_modules_devicecomm_model.StatusRequest": {
+        "dms-server-api_modules_devicecomm_model.StatusRequest": {
             "type": "object",
             "properties": {
                 "address": {
@@ -3343,7 +3343,7 @@ const docTemplate = `{
                 }
             }
         },
-        "github_com_youyun_dms-server-api_modules_deviceidentity_model.ActivationCodeListItem": {
+        "dms-server-api_modules_deviceidentity_model.ActivationCodeListItem": {
             "type": "object",
             "properties": {
                 "code_hash_hint": {
@@ -3381,7 +3381,7 @@ const docTemplate = `{
                 }
             }
         },
-        "github_com_youyun_dms-server-api_modules_deviceidentity_model.ActivationCodePlain": {
+        "dms-server-api_modules_deviceidentity_model.ActivationCodePlain": {
             "type": "object",
             "properties": {
                 "activation_code": {
@@ -3401,7 +3401,7 @@ const docTemplate = `{
                 }
             }
         },
-        "github_com_youyun_dms-server-api_modules_deviceidentity_model.ChallengeRequest": {
+        "dms-server-api_modules_deviceidentity_model.ChallengeRequest": {
             "type": "object",
             "required": [
                 "key_id",
@@ -3416,7 +3416,7 @@ const docTemplate = `{
                 }
             }
         },
-        "github_com_youyun_dms-server-api_modules_deviceidentity_model.ChallengeResponse": {
+        "dms-server-api_modules_deviceidentity_model.ChallengeResponse": {
             "type": "object",
             "properties": {
                 "algorithm": {
@@ -3430,7 +3430,7 @@ const docTemplate = `{
                 }
             }
         },
-        "github_com_youyun_dms-server-api_modules_deviceidentity_model.CredentialItem": {
+        "dms-server-api_modules_deviceidentity_model.CredentialItem": {
             "type": "object",
             "properties": {
                 "algorithm": {
@@ -3453,7 +3453,7 @@ const docTemplate = `{
                 }
             }
         },
-        "github_com_youyun_dms-server-api_modules_deviceidentity_model.EnrollRequest": {
+        "dms-server-api_modules_deviceidentity_model.EnrollRequest": {
             "type": "object",
             "required": [
                 "activation_code",
@@ -3496,7 +3496,7 @@ const docTemplate = `{
                 }
             }
         },
-        "github_com_youyun_dms-server-api_modules_deviceidentity_model.EnrollResponse": {
+        "dms-server-api_modules_deviceidentity_model.EnrollResponse": {
             "type": "object",
             "properties": {
                 "device_type": {
@@ -3513,7 +3513,7 @@ const docTemplate = `{
                 }
             }
         },
-        "github_com_youyun_dms-server-api_modules_deviceidentity_model.FingerprintItem": {
+        "dms-server-api_modules_deviceidentity_model.FingerprintItem": {
             "type": "object",
             "properties": {
                 "created_at": {
@@ -3536,7 +3536,7 @@ const docTemplate = `{
                 }
             }
         },
-        "github_com_youyun_dms-server-api_modules_deviceidentity_model.GenerateActivationCodesRequest": {
+        "dms-server-api_modules_deviceidentity_model.GenerateActivationCodesRequest": {
             "type": "object",
             "required": [
                 "device_type",
@@ -3558,13 +3558,13 @@ const docTemplate = `{
                 }
             }
         },
-        "github_com_youyun_dms-server-api_modules_deviceidentity_model.GeneratedActivationCodesResponse": {
+        "dms-server-api_modules_deviceidentity_model.GeneratedActivationCodesResponse": {
             "type": "object",
             "properties": {
                 "items": {
                     "type": "array",
                     "items": {
-                        "$ref": "#/definitions/github_com_youyun_dms-server-api_modules_deviceidentity_model.ActivationCodePlain"
+                        "$ref": "#/definitions/dms-server-api_modules_deviceidentity_model.ActivationCodePlain"
                     }
                 },
                 "total": {
@@ -3572,13 +3572,13 @@ const docTemplate = `{
                 }
             }
         },
-        "github_com_youyun_dms-server-api_modules_deviceidentity_model.ListActivationCodesResponse": {
+        "dms-server-api_modules_deviceidentity_model.ListActivationCodesResponse": {
             "type": "object",
             "properties": {
                 "items": {
                     "type": "array",
                     "items": {
-                        "$ref": "#/definitions/github_com_youyun_dms-server-api_modules_deviceidentity_model.ActivationCodeListItem"
+                        "$ref": "#/definitions/dms-server-api_modules_deviceidentity_model.ActivationCodeListItem"
                     }
                 },
                 "page": {
@@ -3592,7 +3592,7 @@ const docTemplate = `{
                 }
             }
         },
-        "github_com_youyun_dms-server-api_modules_deviceidentity_model.VerifyRequest": {
+        "dms-server-api_modules_deviceidentity_model.VerifyRequest": {
             "type": "object",
             "required": [
                 "key_id",
@@ -3615,7 +3615,7 @@ const docTemplate = `{
                 }
             }
         },
-        "github_com_youyun_dms-server-api_modules_deviceidentity_model.VerifyResponse": {
+        "dms-server-api_modules_deviceidentity_model.VerifyResponse": {
             "type": "object",
             "properties": {
                 "access_token": {
@@ -3629,7 +3629,7 @@ const docTemplate = `{
                 }
             }
         },
-        "github_com_youyun_dms-server-api_modules_identity_model.LoginRequest": {
+        "dms-server-api_modules_identity_model.LoginRequest": {
             "type": "object",
             "required": [
                 "email",
@@ -3644,7 +3644,7 @@ const docTemplate = `{
                 }
             }
         },
-        "github_com_youyun_dms-server-api_modules_identity_model.MeResponse": {
+        "dms-server-api_modules_identity_model.MeResponse": {
             "type": "object",
             "properties": {
                 "audience": {
@@ -3670,7 +3670,7 @@ const docTemplate = `{
                 }
             }
         },
-        "github_com_youyun_dms-server-api_modules_identity_model.RefreshRequest": {
+        "dms-server-api_modules_identity_model.RefreshRequest": {
             "type": "object",
             "required": [
                 "refresh_token"
@@ -3681,7 +3681,7 @@ const docTemplate = `{
                 }
             }
         },
-        "github_com_youyun_dms-server-api_modules_merchant_model.AddMemberRequest": {
+        "dms-server-api_modules_merchant_model.AddMemberRequest": {
             "type": "object",
             "required": [
                 "email",
@@ -3701,13 +3701,13 @@ const docTemplate = `{
                 }
             }
         },
-        "github_com_youyun_dms-server-api_modules_merchant_model.ListMerchantMembersResponse": {
+        "dms-server-api_modules_merchant_model.ListMerchantMembersResponse": {
             "type": "object",
             "properties": {
                 "items": {
                     "type": "array",
                     "items": {
-                        "$ref": "#/definitions/github_com_youyun_dms-server-api_modules_merchant_model.MerchantMemberBrief"
+                        "$ref": "#/definitions/dms-server-api_modules_merchant_model.MerchantMemberBrief"
                     }
                 },
                 "total": {
@@ -3715,7 +3715,7 @@ const docTemplate = `{
                 }
             }
         },
-        "github_com_youyun_dms-server-api_modules_merchant_model.Merchant": {
+        "dms-server-api_modules_merchant_model.Merchant": {
             "type": "object",
             "properties": {
                 "address": {
@@ -3750,7 +3750,7 @@ const docTemplate = `{
                 }
             }
         },
-        "github_com_youyun_dms-server-api_modules_merchant_model.MerchantMember": {
+        "dms-server-api_modules_merchant_model.MerchantMember": {
             "type": "object",
             "properties": {
                 "created_at": {
@@ -3776,7 +3776,7 @@ const docTemplate = `{
                 }
             }
         },
-        "github_com_youyun_dms-server-api_modules_merchant_model.MerchantMemberBrief": {
+        "dms-server-api_modules_merchant_model.MerchantMemberBrief": {
             "type": "object",
             "properties": {
                 "created_at": {
@@ -3808,7 +3808,7 @@ const docTemplate = `{
                 }
             }
         },
-        "github_com_youyun_dms-server-api_modules_merchant_model.UpdateMemberRequest": {
+        "dms-server-api_modules_merchant_model.UpdateMemberRequest": {
             "type": "object",
             "required": [
                 "role"
@@ -3824,7 +3824,7 @@ const docTemplate = `{
                 }
             }
         },
-        "github_com_youyun_dms-server-api_modules_merchant_model.UpdateProfileRequest": {
+        "dms-server-api_modules_merchant_model.UpdateProfileRequest": {
             "type": "object",
             "properties": {
                 "address": {
@@ -3844,7 +3844,7 @@ const docTemplate = `{
                 }
             }
         },
-        "github_com_youyun_dms-server-api_modules_openauth_model.TokenRequest": {
+        "dms-server-api_modules_openauth_model.TokenRequest": {
             "type": "object",
             "required": [
                 "client_id",
@@ -3870,7 +3870,7 @@ const docTemplate = `{
                 }
             }
         },
-        "github_com_youyun_dms-server-api_modules_openauth_model.TokenResponse": {
+        "dms-server-api_modules_openauth_model.TokenResponse": {
             "type": "object",
             "properties": {
                 "access_token": {
@@ -3887,7 +3887,7 @@ const docTemplate = `{
                 }
             }
         },
-        "github_com_youyun_dms-server-api_modules_shop_model.CreateShopRequest": {
+        "dms-server-api_modules_shop_model.CreateShopRequest": {
             "type": "object",
             "required": [
                 "name"
@@ -3907,13 +3907,13 @@ const docTemplate = `{
                 }
             }
         },
-        "github_com_youyun_dms-server-api_modules_shop_model.ListShopsResponse": {
+        "dms-server-api_modules_shop_model.ListShopsResponse": {
             "type": "object",
             "properties": {
                 "items": {
                     "type": "array",
                     "items": {
-                        "$ref": "#/definitions/github_com_youyun_dms-server-api_modules_shop_model.Shop"
+                        "$ref": "#/definitions/dms-server-api_modules_shop_model.Shop"
                     }
                 },
                 "total": {
@@ -3921,7 +3921,7 @@ const docTemplate = `{
                 }
             }
         },
-        "github_com_youyun_dms-server-api_modules_shop_model.Shop": {
+        "dms-server-api_modules_shop_model.Shop": {
             "type": "object",
             "properties": {
                 "address": {
@@ -3953,7 +3953,7 @@ const docTemplate = `{
                 }
             }
         },
-        "github_com_youyun_dms-server-api_modules_shop_model.UpdateShopRequest": {
+        "dms-server-api_modules_shop_model.UpdateShopRequest": {
             "type": "object",
             "properties": {
                 "address": {
@@ -3970,7 +3970,7 @@ const docTemplate = `{
                 }
             }
         },
-        "github_com_youyun_dms-server-api_modules_user_model.CreateUserRequest": {
+        "dms-server-api_modules_user_model.CreateUserRequest": {
             "type": "object",
             "required": [
                 "email",
@@ -3985,13 +3985,13 @@ const docTemplate = `{
                 }
             }
         },
-        "github_com_youyun_dms-server-api_modules_user_model.ListUserResponse": {
+        "dms-server-api_modules_user_model.ListUserResponse": {
             "type": "object",
             "properties": {
                 "items": {
                     "type": "array",
                     "items": {
-                        "$ref": "#/definitions/github_com_youyun_dms-server-api_modules_user_model.User"
+                        "$ref": "#/definitions/dms-server-api_modules_user_model.User"
                     }
                 },
                 "page": {
@@ -4005,7 +4005,7 @@ const docTemplate = `{
                 }
             }
         },
-        "github_com_youyun_dms-server-api_modules_user_model.UpdateUserRequest": {
+        "dms-server-api_modules_user_model.UpdateUserRequest": {
             "type": "object",
             "properties": {
                 "email": {
@@ -4016,7 +4016,7 @@ const docTemplate = `{
                 }
             }
         },
-        "github_com_youyun_dms-server-api_modules_user_model.User": {
+        "dms-server-api_modules_user_model.User": {
             "type": "object",
             "properties": {
                 "created_at": {
@@ -4036,7 +4036,7 @@ const docTemplate = `{
                 }
             }
         },
-        "github_com_youyun_dms-server-api_pkg_response.Response": {
+        "dms-server-api_pkg_response.Response": {
             "type": "object",
             "properties": {
                 "code": {

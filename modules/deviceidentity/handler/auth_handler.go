@@ -6,10 +6,10 @@ import (
 
 	"github.com/gin-gonic/gin"
 
-	"github.com/youyun/dms-server-api/internal/auth"
-	"github.com/youyun/dms-server-api/modules/deviceidentity/model"
-	"github.com/youyun/dms-server-api/modules/deviceidentity/service"
-	"github.com/youyun/dms-server-api/pkg/response"
+	"dms-server-api/internal/auth"
+	"dms-server-api/modules/deviceidentity/model"
+	"dms-server-api/modules/deviceidentity/service"
+	"dms-server-api/pkg/response"
 )
 
 // AuthHandler 处理设备 Challenge-Response 认证接口。

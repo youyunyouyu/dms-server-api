@@ -17,12 +17,12 @@ import (
 
 	"go.uber.org/zap"
 
-	devicev1 "github.com/youyun/dms-server-api/api/device/v1"
-	merchantv1 "github.com/youyun/dms-server-api/api/merchant/v1"
-	openapi "github.com/youyun/dms-server-api/api/openapi/v1"
-	platformv1 "github.com/youyun/dms-server-api/api/platform/v1"
-	"github.com/youyun/dms-server-api/internal/observability"
-	"github.com/youyun/dms-server-api/modules/openauth"
+	devicev1 "dms-server-api/api/device/v1"
+	merchantv1 "dms-server-api/api/merchant/v1"
+	openapi "dms-server-api/api/openapi/v1"
+	platformv1 "dms-server-api/api/platform/v1"
+	"dms-server-api/internal/observability"
+	"dms-server-api/modules/openauth"
 )
 
 // RegisterRoutes 按 mode 选择性注册路由。

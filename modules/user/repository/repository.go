@@ -12,7 +12,7 @@ import (
 
 	"gorm.io/gorm"
 
-	"github.com/youyun/dms-server-api/modules/user/model"
+	"dms-server-api/modules/user/model"
 )
 
 // ErrUserNotFound Repository 层返回的哨兵错误，Service / Handler 层用 `errors.Is` 判断。

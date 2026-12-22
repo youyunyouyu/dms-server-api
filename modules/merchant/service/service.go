@@ -12,8 +12,8 @@ import (
 	"errors"
 	"fmt"
 
-	"github.com/youyun/dms-server-api/modules/merchant/model"
-	"github.com/youyun/dms-server-api/modules/merchant/repository"
+	"dms-server-api/modules/merchant/model"
+	"dms-server-api/modules/merchant/repository"
 )
 
 // 哨兵错误

@@ -13,9 +13,9 @@ import (
 
 	"github.com/gin-gonic/gin"
 
-	"github.com/youyun/dms-server-api/modules/device/model"
-	"github.com/youyun/dms-server-api/modules/device/service"
-	"github.com/youyun/dms-server-api/pkg/response"
+	"dms-server-api/modules/device/model"
+	"dms-server-api/modules/device/service"
+	"dms-server-api/pkg/response"
 )
 
 // Handler 封装 device 模块的所有 HTTP 路由处理函数。

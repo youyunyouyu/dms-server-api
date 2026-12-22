@@ -10,9 +10,9 @@ import (
 
 	"github.com/gin-gonic/gin"
 
-	"github.com/youyun/dms-server-api/modules/user/repository"
-	"github.com/youyun/dms-server-api/modules/user/service"
-	"github.com/youyun/dms-server-api/pkg/response"
+	"dms-server-api/modules/user/repository"
+	"dms-server-api/modules/user/service"
+	"dms-server-api/pkg/response"
 )
 
 func setupHandlerTest(t *testing.T, repo *repository.Repository) (*gin.Engine, *Handler) {

@@ -30,9 +30,13 @@
 # ============================================================================
 
 BINARY_NAME   := dms-server-api.exe
-GO_PKG        := github.com/youyun/dms-server-api
 BUILD_VERSION := $(shell git describe --tags --always --dirty 2>nul || echo dev)
+BUILD_COMMIT  := $(shell git rev-parse --short HEAD 2>nul || echo none)
+BUILD_TIME    := $(shell powershell -NoProfile -Command "[DateTime]::UtcNow.ToString('yyyy-MM-ddTHH:mm:ssZ')")
 BUILD_DIR     := bin
+
+# 版本信息注入 cmd/service 包（package main，符号前缀必须是 main.）
+LDFLAGS       := -s -w -X 'main.Version=$(BUILD_VERSION)' -X 'main.Commit=$(BUILD_COMMIT)' -X 'main.BuildTime=$(BUILD_TIME)'
 
 .PHONY: all build test vet lint vulncheck swagger swagger-all swagger-platform swagger-merchant swagger-device swagger-openapi docker-build docker-up docker-down docker-logs clean version
 
@@ -42,7 +46,7 @@ all: vet test build
 
 build:
 	@if not exist $(BUILD_DIR) mkdir $(BUILD_DIR)
-	set CGO_ENABLED=0 && go build -ldflags="-s -w -X '$(GO_PKG)/cmd/service.BuildVersion=$(BUILD_VERSION)'" -o $(BUILD_DIR)/$(BINARY_NAME) ./cmd/service
+	set CGO_ENABLED=0 && go build -ldflags="$(LDFLAGS)" -o $(BUILD_DIR)/$(BINARY_NAME) ./cmd/service
 
 start:
 	$(BUILD_DIR)/$(BINARY_NAME) serve --config="configs/config.yaml"
@@ -119,6 +123,8 @@ DOCKER_IMAGE  := dms-server-api:latest
 docker-build:
 	docker build ^
 		--build-arg BUILD_VERSION=$(BUILD_VERSION) ^
+		--build-arg BUILD_COMMIT=$(BUILD_COMMIT) ^
+		--build-arg BUILD_TIME=$(BUILD_TIME) ^
 		-t $(DOCKER_IMAGE) ^
 		.
 

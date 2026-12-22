@@ -21,9 +21,9 @@ import (
 
 	"github.com/gin-gonic/gin"
 
-	"github.com/youyun/dms-server-api/internal/auth"
-	"github.com/youyun/dms-server-api/internal/middleware"
-	"github.com/youyun/dms-server-api/pkg/response"
+	"dms-server-api/internal/auth"
+	"dms-server-api/internal/middleware"
+	"dms-server-api/pkg/response"
 )
 
 // RegisterRoutes 将 Open API v1 路由注册到 engine 上。

@@ -13,9 +13,9 @@ import (
 
 	"github.com/gin-gonic/gin"
 
-	"github.com/youyun/dms-server-api/modules/user/model"
-	"github.com/youyun/dms-server-api/modules/user/service"
-	"github.com/youyun/dms-server-api/pkg/response"
+	"dms-server-api/modules/user/model"
+	"dms-server-api/modules/user/service"
+	"dms-server-api/pkg/response"
 )
 
 // Handler 封装 user 模块的所有 HTTP 路由处理函数。

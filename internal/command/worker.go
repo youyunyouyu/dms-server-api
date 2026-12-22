@@ -12,12 +12,12 @@ import (
 	sdktrace "go.opentelemetry.io/otel/sdk/trace"
 	"go.uber.org/zap"
 
-	"github.com/youyun/dms-server-api/internal/config"
-	"github.com/youyun/dms-server-api/internal/db"
-	"github.com/youyun/dms-server-api/internal/logger"
-	"github.com/youyun/dms-server-api/internal/observability"
-	goredis "github.com/youyun/dms-server-api/internal/redis"
-	"github.com/youyun/dms-server-api/internal/worker"
+	"dms-server-api/internal/config"
+	"dms-server-api/internal/db"
+	"dms-server-api/internal/logger"
+	"dms-server-api/internal/observability"
+	goredis "dms-server-api/internal/redis"
+	"dms-server-api/internal/worker"
 )
 
 // newWorkerCmd 返回 worker 子命令实现。

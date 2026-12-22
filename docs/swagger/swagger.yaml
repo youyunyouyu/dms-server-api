@@ -1,6 +1,6 @@
 basePath: /
 definitions:
-  github_com_youyun_dms-server-api_internal_auth.TokenPair:
+  dms-server-api_internal_auth.TokenPair:
     properties:
       access_token:
         type: string
@@ -11,7 +11,7 @@ definitions:
       token_type:
         type: string
     type: object
-  github_com_youyun_dms-server-api_modules_device_model.CreateDeviceRequest:
+  dms-server-api_modules_device_model.CreateDeviceRequest:
     properties:
       address:
         type: string
@@ -77,7 +77,7 @@ definitions:
     - shop_id
     - status
     type: object
-  github_com_youyun_dms-server-api_modules_device_model.Device:
+  dms-server-api_modules_device_model.Device:
     properties:
       address:
         type: string
@@ -130,11 +130,11 @@ definitions:
       warranty_end_date:
         type: string
     type: object
-  github_com_youyun_dms-server-api_modules_device_model.ListDeviceResponse:
+  dms-server-api_modules_device_model.ListDeviceResponse:
     properties:
       items:
         items:
-          $ref: '#/definitions/github_com_youyun_dms-server-api_modules_device_model.Device'
+          $ref: '#/definitions/dms-server-api_modules_device_model.Device'
         type: array
       page:
         type: integer
@@ -143,7 +143,7 @@ definitions:
       total:
         type: integer
     type: object
-  github_com_youyun_dms-server-api_modules_device_model.UpdateDeviceRequest:
+  dms-server-api_modules_device_model.UpdateDeviceRequest:
     properties:
       address:
         type: string
@@ -190,7 +190,7 @@ definitions:
       warranty_end_date:
         type: string
     type: object
-  github_com_youyun_dms-server-api_modules_deviceauth_model.DeviceLoginRequest:
+  dms-server-api_modules_deviceauth_model.DeviceLoginRequest:
     properties:
       client_version:
         type: string
@@ -203,14 +203,14 @@ definitions:
     - mid
     - password
     type: object
-  github_com_youyun_dms-server-api_modules_deviceauth_model.DeviceRefreshRequest:
+  dms-server-api_modules_deviceauth_model.DeviceRefreshRequest:
     properties:
       refresh_token:
         type: string
     required:
     - refresh_token
     type: object
-  github_com_youyun_dms-server-api_modules_devicecomm_model.ConfigAckRequest:
+  dms-server-api_modules_devicecomm_model.ConfigAckRequest:
     properties:
       applied_at:
         description: 设备端应用时间（Unix ms）
@@ -223,7 +223,7 @@ definitions:
     required:
     - version
     type: object
-  github_com_youyun_dms-server-api_modules_devicecomm_model.ConfigResponse:
+  dms-server-api_modules_devicecomm_model.ConfigResponse:
     properties:
       content:
         description: JSON 配置串，保持原样让设备自己解析
@@ -233,7 +233,7 @@ definitions:
       version:
         type: string
     type: object
-  github_com_youyun_dms-server-api_modules_devicecomm_model.EventRequest:
+  dms-server-api_modules_devicecomm_model.EventRequest:
     properties:
       event_id:
         description: 设备生成的幂等 ID
@@ -249,7 +249,7 @@ definitions:
     - event_id
     - event_type
     type: object
-  github_com_youyun_dms-server-api_modules_devicecomm_model.HeartbeatRequest:
+  dms-server-api_modules_devicecomm_model.HeartbeatRequest:
     properties:
       client_version:
         type: string
@@ -259,7 +259,7 @@ definitions:
         description: online / offline
         type: string
     type: object
-  github_com_youyun_dms-server-api_modules_devicecomm_model.HeartbeatResponse:
+  dms-server-api_modules_devicecomm_model.HeartbeatResponse:
     properties:
       config_version:
         description: 当前配置版本，设备本地版本低于此值时调 /config
@@ -270,7 +270,7 @@ definitions:
       server_time:
         type: integer
     type: object
-  github_com_youyun_dms-server-api_modules_devicecomm_model.LogRequest:
+  dms-server-api_modules_devicecomm_model.LogRequest:
     properties:
       content:
         description: 日志内容
@@ -281,7 +281,7 @@ definitions:
       log_at:
         type: string
     type: object
-  github_com_youyun_dms-server-api_modules_devicecomm_model.StatusRequest:
+  dms-server-api_modules_devicecomm_model.StatusRequest:
     properties:
       address:
         type: string
@@ -297,7 +297,7 @@ definitions:
         description: 设备端时间戳（幂等去重用）
         type: string
     type: object
-  github_com_youyun_dms-server-api_modules_deviceidentity_model.ActivationCodeListItem:
+  dms-server-api_modules_deviceidentity_model.ActivationCodeListItem:
     properties:
       code_hash_hint:
         type: string
@@ -322,7 +322,7 @@ definitions:
       used_mid:
         type: string
     type: object
-  github_com_youyun_dms-server-api_modules_deviceidentity_model.ActivationCodePlain:
+  dms-server-api_modules_deviceidentity_model.ActivationCodePlain:
     properties:
       activation_code:
         type: string
@@ -335,7 +335,7 @@ definitions:
       mid:
         type: string
     type: object
-  github_com_youyun_dms-server-api_modules_deviceidentity_model.ChallengeRequest:
+  dms-server-api_modules_deviceidentity_model.ChallengeRequest:
     properties:
       key_id:
         type: string
@@ -345,7 +345,7 @@ definitions:
     - key_id
     - mid
     type: object
-  github_com_youyun_dms-server-api_modules_deviceidentity_model.ChallengeResponse:
+  dms-server-api_modules_deviceidentity_model.ChallengeResponse:
     properties:
       algorithm:
         type: string
@@ -354,7 +354,7 @@ definitions:
       nonce:
         type: string
     type: object
-  github_com_youyun_dms-server-api_modules_deviceidentity_model.CredentialItem:
+  dms-server-api_modules_deviceidentity_model.CredentialItem:
     properties:
       algorithm:
         type: string
@@ -369,7 +369,7 @@ definitions:
       status:
         type: integer
     type: object
-  github_com_youyun_dms-server-api_modules_deviceidentity_model.EnrollRequest:
+  dms-server-api_modules_deviceidentity_model.EnrollRequest:
     properties:
       activation_code:
         type: string
@@ -399,7 +399,7 @@ definitions:
     - fingerprint
     - public_key
     type: object
-  github_com_youyun_dms-server-api_modules_deviceidentity_model.EnrollResponse:
+  dms-server-api_modules_deviceidentity_model.EnrollResponse:
     properties:
       device_type:
         type: string
@@ -410,7 +410,7 @@ definitions:
       status:
         type: string
     type: object
-  github_com_youyun_dms-server-api_modules_deviceidentity_model.FingerprintItem:
+  dms-server-api_modules_deviceidentity_model.FingerprintItem:
     properties:
       created_at:
         type: string
@@ -425,7 +425,7 @@ definitions:
       type:
         type: string
     type: object
-  github_com_youyun_dms-server-api_modules_deviceidentity_model.GenerateActivationCodesRequest:
+  dms-server-api_modules_deviceidentity_model.GenerateActivationCodesRequest:
     properties:
       device_type:
         type: string
@@ -440,20 +440,20 @@ definitions:
     - expires_at
     - quantity
     type: object
-  github_com_youyun_dms-server-api_modules_deviceidentity_model.GeneratedActivationCodesResponse:
+  dms-server-api_modules_deviceidentity_model.GeneratedActivationCodesResponse:
     properties:
       items:
         items:
-          $ref: '#/definitions/github_com_youyun_dms-server-api_modules_deviceidentity_model.ActivationCodePlain'
+          $ref: '#/definitions/dms-server-api_modules_deviceidentity_model.ActivationCodePlain'
         type: array
       total:
         type: integer
     type: object
-  github_com_youyun_dms-server-api_modules_deviceidentity_model.ListActivationCodesResponse:
+  dms-server-api_modules_deviceidentity_model.ListActivationCodesResponse:
     properties:
       items:
         items:
-          $ref: '#/definitions/github_com_youyun_dms-server-api_modules_deviceidentity_model.ActivationCodeListItem'
+          $ref: '#/definitions/dms-server-api_modules_deviceidentity_model.ActivationCodeListItem'
         type: array
       page:
         type: integer
@@ -462,7 +462,7 @@ definitions:
       total:
         type: integer
     type: object
-  github_com_youyun_dms-server-api_modules_deviceidentity_model.VerifyRequest:
+  dms-server-api_modules_deviceidentity_model.VerifyRequest:
     properties:
       key_id:
         type: string
@@ -478,7 +478,7 @@ definitions:
     - nonce
     - signature
     type: object
-  github_com_youyun_dms-server-api_modules_deviceidentity_model.VerifyResponse:
+  dms-server-api_modules_deviceidentity_model.VerifyResponse:
     properties:
       access_token:
         type: string
@@ -487,7 +487,7 @@ definitions:
       token_type:
         type: string
     type: object
-  github_com_youyun_dms-server-api_modules_identity_model.LoginRequest:
+  dms-server-api_modules_identity_model.LoginRequest:
     properties:
       email:
         type: string
@@ -497,7 +497,7 @@ definitions:
     - email
     - password
     type: object
-  github_com_youyun_dms-server-api_modules_identity_model.MeResponse:
+  dms-server-api_modules_identity_model.MeResponse:
     properties:
       audience:
         type: string
@@ -514,14 +514,14 @@ definitions:
           type: string
         type: array
     type: object
-  github_com_youyun_dms-server-api_modules_identity_model.RefreshRequest:
+  dms-server-api_modules_identity_model.RefreshRequest:
     properties:
       refresh_token:
         type: string
     required:
     - refresh_token
     type: object
-  github_com_youyun_dms-server-api_modules_merchant_model.AddMemberRequest:
+  dms-server-api_modules_merchant_model.AddMemberRequest:
     properties:
       email:
         type: string
@@ -535,16 +535,16 @@ definitions:
     - email
     - role
     type: object
-  github_com_youyun_dms-server-api_modules_merchant_model.ListMerchantMembersResponse:
+  dms-server-api_modules_merchant_model.ListMerchantMembersResponse:
     properties:
       items:
         items:
-          $ref: '#/definitions/github_com_youyun_dms-server-api_modules_merchant_model.MerchantMemberBrief'
+          $ref: '#/definitions/dms-server-api_modules_merchant_model.MerchantMemberBrief'
         type: array
       total:
         type: integer
     type: object
-  github_com_youyun_dms-server-api_modules_merchant_model.Merchant:
+  dms-server-api_modules_merchant_model.Merchant:
     properties:
       address:
         type: string
@@ -567,7 +567,7 @@ definitions:
       updated_at:
         type: string
     type: object
-  github_com_youyun_dms-server-api_modules_merchant_model.MerchantMember:
+  dms-server-api_modules_merchant_model.MerchantMember:
     properties:
       created_at:
         type: string
@@ -584,7 +584,7 @@ definitions:
       user_id:
         type: integer
     type: object
-  github_com_youyun_dms-server-api_modules_merchant_model.MerchantMemberBrief:
+  dms-server-api_modules_merchant_model.MerchantMemberBrief:
     properties:
       created_at:
         type: string
@@ -605,7 +605,7 @@ definitions:
       user_name:
         type: string
     type: object
-  github_com_youyun_dms-server-api_modules_merchant_model.UpdateMemberRequest:
+  dms-server-api_modules_merchant_model.UpdateMemberRequest:
     properties:
       role:
         enum:
@@ -616,7 +616,7 @@ definitions:
     required:
     - role
     type: object
-  github_com_youyun_dms-server-api_modules_merchant_model.UpdateProfileRequest:
+  dms-server-api_modules_merchant_model.UpdateProfileRequest:
     properties:
       address:
         type: string
@@ -629,7 +629,7 @@ definitions:
       name:
         type: string
     type: object
-  github_com_youyun_dms-server-api_modules_openauth_model.TokenRequest:
+  dms-server-api_modules_openauth_model.TokenRequest:
     properties:
       client_id:
         type: string
@@ -647,7 +647,7 @@ definitions:
     - client_secret
     - grant_type
     type: object
-  github_com_youyun_dms-server-api_modules_openauth_model.TokenResponse:
+  dms-server-api_modules_openauth_model.TokenResponse:
     properties:
       access_token:
         type: string
@@ -658,7 +658,7 @@ definitions:
       token_type:
         type: string
     type: object
-  github_com_youyun_dms-server-api_modules_shop_model.CreateShopRequest:
+  dms-server-api_modules_shop_model.CreateShopRequest:
     properties:
       address:
         type: string
@@ -671,16 +671,16 @@ definitions:
     required:
     - name
     type: object
-  github_com_youyun_dms-server-api_modules_shop_model.ListShopsResponse:
+  dms-server-api_modules_shop_model.ListShopsResponse:
     properties:
       items:
         items:
-          $ref: '#/definitions/github_com_youyun_dms-server-api_modules_shop_model.Shop'
+          $ref: '#/definitions/dms-server-api_modules_shop_model.Shop'
         type: array
       total:
         type: integer
     type: object
-  github_com_youyun_dms-server-api_modules_shop_model.Shop:
+  dms-server-api_modules_shop_model.Shop:
     properties:
       address:
         type: string
@@ -701,7 +701,7 @@ definitions:
       updated_at:
         type: string
     type: object
-  github_com_youyun_dms-server-api_modules_shop_model.UpdateShopRequest:
+  dms-server-api_modules_shop_model.UpdateShopRequest:
     properties:
       address:
         type: string
@@ -712,7 +712,7 @@ definitions:
       phone:
         type: string
     type: object
-  github_com_youyun_dms-server-api_modules_user_model.CreateUserRequest:
+  dms-server-api_modules_user_model.CreateUserRequest:
     properties:
       email:
         type: string
@@ -722,11 +722,11 @@ definitions:
     - email
     - name
     type: object
-  github_com_youyun_dms-server-api_modules_user_model.ListUserResponse:
+  dms-server-api_modules_user_model.ListUserResponse:
     properties:
       items:
         items:
-          $ref: '#/definitions/github_com_youyun_dms-server-api_modules_user_model.User'
+          $ref: '#/definitions/dms-server-api_modules_user_model.User'
         type: array
       page:
         type: integer
@@ -735,14 +735,14 @@ definitions:
       total:
         type: integer
     type: object
-  github_com_youyun_dms-server-api_modules_user_model.UpdateUserRequest:
+  dms-server-api_modules_user_model.UpdateUserRequest:
     properties:
       email:
         type: string
       name:
         type: string
     type: object
-  github_com_youyun_dms-server-api_modules_user_model.User:
+  dms-server-api_modules_user_model.User:
     properties:
       created_at:
         type: string
@@ -755,7 +755,7 @@ definitions:
       updated_at:
         type: string
     type: object
-  github_com_youyun_dms-server-api_pkg_response.Response:
+  dms-server-api_pkg_response.Response:
     properties:
       code:
         type: integer
@@ -780,7 +780,7 @@ paths:
         name: req
         required: true
         schema:
-          $ref: '#/definitions/github_com_youyun_dms-server-api_modules_deviceidentity_model.ChallengeRequest'
+          $ref: '#/definitions/dms-server-api_modules_deviceidentity_model.ChallengeRequest'
       produces:
       - application/json
       responses:
@@ -788,23 +788,23 @@ paths:
           description: OK
           schema:
             allOf:
-            - $ref: '#/definitions/github_com_youyun_dms-server-api_pkg_response.Response'
+            - $ref: '#/definitions/dms-server-api_pkg_response.Response'
             - properties:
                 data:
-                  $ref: '#/definitions/github_com_youyun_dms-server-api_modules_deviceidentity_model.ChallengeResponse'
+                  $ref: '#/definitions/dms-server-api_modules_deviceidentity_model.ChallengeResponse'
               type: object
         "400":
           description: Bad Request
           schema:
-            $ref: '#/definitions/github_com_youyun_dms-server-api_pkg_response.Response'
+            $ref: '#/definitions/dms-server-api_pkg_response.Response'
         "401":
           description: Unauthorized
           schema:
-            $ref: '#/definitions/github_com_youyun_dms-server-api_pkg_response.Response'
+            $ref: '#/definitions/dms-server-api_pkg_response.Response'
         "503":
           description: Service Unavailable
           schema:
-            $ref: '#/definitions/github_com_youyun_dms-server-api_pkg_response.Response'
+            $ref: '#/definitions/dms-server-api_pkg_response.Response'
       summary: 获取设备认证 Challenge
       tags:
       - device-identity
@@ -819,7 +819,7 @@ paths:
         name: req
         required: true
         schema:
-          $ref: '#/definitions/github_com_youyun_dms-server-api_modules_deviceauth_model.DeviceLoginRequest'
+          $ref: '#/definitions/dms-server-api_modules_deviceauth_model.DeviceLoginRequest'
       produces:
       - application/json
       responses:
@@ -827,27 +827,27 @@ paths:
           description: OK
           schema:
             allOf:
-            - $ref: '#/definitions/github_com_youyun_dms-server-api_pkg_response.Response'
+            - $ref: '#/definitions/dms-server-api_pkg_response.Response'
             - properties:
                 data:
-                  $ref: '#/definitions/github_com_youyun_dms-server-api_internal_auth.TokenPair'
+                  $ref: '#/definitions/dms-server-api_internal_auth.TokenPair'
               type: object
         "400":
           description: Bad Request
           schema:
-            $ref: '#/definitions/github_com_youyun_dms-server-api_pkg_response.Response'
+            $ref: '#/definitions/dms-server-api_pkg_response.Response'
         "401":
           description: Unauthorized
           schema:
-            $ref: '#/definitions/github_com_youyun_dms-server-api_pkg_response.Response'
+            $ref: '#/definitions/dms-server-api_pkg_response.Response'
         "403":
           description: Forbidden
           schema:
-            $ref: '#/definitions/github_com_youyun_dms-server-api_pkg_response.Response'
+            $ref: '#/definitions/dms-server-api_pkg_response.Response'
         "503":
           description: Service Unavailable
           schema:
-            $ref: '#/definitions/github_com_youyun_dms-server-api_pkg_response.Response'
+            $ref: '#/definitions/dms-server-api_pkg_response.Response'
       summary: 设备登录
       tags:
       - device-auth
@@ -860,11 +860,11 @@ paths:
         "200":
           description: OK
           schema:
-            $ref: '#/definitions/github_com_youyun_dms-server-api_pkg_response.Response'
+            $ref: '#/definitions/dms-server-api_pkg_response.Response'
         "401":
           description: Unauthorized
           schema:
-            $ref: '#/definitions/github_com_youyun_dms-server-api_pkg_response.Response'
+            $ref: '#/definitions/dms-server-api_pkg_response.Response'
       summary: 设备登出
       tags:
       - device-auth
@@ -879,7 +879,7 @@ paths:
         name: req
         required: true
         schema:
-          $ref: '#/definitions/github_com_youyun_dms-server-api_modules_deviceauth_model.DeviceRefreshRequest'
+          $ref: '#/definitions/dms-server-api_modules_deviceauth_model.DeviceRefreshRequest'
       produces:
       - application/json
       responses:
@@ -887,19 +887,19 @@ paths:
           description: OK
           schema:
             allOf:
-            - $ref: '#/definitions/github_com_youyun_dms-server-api_pkg_response.Response'
+            - $ref: '#/definitions/dms-server-api_pkg_response.Response'
             - properties:
                 data:
-                  $ref: '#/definitions/github_com_youyun_dms-server-api_internal_auth.TokenPair'
+                  $ref: '#/definitions/dms-server-api_internal_auth.TokenPair'
               type: object
         "400":
           description: Bad Request
           schema:
-            $ref: '#/definitions/github_com_youyun_dms-server-api_pkg_response.Response'
+            $ref: '#/definitions/dms-server-api_pkg_response.Response'
         "401":
           description: Unauthorized
           schema:
-            $ref: '#/definitions/github_com_youyun_dms-server-api_pkg_response.Response'
+            $ref: '#/definitions/dms-server-api_pkg_response.Response'
       summary: 设备刷新 Token
       tags:
       - device-auth
@@ -914,7 +914,7 @@ paths:
         name: req
         required: true
         schema:
-          $ref: '#/definitions/github_com_youyun_dms-server-api_modules_deviceidentity_model.VerifyRequest'
+          $ref: '#/definitions/dms-server-api_modules_deviceidentity_model.VerifyRequest'
       produces:
       - application/json
       responses:
@@ -922,23 +922,23 @@ paths:
           description: OK
           schema:
             allOf:
-            - $ref: '#/definitions/github_com_youyun_dms-server-api_pkg_response.Response'
+            - $ref: '#/definitions/dms-server-api_pkg_response.Response'
             - properties:
                 data:
-                  $ref: '#/definitions/github_com_youyun_dms-server-api_modules_deviceidentity_model.VerifyResponse'
+                  $ref: '#/definitions/dms-server-api_modules_deviceidentity_model.VerifyResponse'
               type: object
         "400":
           description: Bad Request
           schema:
-            $ref: '#/definitions/github_com_youyun_dms-server-api_pkg_response.Response'
+            $ref: '#/definitions/dms-server-api_pkg_response.Response'
         "401":
           description: Unauthorized
           schema:
-            $ref: '#/definitions/github_com_youyun_dms-server-api_pkg_response.Response'
+            $ref: '#/definitions/dms-server-api_pkg_response.Response'
         "503":
           description: Service Unavailable
           schema:
-            $ref: '#/definitions/github_com_youyun_dms-server-api_pkg_response.Response'
+            $ref: '#/definitions/dms-server-api_pkg_response.Response'
       summary: 提交签名换取设备 JWT
       tags:
       - device-identity
@@ -952,15 +952,15 @@ paths:
           description: OK
           schema:
             allOf:
-            - $ref: '#/definitions/github_com_youyun_dms-server-api_pkg_response.Response'
+            - $ref: '#/definitions/dms-server-api_pkg_response.Response'
             - properties:
                 data:
-                  $ref: '#/definitions/github_com_youyun_dms-server-api_modules_devicecomm_model.ConfigResponse'
+                  $ref: '#/definitions/dms-server-api_modules_devicecomm_model.ConfigResponse'
               type: object
         "401":
           description: Unauthorized
           schema:
-            $ref: '#/definitions/github_com_youyun_dms-server-api_pkg_response.Response'
+            $ref: '#/definitions/dms-server-api_pkg_response.Response'
       summary: 拉取设备配置
       tags:
       - device-comm
@@ -975,22 +975,22 @@ paths:
         name: req
         required: true
         schema:
-          $ref: '#/definitions/github_com_youyun_dms-server-api_modules_devicecomm_model.ConfigAckRequest'
+          $ref: '#/definitions/dms-server-api_modules_devicecomm_model.ConfigAckRequest'
       produces:
       - application/json
       responses:
         "200":
           description: OK
           schema:
-            $ref: '#/definitions/github_com_youyun_dms-server-api_pkg_response.Response'
+            $ref: '#/definitions/dms-server-api_pkg_response.Response'
         "400":
           description: Bad Request
           schema:
-            $ref: '#/definitions/github_com_youyun_dms-server-api_pkg_response.Response'
+            $ref: '#/definitions/dms-server-api_pkg_response.Response'
         "401":
           description: Unauthorized
           schema:
-            $ref: '#/definitions/github_com_youyun_dms-server-api_pkg_response.Response'
+            $ref: '#/definitions/dms-server-api_pkg_response.Response'
       summary: 配置确认
       tags:
       - device-comm
@@ -1005,7 +1005,7 @@ paths:
         name: req
         required: true
         schema:
-          $ref: '#/definitions/github_com_youyun_dms-server-api_modules_deviceidentity_model.EnrollRequest'
+          $ref: '#/definitions/dms-server-api_modules_deviceidentity_model.EnrollRequest'
       produces:
       - application/json
       responses:
@@ -1013,23 +1013,23 @@ paths:
           description: Created
           schema:
             allOf:
-            - $ref: '#/definitions/github_com_youyun_dms-server-api_pkg_response.Response'
+            - $ref: '#/definitions/dms-server-api_pkg_response.Response'
             - properties:
                 data:
-                  $ref: '#/definitions/github_com_youyun_dms-server-api_modules_deviceidentity_model.EnrollResponse'
+                  $ref: '#/definitions/dms-server-api_modules_deviceidentity_model.EnrollResponse'
               type: object
         "400":
           description: Bad Request
           schema:
-            $ref: '#/definitions/github_com_youyun_dms-server-api_pkg_response.Response'
+            $ref: '#/definitions/dms-server-api_pkg_response.Response'
         "409":
           description: Conflict
           schema:
-            $ref: '#/definitions/github_com_youyun_dms-server-api_pkg_response.Response'
+            $ref: '#/definitions/dms-server-api_pkg_response.Response'
         "503":
           description: Service Unavailable
           schema:
-            $ref: '#/definitions/github_com_youyun_dms-server-api_pkg_response.Response'
+            $ref: '#/definitions/dms-server-api_pkg_response.Response'
       summary: 设备激活码注册
       tags:
       - device-identity
@@ -1044,22 +1044,22 @@ paths:
         name: req
         required: true
         schema:
-          $ref: '#/definitions/github_com_youyun_dms-server-api_modules_devicecomm_model.EventRequest'
+          $ref: '#/definitions/dms-server-api_modules_devicecomm_model.EventRequest'
       produces:
       - application/json
       responses:
         "200":
           description: OK
           schema:
-            $ref: '#/definitions/github_com_youyun_dms-server-api_pkg_response.Response'
+            $ref: '#/definitions/dms-server-api_pkg_response.Response'
         "400":
           description: Bad Request
           schema:
-            $ref: '#/definitions/github_com_youyun_dms-server-api_pkg_response.Response'
+            $ref: '#/definitions/dms-server-api_pkg_response.Response'
         "401":
           description: Unauthorized
           schema:
-            $ref: '#/definitions/github_com_youyun_dms-server-api_pkg_response.Response'
+            $ref: '#/definitions/dms-server-api_pkg_response.Response'
       summary: 上报设备事件
       tags:
       - device-comm
@@ -1074,7 +1074,7 @@ paths:
         name: req
         required: true
         schema:
-          $ref: '#/definitions/github_com_youyun_dms-server-api_modules_devicecomm_model.HeartbeatRequest'
+          $ref: '#/definitions/dms-server-api_modules_devicecomm_model.HeartbeatRequest'
       produces:
       - application/json
       responses:
@@ -1082,27 +1082,27 @@ paths:
           description: OK
           schema:
             allOf:
-            - $ref: '#/definitions/github_com_youyun_dms-server-api_pkg_response.Response'
+            - $ref: '#/definitions/dms-server-api_pkg_response.Response'
             - properties:
                 data:
-                  $ref: '#/definitions/github_com_youyun_dms-server-api_modules_devicecomm_model.HeartbeatResponse'
+                  $ref: '#/definitions/dms-server-api_modules_devicecomm_model.HeartbeatResponse'
               type: object
         "400":
           description: Bad Request
           schema:
-            $ref: '#/definitions/github_com_youyun_dms-server-api_pkg_response.Response'
+            $ref: '#/definitions/dms-server-api_pkg_response.Response'
         "401":
           description: Unauthorized
           schema:
-            $ref: '#/definitions/github_com_youyun_dms-server-api_pkg_response.Response'
+            $ref: '#/definitions/dms-server-api_pkg_response.Response'
         "404":
           description: Not Found
           schema:
-            $ref: '#/definitions/github_com_youyun_dms-server-api_pkg_response.Response'
+            $ref: '#/definitions/dms-server-api_pkg_response.Response'
         "503":
           description: Service Unavailable
           schema:
-            $ref: '#/definitions/github_com_youyun_dms-server-api_pkg_response.Response'
+            $ref: '#/definitions/dms-server-api_pkg_response.Response'
       summary: 设备心跳
       tags:
       - device-comm
@@ -1117,22 +1117,22 @@ paths:
         name: req
         required: true
         schema:
-          $ref: '#/definitions/github_com_youyun_dms-server-api_modules_devicecomm_model.LogRequest'
+          $ref: '#/definitions/dms-server-api_modules_devicecomm_model.LogRequest'
       produces:
       - application/json
       responses:
         "200":
           description: OK
           schema:
-            $ref: '#/definitions/github_com_youyun_dms-server-api_pkg_response.Response'
+            $ref: '#/definitions/dms-server-api_pkg_response.Response'
         "400":
           description: Bad Request
           schema:
-            $ref: '#/definitions/github_com_youyun_dms-server-api_pkg_response.Response'
+            $ref: '#/definitions/dms-server-api_pkg_response.Response'
         "401":
           description: Unauthorized
           schema:
-            $ref: '#/definitions/github_com_youyun_dms-server-api_pkg_response.Response'
+            $ref: '#/definitions/dms-server-api_pkg_response.Response'
       summary: 上报设备日志
       tags:
       - device-comm
@@ -1147,22 +1147,22 @@ paths:
         name: req
         required: true
         schema:
-          $ref: '#/definitions/github_com_youyun_dms-server-api_modules_devicecomm_model.StatusRequest'
+          $ref: '#/definitions/dms-server-api_modules_devicecomm_model.StatusRequest'
       produces:
       - application/json
       responses:
         "200":
           description: OK
           schema:
-            $ref: '#/definitions/github_com_youyun_dms-server-api_pkg_response.Response'
+            $ref: '#/definitions/dms-server-api_pkg_response.Response'
         "400":
           description: Bad Request
           schema:
-            $ref: '#/definitions/github_com_youyun_dms-server-api_pkg_response.Response'
+            $ref: '#/definitions/dms-server-api_pkg_response.Response'
         "401":
           description: Unauthorized
           schema:
-            $ref: '#/definitions/github_com_youyun_dms-server-api_pkg_response.Response'
+            $ref: '#/definitions/dms-server-api_pkg_response.Response'
       summary: 上报设备状态
       tags:
       - device-comm
@@ -1177,7 +1177,7 @@ paths:
         name: req
         required: true
         schema:
-          $ref: '#/definitions/github_com_youyun_dms-server-api_modules_identity_model.LoginRequest'
+          $ref: '#/definitions/dms-server-api_modules_identity_model.LoginRequest'
       produces:
       - application/json
       responses:
@@ -1185,23 +1185,23 @@ paths:
           description: OK
           schema:
             allOf:
-            - $ref: '#/definitions/github_com_youyun_dms-server-api_pkg_response.Response'
+            - $ref: '#/definitions/dms-server-api_pkg_response.Response'
             - properties:
                 data:
-                  $ref: '#/definitions/github_com_youyun_dms-server-api_internal_auth.TokenPair'
+                  $ref: '#/definitions/dms-server-api_internal_auth.TokenPair'
               type: object
         "400":
           description: Bad Request
           schema:
-            $ref: '#/definitions/github_com_youyun_dms-server-api_pkg_response.Response'
+            $ref: '#/definitions/dms-server-api_pkg_response.Response'
         "401":
           description: Unauthorized
           schema:
-            $ref: '#/definitions/github_com_youyun_dms-server-api_pkg_response.Response'
+            $ref: '#/definitions/dms-server-api_pkg_response.Response'
         "403":
           description: Forbidden
           schema:
-            $ref: '#/definitions/github_com_youyun_dms-server-api_pkg_response.Response'
+            $ref: '#/definitions/dms-server-api_pkg_response.Response'
       summary: 用户登录（平台端 / 商家端）
       tags:
       - identity
@@ -1214,11 +1214,11 @@ paths:
         "200":
           description: OK
           schema:
-            $ref: '#/definitions/github_com_youyun_dms-server-api_pkg_response.Response'
+            $ref: '#/definitions/dms-server-api_pkg_response.Response'
         "401":
           description: Unauthorized
           schema:
-            $ref: '#/definitions/github_com_youyun_dms-server-api_pkg_response.Response'
+            $ref: '#/definitions/dms-server-api_pkg_response.Response'
       summary: 登出
       tags:
       - identity
@@ -1232,15 +1232,15 @@ paths:
           description: OK
           schema:
             allOf:
-            - $ref: '#/definitions/github_com_youyun_dms-server-api_pkg_response.Response'
+            - $ref: '#/definitions/dms-server-api_pkg_response.Response'
             - properties:
                 data:
-                  $ref: '#/definitions/github_com_youyun_dms-server-api_modules_identity_model.MeResponse'
+                  $ref: '#/definitions/dms-server-api_modules_identity_model.MeResponse'
               type: object
         "401":
           description: Unauthorized
           schema:
-            $ref: '#/definitions/github_com_youyun_dms-server-api_pkg_response.Response'
+            $ref: '#/definitions/dms-server-api_pkg_response.Response'
       summary: 获取当前登录用户信息
       tags:
       - identity
@@ -1255,7 +1255,7 @@ paths:
         name: req
         required: true
         schema:
-          $ref: '#/definitions/github_com_youyun_dms-server-api_modules_identity_model.RefreshRequest'
+          $ref: '#/definitions/dms-server-api_modules_identity_model.RefreshRequest'
       produces:
       - application/json
       responses:
@@ -1263,19 +1263,19 @@ paths:
           description: OK
           schema:
             allOf:
-            - $ref: '#/definitions/github_com_youyun_dms-server-api_pkg_response.Response'
+            - $ref: '#/definitions/dms-server-api_pkg_response.Response'
             - properties:
                 data:
-                  $ref: '#/definitions/github_com_youyun_dms-server-api_internal_auth.TokenPair'
+                  $ref: '#/definitions/dms-server-api_internal_auth.TokenPair'
               type: object
         "400":
           description: Bad Request
           schema:
-            $ref: '#/definitions/github_com_youyun_dms-server-api_pkg_response.Response'
+            $ref: '#/definitions/dms-server-api_pkg_response.Response'
         "401":
           description: Unauthorized
           schema:
-            $ref: '#/definitions/github_com_youyun_dms-server-api_pkg_response.Response'
+            $ref: '#/definitions/dms-server-api_pkg_response.Response'
       summary: 刷新 Token
       tags:
       - identity
@@ -1298,15 +1298,15 @@ paths:
           description: OK
           schema:
             allOf:
-            - $ref: '#/definitions/github_com_youyun_dms-server-api_pkg_response.Response'
+            - $ref: '#/definitions/dms-server-api_pkg_response.Response'
             - properties:
                 data:
-                  $ref: '#/definitions/github_com_youyun_dms-server-api_modules_merchant_model.ListMerchantMembersResponse'
+                  $ref: '#/definitions/dms-server-api_modules_merchant_model.ListMerchantMembersResponse'
               type: object
         "401":
           description: Unauthorized
           schema:
-            $ref: '#/definitions/github_com_youyun_dms-server-api_pkg_response.Response'
+            $ref: '#/definitions/dms-server-api_pkg_response.Response'
       summary: 查询商家成员列表
       tags:
       - merchant
@@ -1320,7 +1320,7 @@ paths:
         name: req
         required: true
         schema:
-          $ref: '#/definitions/github_com_youyun_dms-server-api_modules_merchant_model.AddMemberRequest'
+          $ref: '#/definitions/dms-server-api_modules_merchant_model.AddMemberRequest'
       produces:
       - application/json
       responses:
@@ -1328,23 +1328,23 @@ paths:
           description: Created
           schema:
             allOf:
-            - $ref: '#/definitions/github_com_youyun_dms-server-api_pkg_response.Response'
+            - $ref: '#/definitions/dms-server-api_pkg_response.Response'
             - properties:
                 data:
-                  $ref: '#/definitions/github_com_youyun_dms-server-api_modules_merchant_model.MerchantMember'
+                  $ref: '#/definitions/dms-server-api_modules_merchant_model.MerchantMember'
               type: object
         "400":
           description: Bad Request
           schema:
-            $ref: '#/definitions/github_com_youyun_dms-server-api_pkg_response.Response'
+            $ref: '#/definitions/dms-server-api_pkg_response.Response'
         "401":
           description: Unauthorized
           schema:
-            $ref: '#/definitions/github_com_youyun_dms-server-api_pkg_response.Response'
+            $ref: '#/definitions/dms-server-api_pkg_response.Response'
         "409":
           description: Conflict
           schema:
-            $ref: '#/definitions/github_com_youyun_dms-server-api_pkg_response.Response'
+            $ref: '#/definitions/dms-server-api_pkg_response.Response'
       summary: 添加商家成员
       tags:
       - merchant
@@ -1363,15 +1363,15 @@ paths:
         "200":
           description: OK
           schema:
-            $ref: '#/definitions/github_com_youyun_dms-server-api_pkg_response.Response'
+            $ref: '#/definitions/dms-server-api_pkg_response.Response'
         "401":
           description: Unauthorized
           schema:
-            $ref: '#/definitions/github_com_youyun_dms-server-api_pkg_response.Response'
+            $ref: '#/definitions/dms-server-api_pkg_response.Response'
         "404":
           description: Not Found
           schema:
-            $ref: '#/definitions/github_com_youyun_dms-server-api_pkg_response.Response'
+            $ref: '#/definitions/dms-server-api_pkg_response.Response'
       summary: 移除商家成员
       tags:
       - merchant
@@ -1390,26 +1390,26 @@ paths:
         name: req
         required: true
         schema:
-          $ref: '#/definitions/github_com_youyun_dms-server-api_modules_merchant_model.UpdateMemberRequest'
+          $ref: '#/definitions/dms-server-api_modules_merchant_model.UpdateMemberRequest'
       produces:
       - application/json
       responses:
         "200":
           description: OK
           schema:
-            $ref: '#/definitions/github_com_youyun_dms-server-api_pkg_response.Response'
+            $ref: '#/definitions/dms-server-api_pkg_response.Response'
         "400":
           description: Bad Request
           schema:
-            $ref: '#/definitions/github_com_youyun_dms-server-api_pkg_response.Response'
+            $ref: '#/definitions/dms-server-api_pkg_response.Response'
         "401":
           description: Unauthorized
           schema:
-            $ref: '#/definitions/github_com_youyun_dms-server-api_pkg_response.Response'
+            $ref: '#/definitions/dms-server-api_pkg_response.Response'
         "404":
           description: Not Found
           schema:
-            $ref: '#/definitions/github_com_youyun_dms-server-api_pkg_response.Response'
+            $ref: '#/definitions/dms-server-api_pkg_response.Response'
       summary: 更新商家成员角色
       tags:
       - merchant
@@ -1423,15 +1423,15 @@ paths:
           description: OK
           schema:
             allOf:
-            - $ref: '#/definitions/github_com_youyun_dms-server-api_pkg_response.Response'
+            - $ref: '#/definitions/dms-server-api_pkg_response.Response'
             - properties:
                 data:
-                  $ref: '#/definitions/github_com_youyun_dms-server-api_modules_merchant_model.Merchant'
+                  $ref: '#/definitions/dms-server-api_modules_merchant_model.Merchant'
               type: object
         "401":
           description: Unauthorized
           schema:
-            $ref: '#/definitions/github_com_youyun_dms-server-api_pkg_response.Response'
+            $ref: '#/definitions/dms-server-api_pkg_response.Response'
       summary: 获取商家资料
       tags:
       - merchant
@@ -1445,7 +1445,7 @@ paths:
         name: req
         required: true
         schema:
-          $ref: '#/definitions/github_com_youyun_dms-server-api_modules_merchant_model.UpdateProfileRequest'
+          $ref: '#/definitions/dms-server-api_modules_merchant_model.UpdateProfileRequest'
       produces:
       - application/json
       responses:
@@ -1453,19 +1453,19 @@ paths:
           description: OK
           schema:
             allOf:
-            - $ref: '#/definitions/github_com_youyun_dms-server-api_pkg_response.Response'
+            - $ref: '#/definitions/dms-server-api_pkg_response.Response'
             - properties:
                 data:
-                  $ref: '#/definitions/github_com_youyun_dms-server-api_modules_merchant_model.Merchant'
+                  $ref: '#/definitions/dms-server-api_modules_merchant_model.Merchant'
               type: object
         "400":
           description: Bad Request
           schema:
-            $ref: '#/definitions/github_com_youyun_dms-server-api_pkg_response.Response'
+            $ref: '#/definitions/dms-server-api_pkg_response.Response'
         "401":
           description: Unauthorized
           schema:
-            $ref: '#/definitions/github_com_youyun_dms-server-api_pkg_response.Response'
+            $ref: '#/definitions/dms-server-api_pkg_response.Response'
       summary: 更新商家资料
       tags:
       - merchant
@@ -1488,15 +1488,15 @@ paths:
           description: OK
           schema:
             allOf:
-            - $ref: '#/definitions/github_com_youyun_dms-server-api_pkg_response.Response'
+            - $ref: '#/definitions/dms-server-api_pkg_response.Response'
             - properties:
                 data:
-                  $ref: '#/definitions/github_com_youyun_dms-server-api_modules_shop_model.ListShopsResponse'
+                  $ref: '#/definitions/dms-server-api_modules_shop_model.ListShopsResponse'
               type: object
         "401":
           description: Unauthorized
           schema:
-            $ref: '#/definitions/github_com_youyun_dms-server-api_pkg_response.Response'
+            $ref: '#/definitions/dms-server-api_pkg_response.Response'
       summary: 查询门店列表
       tags:
       - shop
@@ -1510,7 +1510,7 @@ paths:
         name: req
         required: true
         schema:
-          $ref: '#/definitions/github_com_youyun_dms-server-api_modules_shop_model.CreateShopRequest'
+          $ref: '#/definitions/dms-server-api_modules_shop_model.CreateShopRequest'
       produces:
       - application/json
       responses:
@@ -1518,19 +1518,19 @@ paths:
           description: Created
           schema:
             allOf:
-            - $ref: '#/definitions/github_com_youyun_dms-server-api_pkg_response.Response'
+            - $ref: '#/definitions/dms-server-api_pkg_response.Response'
             - properties:
                 data:
-                  $ref: '#/definitions/github_com_youyun_dms-server-api_modules_shop_model.Shop'
+                  $ref: '#/definitions/dms-server-api_modules_shop_model.Shop'
               type: object
         "400":
           description: Bad Request
           schema:
-            $ref: '#/definitions/github_com_youyun_dms-server-api_pkg_response.Response'
+            $ref: '#/definitions/dms-server-api_pkg_response.Response'
         "401":
           description: Unauthorized
           schema:
-            $ref: '#/definitions/github_com_youyun_dms-server-api_pkg_response.Response'
+            $ref: '#/definitions/dms-server-api_pkg_response.Response'
       summary: 创建门店
       tags:
       - shop
@@ -1549,15 +1549,15 @@ paths:
         "200":
           description: OK
           schema:
-            $ref: '#/definitions/github_com_youyun_dms-server-api_pkg_response.Response'
+            $ref: '#/definitions/dms-server-api_pkg_response.Response'
         "401":
           description: Unauthorized
           schema:
-            $ref: '#/definitions/github_com_youyun_dms-server-api_pkg_response.Response'
+            $ref: '#/definitions/dms-server-api_pkg_response.Response'
         "404":
           description: Not Found
           schema:
-            $ref: '#/definitions/github_com_youyun_dms-server-api_pkg_response.Response'
+            $ref: '#/definitions/dms-server-api_pkg_response.Response'
       summary: 删除门店
       tags:
       - shop
@@ -1576,19 +1576,19 @@ paths:
           description: OK
           schema:
             allOf:
-            - $ref: '#/definitions/github_com_youyun_dms-server-api_pkg_response.Response'
+            - $ref: '#/definitions/dms-server-api_pkg_response.Response'
             - properties:
                 data:
-                  $ref: '#/definitions/github_com_youyun_dms-server-api_modules_shop_model.Shop'
+                  $ref: '#/definitions/dms-server-api_modules_shop_model.Shop'
               type: object
         "401":
           description: Unauthorized
           schema:
-            $ref: '#/definitions/github_com_youyun_dms-server-api_pkg_response.Response'
+            $ref: '#/definitions/dms-server-api_pkg_response.Response'
         "404":
           description: Not Found
           schema:
-            $ref: '#/definitions/github_com_youyun_dms-server-api_pkg_response.Response'
+            $ref: '#/definitions/dms-server-api_pkg_response.Response'
       summary: 获取门店详情
       tags:
       - shop
@@ -1607,7 +1607,7 @@ paths:
         name: req
         required: true
         schema:
-          $ref: '#/definitions/github_com_youyun_dms-server-api_modules_shop_model.UpdateShopRequest'
+          $ref: '#/definitions/dms-server-api_modules_shop_model.UpdateShopRequest'
       produces:
       - application/json
       responses:
@@ -1615,23 +1615,23 @@ paths:
           description: OK
           schema:
             allOf:
-            - $ref: '#/definitions/github_com_youyun_dms-server-api_pkg_response.Response'
+            - $ref: '#/definitions/dms-server-api_pkg_response.Response'
             - properties:
                 data:
-                  $ref: '#/definitions/github_com_youyun_dms-server-api_modules_shop_model.Shop'
+                  $ref: '#/definitions/dms-server-api_modules_shop_model.Shop'
               type: object
         "400":
           description: Bad Request
           schema:
-            $ref: '#/definitions/github_com_youyun_dms-server-api_pkg_response.Response'
+            $ref: '#/definitions/dms-server-api_pkg_response.Response'
         "401":
           description: Unauthorized
           schema:
-            $ref: '#/definitions/github_com_youyun_dms-server-api_pkg_response.Response'
+            $ref: '#/definitions/dms-server-api_pkg_response.Response'
         "404":
           description: Not Found
           schema:
-            $ref: '#/definitions/github_com_youyun_dms-server-api_pkg_response.Response'
+            $ref: '#/definitions/dms-server-api_pkg_response.Response'
       summary: 更新门店
       tags:
       - shop
@@ -1646,7 +1646,7 @@ paths:
         name: req
         required: true
         schema:
-          $ref: '#/definitions/github_com_youyun_dms-server-api_modules_identity_model.LoginRequest'
+          $ref: '#/definitions/dms-server-api_modules_identity_model.LoginRequest'
       produces:
       - application/json
       responses:
@@ -1654,23 +1654,23 @@ paths:
           description: OK
           schema:
             allOf:
-            - $ref: '#/definitions/github_com_youyun_dms-server-api_pkg_response.Response'
+            - $ref: '#/definitions/dms-server-api_pkg_response.Response'
             - properties:
                 data:
-                  $ref: '#/definitions/github_com_youyun_dms-server-api_internal_auth.TokenPair'
+                  $ref: '#/definitions/dms-server-api_internal_auth.TokenPair'
               type: object
         "400":
           description: Bad Request
           schema:
-            $ref: '#/definitions/github_com_youyun_dms-server-api_pkg_response.Response'
+            $ref: '#/definitions/dms-server-api_pkg_response.Response'
         "401":
           description: Unauthorized
           schema:
-            $ref: '#/definitions/github_com_youyun_dms-server-api_pkg_response.Response'
+            $ref: '#/definitions/dms-server-api_pkg_response.Response'
         "403":
           description: Forbidden
           schema:
-            $ref: '#/definitions/github_com_youyun_dms-server-api_pkg_response.Response'
+            $ref: '#/definitions/dms-server-api_pkg_response.Response'
       summary: 用户登录（平台端 / 商家端）
       tags:
       - identity
@@ -1683,11 +1683,11 @@ paths:
         "200":
           description: OK
           schema:
-            $ref: '#/definitions/github_com_youyun_dms-server-api_pkg_response.Response'
+            $ref: '#/definitions/dms-server-api_pkg_response.Response'
         "401":
           description: Unauthorized
           schema:
-            $ref: '#/definitions/github_com_youyun_dms-server-api_pkg_response.Response'
+            $ref: '#/definitions/dms-server-api_pkg_response.Response'
       summary: 登出
       tags:
       - identity
@@ -1701,15 +1701,15 @@ paths:
           description: OK
           schema:
             allOf:
-            - $ref: '#/definitions/github_com_youyun_dms-server-api_pkg_response.Response'
+            - $ref: '#/definitions/dms-server-api_pkg_response.Response'
             - properties:
                 data:
-                  $ref: '#/definitions/github_com_youyun_dms-server-api_modules_identity_model.MeResponse'
+                  $ref: '#/definitions/dms-server-api_modules_identity_model.MeResponse'
               type: object
         "401":
           description: Unauthorized
           schema:
-            $ref: '#/definitions/github_com_youyun_dms-server-api_pkg_response.Response'
+            $ref: '#/definitions/dms-server-api_pkg_response.Response'
       summary: 获取当前登录用户信息
       tags:
       - identity
@@ -1724,7 +1724,7 @@ paths:
         name: req
         required: true
         schema:
-          $ref: '#/definitions/github_com_youyun_dms-server-api_modules_identity_model.RefreshRequest'
+          $ref: '#/definitions/dms-server-api_modules_identity_model.RefreshRequest'
       produces:
       - application/json
       responses:
@@ -1732,19 +1732,19 @@ paths:
           description: OK
           schema:
             allOf:
-            - $ref: '#/definitions/github_com_youyun_dms-server-api_pkg_response.Response'
+            - $ref: '#/definitions/dms-server-api_pkg_response.Response'
             - properties:
                 data:
-                  $ref: '#/definitions/github_com_youyun_dms-server-api_internal_auth.TokenPair'
+                  $ref: '#/definitions/dms-server-api_internal_auth.TokenPair'
               type: object
         "400":
           description: Bad Request
           schema:
-            $ref: '#/definitions/github_com_youyun_dms-server-api_pkg_response.Response'
+            $ref: '#/definitions/dms-server-api_pkg_response.Response'
         "401":
           description: Unauthorized
           schema:
-            $ref: '#/definitions/github_com_youyun_dms-server-api_pkg_response.Response'
+            $ref: '#/definitions/dms-server-api_pkg_response.Response'
       summary: 刷新 Token
       tags:
       - identity
@@ -1774,10 +1774,10 @@ paths:
           description: OK
           schema:
             allOf:
-            - $ref: '#/definitions/github_com_youyun_dms-server-api_pkg_response.Response'
+            - $ref: '#/definitions/dms-server-api_pkg_response.Response'
             - properties:
                 data:
-                  $ref: '#/definitions/github_com_youyun_dms-server-api_modules_deviceidentity_model.ListActivationCodesResponse'
+                  $ref: '#/definitions/dms-server-api_modules_deviceidentity_model.ListActivationCodesResponse'
               type: object
       summary: 激活码列表（不含明文）
       tags:
@@ -1792,7 +1792,7 @@ paths:
         name: req
         required: true
         schema:
-          $ref: '#/definitions/github_com_youyun_dms-server-api_modules_deviceidentity_model.GenerateActivationCodesRequest'
+          $ref: '#/definitions/dms-server-api_modules_deviceidentity_model.GenerateActivationCodesRequest'
       produces:
       - application/json
       responses:
@@ -1800,15 +1800,15 @@ paths:
           description: Created
           schema:
             allOf:
-            - $ref: '#/definitions/github_com_youyun_dms-server-api_pkg_response.Response'
+            - $ref: '#/definitions/dms-server-api_pkg_response.Response'
             - properties:
                 data:
-                  $ref: '#/definitions/github_com_youyun_dms-server-api_modules_deviceidentity_model.GeneratedActivationCodesResponse'
+                  $ref: '#/definitions/dms-server-api_modules_deviceidentity_model.GeneratedActivationCodesResponse'
               type: object
         "400":
           description: Bad Request
           schema:
-            $ref: '#/definitions/github_com_youyun_dms-server-api_pkg_response.Response'
+            $ref: '#/definitions/dms-server-api_pkg_response.Response'
       summary: 批量生成设备激活码
       tags:
       - device-identity
@@ -1827,15 +1827,15 @@ paths:
           description: OK
           schema:
             allOf:
-            - $ref: '#/definitions/github_com_youyun_dms-server-api_pkg_response.Response'
+            - $ref: '#/definitions/dms-server-api_pkg_response.Response'
             - properties:
                 data:
-                  $ref: '#/definitions/github_com_youyun_dms-server-api_modules_deviceidentity_model.ActivationCodeListItem'
+                  $ref: '#/definitions/dms-server-api_modules_deviceidentity_model.ActivationCodeListItem'
               type: object
         "404":
           description: Not Found
           schema:
-            $ref: '#/definitions/github_com_youyun_dms-server-api_pkg_response.Response'
+            $ref: '#/definitions/dms-server-api_pkg_response.Response'
       summary: 激活码详情（不含明文）
       tags:
       - device-identity
@@ -1854,19 +1854,19 @@ paths:
           description: OK
           schema:
             allOf:
-            - $ref: '#/definitions/github_com_youyun_dms-server-api_pkg_response.Response'
+            - $ref: '#/definitions/dms-server-api_pkg_response.Response'
             - properties:
                 data:
-                  $ref: '#/definitions/github_com_youyun_dms-server-api_modules_deviceidentity_model.ActivationCodeListItem'
+                  $ref: '#/definitions/dms-server-api_modules_deviceidentity_model.ActivationCodeListItem'
               type: object
         "404":
           description: Not Found
           schema:
-            $ref: '#/definitions/github_com_youyun_dms-server-api_pkg_response.Response'
+            $ref: '#/definitions/dms-server-api_pkg_response.Response'
         "409":
           description: Conflict
           schema:
-            $ref: '#/definitions/github_com_youyun_dms-server-api_pkg_response.Response'
+            $ref: '#/definitions/dms-server-api_pkg_response.Response'
       summary: 撤销激活码
       tags:
       - device-identity
@@ -1889,10 +1889,10 @@ paths:
           description: OK
           schema:
             allOf:
-            - $ref: '#/definitions/github_com_youyun_dms-server-api_pkg_response.Response'
+            - $ref: '#/definitions/dms-server-api_pkg_response.Response'
             - properties:
                 data:
-                  $ref: '#/definitions/github_com_youyun_dms-server-api_modules_device_model.ListDeviceResponse'
+                  $ref: '#/definitions/dms-server-api_modules_device_model.ListDeviceResponse'
               type: object
       summary: 分页查询 devices
       tags:
@@ -1907,7 +1907,7 @@ paths:
         name: device
         required: true
         schema:
-          $ref: '#/definitions/github_com_youyun_dms-server-api_modules_device_model.CreateDeviceRequest'
+          $ref: '#/definitions/dms-server-api_modules_device_model.CreateDeviceRequest'
       produces:
       - application/json
       responses:
@@ -1915,19 +1915,19 @@ paths:
           description: Created
           schema:
             allOf:
-            - $ref: '#/definitions/github_com_youyun_dms-server-api_pkg_response.Response'
+            - $ref: '#/definitions/dms-server-api_pkg_response.Response'
             - properties:
                 data:
-                  $ref: '#/definitions/github_com_youyun_dms-server-api_modules_device_model.Device'
+                  $ref: '#/definitions/dms-server-api_modules_device_model.Device'
               type: object
         "400":
           description: Bad Request
           schema:
-            $ref: '#/definitions/github_com_youyun_dms-server-api_pkg_response.Response'
+            $ref: '#/definitions/dms-server-api_pkg_response.Response'
         "409":
           description: Conflict
           schema:
-            $ref: '#/definitions/github_com_youyun_dms-server-api_pkg_response.Response'
+            $ref: '#/definitions/dms-server-api_pkg_response.Response'
       summary: 创建 device
       tags:
       - device
@@ -1946,11 +1946,11 @@ paths:
         "200":
           description: OK
           schema:
-            $ref: '#/definitions/github_com_youyun_dms-server-api_pkg_response.Response'
+            $ref: '#/definitions/dms-server-api_pkg_response.Response'
         "404":
           description: Not Found
           schema:
-            $ref: '#/definitions/github_com_youyun_dms-server-api_pkg_response.Response'
+            $ref: '#/definitions/dms-server-api_pkg_response.Response'
       summary: 删除 device
       tags:
       - device
@@ -1969,15 +1969,15 @@ paths:
           description: OK
           schema:
             allOf:
-            - $ref: '#/definitions/github_com_youyun_dms-server-api_pkg_response.Response'
+            - $ref: '#/definitions/dms-server-api_pkg_response.Response'
             - properties:
                 data:
-                  $ref: '#/definitions/github_com_youyun_dms-server-api_modules_device_model.Device'
+                  $ref: '#/definitions/dms-server-api_modules_device_model.Device'
               type: object
         "404":
           description: Not Found
           schema:
-            $ref: '#/definitions/github_com_youyun_dms-server-api_pkg_response.Response'
+            $ref: '#/definitions/dms-server-api_pkg_response.Response'
       summary: 获取单个 device
       tags:
       - device
@@ -1996,7 +1996,7 @@ paths:
         name: device
         required: true
         schema:
-          $ref: '#/definitions/github_com_youyun_dms-server-api_modules_device_model.UpdateDeviceRequest'
+          $ref: '#/definitions/dms-server-api_modules_device_model.UpdateDeviceRequest'
       produces:
       - application/json
       responses:
@@ -2004,15 +2004,15 @@ paths:
           description: OK
           schema:
             allOf:
-            - $ref: '#/definitions/github_com_youyun_dms-server-api_pkg_response.Response'
+            - $ref: '#/definitions/dms-server-api_pkg_response.Response'
             - properties:
                 data:
-                  $ref: '#/definitions/github_com_youyun_dms-server-api_modules_device_model.Device'
+                  $ref: '#/definitions/dms-server-api_modules_device_model.Device'
               type: object
         "404":
           description: Not Found
           schema:
-            $ref: '#/definitions/github_com_youyun_dms-server-api_pkg_response.Response'
+            $ref: '#/definitions/dms-server-api_pkg_response.Response'
       summary: 更新 device
       tags:
       - device
@@ -2032,17 +2032,17 @@ paths:
           description: OK
           schema:
             allOf:
-            - $ref: '#/definitions/github_com_youyun_dms-server-api_pkg_response.Response'
+            - $ref: '#/definitions/dms-server-api_pkg_response.Response'
             - properties:
                 data:
                   items:
-                    $ref: '#/definitions/github_com_youyun_dms-server-api_modules_deviceidentity_model.CredentialItem'
+                    $ref: '#/definitions/dms-server-api_modules_deviceidentity_model.CredentialItem'
                   type: array
               type: object
         "404":
           description: Not Found
           schema:
-            $ref: '#/definitions/github_com_youyun_dms-server-api_pkg_response.Response'
+            $ref: '#/definitions/dms-server-api_pkg_response.Response'
       summary: 查询设备凭证
       tags:
       - device-identity
@@ -2065,11 +2065,11 @@ paths:
         "200":
           description: OK
           schema:
-            $ref: '#/definitions/github_com_youyun_dms-server-api_pkg_response.Response'
+            $ref: '#/definitions/dms-server-api_pkg_response.Response'
         "404":
           description: Not Found
           schema:
-            $ref: '#/definitions/github_com_youyun_dms-server-api_pkg_response.Response'
+            $ref: '#/definitions/dms-server-api_pkg_response.Response'
       summary: 吊销设备凭证
       tags:
       - device-identity
@@ -2088,11 +2088,11 @@ paths:
         "200":
           description: OK
           schema:
-            $ref: '#/definitions/github_com_youyun_dms-server-api_pkg_response.Response'
+            $ref: '#/definitions/dms-server-api_pkg_response.Response'
         "404":
           description: Not Found
           schema:
-            $ref: '#/definitions/github_com_youyun_dms-server-api_pkg_response.Response'
+            $ref: '#/definitions/dms-server-api_pkg_response.Response'
       summary: 禁用设备
       tags:
       - device-identity
@@ -2110,11 +2110,11 @@ paths:
         "200":
           description: OK
           schema:
-            $ref: '#/definitions/github_com_youyun_dms-server-api_pkg_response.Response'
+            $ref: '#/definitions/dms-server-api_pkg_response.Response'
         "404":
           description: Not Found
           schema:
-            $ref: '#/definitions/github_com_youyun_dms-server-api_pkg_response.Response'
+            $ref: '#/definitions/dms-server-api_pkg_response.Response'
       summary: 启用设备
       tags:
       - device-identity
@@ -2133,17 +2133,17 @@ paths:
           description: OK
           schema:
             allOf:
-            - $ref: '#/definitions/github_com_youyun_dms-server-api_pkg_response.Response'
+            - $ref: '#/definitions/dms-server-api_pkg_response.Response'
             - properties:
                 data:
                   items:
-                    $ref: '#/definitions/github_com_youyun_dms-server-api_modules_deviceidentity_model.FingerprintItem'
+                    $ref: '#/definitions/dms-server-api_modules_deviceidentity_model.FingerprintItem'
                   type: array
               type: object
         "404":
           description: Not Found
           schema:
-            $ref: '#/definitions/github_com_youyun_dms-server-api_pkg_response.Response'
+            $ref: '#/definitions/dms-server-api_pkg_response.Response'
       summary: 查询设备指纹历史
       tags:
       - device-identity
@@ -2157,7 +2157,7 @@ paths:
           description: OK
           schema:
             allOf:
-            - $ref: '#/definitions/github_com_youyun_dms-server-api_pkg_response.Response'
+            - $ref: '#/definitions/dms-server-api_pkg_response.Response'
             - properties:
                 data:
                   additionalProperties: true
@@ -2185,10 +2185,10 @@ paths:
           description: OK
           schema:
             allOf:
-            - $ref: '#/definitions/github_com_youyun_dms-server-api_pkg_response.Response'
+            - $ref: '#/definitions/dms-server-api_pkg_response.Response'
             - properties:
                 data:
-                  $ref: '#/definitions/github_com_youyun_dms-server-api_modules_user_model.ListUserResponse'
+                  $ref: '#/definitions/dms-server-api_modules_user_model.ListUserResponse'
               type: object
       summary: 分页查询用户列表
       tags:
@@ -2203,7 +2203,7 @@ paths:
         name: user
         required: true
         schema:
-          $ref: '#/definitions/github_com_youyun_dms-server-api_modules_user_model.CreateUserRequest'
+          $ref: '#/definitions/dms-server-api_modules_user_model.CreateUserRequest'
       produces:
       - application/json
       responses:
@@ -2211,19 +2211,19 @@ paths:
           description: Created
           schema:
             allOf:
-            - $ref: '#/definitions/github_com_youyun_dms-server-api_pkg_response.Response'
+            - $ref: '#/definitions/dms-server-api_pkg_response.Response'
             - properties:
                 data:
-                  $ref: '#/definitions/github_com_youyun_dms-server-api_modules_user_model.User'
+                  $ref: '#/definitions/dms-server-api_modules_user_model.User'
               type: object
         "400":
           description: Bad Request
           schema:
-            $ref: '#/definitions/github_com_youyun_dms-server-api_pkg_response.Response'
+            $ref: '#/definitions/dms-server-api_pkg_response.Response'
         "409":
           description: Conflict
           schema:
-            $ref: '#/definitions/github_com_youyun_dms-server-api_pkg_response.Response'
+            $ref: '#/definitions/dms-server-api_pkg_response.Response'
       summary: 创建用户
       tags:
       - user
@@ -2242,11 +2242,11 @@ paths:
         "200":
           description: OK
           schema:
-            $ref: '#/definitions/github_com_youyun_dms-server-api_pkg_response.Response'
+            $ref: '#/definitions/dms-server-api_pkg_response.Response'
         "404":
           description: Not Found
           schema:
-            $ref: '#/definitions/github_com_youyun_dms-server-api_pkg_response.Response'
+            $ref: '#/definitions/dms-server-api_pkg_response.Response'
       summary: 删除用户
       tags:
       - user
@@ -2265,15 +2265,15 @@ paths:
           description: OK
           schema:
             allOf:
-            - $ref: '#/definitions/github_com_youyun_dms-server-api_pkg_response.Response'
+            - $ref: '#/definitions/dms-server-api_pkg_response.Response'
             - properties:
                 data:
-                  $ref: '#/definitions/github_com_youyun_dms-server-api_modules_user_model.User'
+                  $ref: '#/definitions/dms-server-api_modules_user_model.User'
               type: object
         "404":
           description: Not Found
           schema:
-            $ref: '#/definitions/github_com_youyun_dms-server-api_pkg_response.Response'
+            $ref: '#/definitions/dms-server-api_pkg_response.Response'
       summary: 获取单个用户
       tags:
       - user
@@ -2292,7 +2292,7 @@ paths:
         name: user
         required: true
         schema:
-          $ref: '#/definitions/github_com_youyun_dms-server-api_modules_user_model.UpdateUserRequest'
+          $ref: '#/definitions/dms-server-api_modules_user_model.UpdateUserRequest'
       produces:
       - application/json
       responses:
@@ -2300,15 +2300,15 @@ paths:
           description: OK
           schema:
             allOf:
-            - $ref: '#/definitions/github_com_youyun_dms-server-api_pkg_response.Response'
+            - $ref: '#/definitions/dms-server-api_pkg_response.Response'
             - properties:
                 data:
-                  $ref: '#/definitions/github_com_youyun_dms-server-api_modules_user_model.User'
+                  $ref: '#/definitions/dms-server-api_modules_user_model.User'
               type: object
         "404":
           description: Not Found
           schema:
-            $ref: '#/definitions/github_com_youyun_dms-server-api_pkg_response.Response'
+            $ref: '#/definitions/dms-server-api_pkg_response.Response'
       summary: 更新用户
       tags:
       - user
@@ -2324,7 +2324,7 @@ paths:
         name: req
         required: true
         schema:
-          $ref: '#/definitions/github_com_youyun_dms-server-api_modules_openauth_model.TokenRequest'
+          $ref: '#/definitions/dms-server-api_modules_openauth_model.TokenRequest'
       produces:
       - application/json
       responses:
@@ -2332,23 +2332,23 @@ paths:
           description: OK
           schema:
             allOf:
-            - $ref: '#/definitions/github_com_youyun_dms-server-api_pkg_response.Response'
+            - $ref: '#/definitions/dms-server-api_pkg_response.Response'
             - properties:
                 data:
-                  $ref: '#/definitions/github_com_youyun_dms-server-api_modules_openauth_model.TokenResponse'
+                  $ref: '#/definitions/dms-server-api_modules_openauth_model.TokenResponse'
               type: object
         "400":
           description: Bad Request
           schema:
-            $ref: '#/definitions/github_com_youyun_dms-server-api_pkg_response.Response'
+            $ref: '#/definitions/dms-server-api_pkg_response.Response'
         "401":
           description: Unauthorized
           schema:
-            $ref: '#/definitions/github_com_youyun_dms-server-api_pkg_response.Response'
+            $ref: '#/definitions/dms-server-api_pkg_response.Response'
         "403":
           description: Forbidden
           schema:
-            $ref: '#/definitions/github_com_youyun_dms-server-api_pkg_response.Response'
+            $ref: '#/definitions/dms-server-api_pkg_response.Response'
       summary: OAuth2 令牌端点
       tags:
       - open-auth
@@ -2362,7 +2362,7 @@ paths:
           description: OK
           schema:
             allOf:
-            - $ref: '#/definitions/github_com_youyun_dms-server-api_pkg_response.Response'
+            - $ref: '#/definitions/dms-server-api_pkg_response.Response'
             - properties:
                 data:
                   items: {}
@@ -2371,11 +2371,11 @@ paths:
         "401":
           description: Unauthorized
           schema:
-            $ref: '#/definitions/github_com_youyun_dms-server-api_pkg_response.Response'
+            $ref: '#/definitions/dms-server-api_pkg_response.Response'
         "403":
           description: Forbidden
           schema:
-            $ref: '#/definitions/github_com_youyun_dms-server-api_pkg_response.Response'
+            $ref: '#/definitions/dms-server-api_pkg_response.Response'
       summary: 查询设备列表
       tags:
       - open-devices
@@ -2395,22 +2395,22 @@ paths:
           description: OK
           schema:
             allOf:
-            - $ref: '#/definitions/github_com_youyun_dms-server-api_pkg_response.Response'
+            - $ref: '#/definitions/dms-server-api_pkg_response.Response'
             - properties:
                 data: {}
               type: object
         "401":
           description: Unauthorized
           schema:
-            $ref: '#/definitions/github_com_youyun_dms-server-api_pkg_response.Response'
+            $ref: '#/definitions/dms-server-api_pkg_response.Response'
         "403":
           description: Forbidden
           schema:
-            $ref: '#/definitions/github_com_youyun_dms-server-api_pkg_response.Response'
+            $ref: '#/definitions/dms-server-api_pkg_response.Response'
         "404":
           description: Not Found
           schema:
-            $ref: '#/definitions/github_com_youyun_dms-server-api_pkg_response.Response'
+            $ref: '#/definitions/dms-server-api_pkg_response.Response'
       summary: 查询设备详情
       tags:
       - open-devices
@@ -2432,22 +2432,22 @@ paths:
           description: OK
           schema:
             allOf:
-            - $ref: '#/definitions/github_com_youyun_dms-server-api_pkg_response.Response'
+            - $ref: '#/definitions/dms-server-api_pkg_response.Response'
             - properties:
                 data: {}
               type: object
         "400":
           description: Bad Request
           schema:
-            $ref: '#/definitions/github_com_youyun_dms-server-api_pkg_response.Response'
+            $ref: '#/definitions/dms-server-api_pkg_response.Response'
         "401":
           description: Unauthorized
           schema:
-            $ref: '#/definitions/github_com_youyun_dms-server-api_pkg_response.Response'
+            $ref: '#/definitions/dms-server-api_pkg_response.Response'
         "403":
           description: Forbidden
           schema:
-            $ref: '#/definitions/github_com_youyun_dms-server-api_pkg_response.Response'
+            $ref: '#/definitions/dms-server-api_pkg_response.Response'
       summary: 下发设备指令
       tags:
       - open-devices
@@ -2467,18 +2467,18 @@ paths:
           description: OK
           schema:
             allOf:
-            - $ref: '#/definitions/github_com_youyun_dms-server-api_pkg_response.Response'
+            - $ref: '#/definitions/dms-server-api_pkg_response.Response'
             - properties:
                 data: {}
               type: object
         "401":
           description: Unauthorized
           schema:
-            $ref: '#/definitions/github_com_youyun_dms-server-api_pkg_response.Response'
+            $ref: '#/definitions/dms-server-api_pkg_response.Response'
         "403":
           description: Forbidden
           schema:
-            $ref: '#/definitions/github_com_youyun_dms-server-api_pkg_response.Response'
+            $ref: '#/definitions/dms-server-api_pkg_response.Response'
       summary: 查询设备状态
       tags:
       - open-devices
@@ -2492,7 +2492,7 @@ paths:
           description: OK
           schema:
             allOf:
-            - $ref: '#/definitions/github_com_youyun_dms-server-api_pkg_response.Response'
+            - $ref: '#/definitions/dms-server-api_pkg_response.Response'
             - properties:
                 data:
                   items: {}
@@ -2501,11 +2501,11 @@ paths:
         "401":
           description: Unauthorized
           schema:
-            $ref: '#/definitions/github_com_youyun_dms-server-api_pkg_response.Response'
+            $ref: '#/definitions/dms-server-api_pkg_response.Response'
         "403":
           description: Forbidden
           schema:
-            $ref: '#/definitions/github_com_youyun_dms-server-api_pkg_response.Response'
+            $ref: '#/definitions/dms-server-api_pkg_response.Response'
       summary: 查询订单列表
       tags:
       - open-orders
@@ -2525,22 +2525,22 @@ paths:
           description: OK
           schema:
             allOf:
-            - $ref: '#/definitions/github_com_youyun_dms-server-api_pkg_response.Response'
+            - $ref: '#/definitions/dms-server-api_pkg_response.Response'
             - properties:
                 data: {}
               type: object
         "401":
           description: Unauthorized
           schema:
-            $ref: '#/definitions/github_com_youyun_dms-server-api_pkg_response.Response'
+            $ref: '#/definitions/dms-server-api_pkg_response.Response'
         "403":
           description: Forbidden
           schema:
-            $ref: '#/definitions/github_com_youyun_dms-server-api_pkg_response.Response'
+            $ref: '#/definitions/dms-server-api_pkg_response.Response'
         "404":
           description: Not Found
           schema:
-            $ref: '#/definitions/github_com_youyun_dms-server-api_pkg_response.Response'
+            $ref: '#/definitions/dms-server-api_pkg_response.Response'
       summary: 查询订单详情
       tags:
       - open-orders

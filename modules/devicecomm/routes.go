@@ -12,8 +12,8 @@ import (
 	"github.com/gin-gonic/gin"
 	"gorm.io/gorm"
 
-	"github.com/youyun/dms-server-api/modules/devicecomm/handler"
-	"github.com/youyun/dms-server-api/modules/devicecomm/service"
+	"dms-server-api/modules/devicecomm/handler"
+	"dms-server-api/modules/devicecomm/service"
 )
 
 // RegisterRoutes 在 parent group 上注册设备通信路由。

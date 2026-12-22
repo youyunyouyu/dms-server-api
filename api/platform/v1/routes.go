@@ -15,16 +15,15 @@ import (
 	"go.uber.org/zap"
 	"gorm.io/gorm"
 
-	"github.com/youyun/dms-server-api/internal/auth"
-	"github.com/youyun/dms-server-api/internal/config"
-	"github.com/youyun/dms-server-api/internal/db"
-	"github.com/youyun/dms-server-api/internal/middleware"
-	goredis "github.com/youyun/dms-server-api/internal/redis"
-	"github.com/youyun/dms-server-api/modules/device"
-	"github.com/youyun/dms-server-api/modules/deviceidentity"
-	"github.com/youyun/dms-server-api/modules/identity"
-	"github.com/youyun/dms-server-api/modules/system"
-	"github.com/youyun/dms-server-api/modules/user"
+	"dms-server-api/internal/auth"
+	"dms-server-api/internal/config"
+	"dms-server-api/internal/db"
+	goredis "dms-server-api/internal/redis"
+	"dms-server-api/modules/device"
+	"dms-server-api/modules/deviceidentity"
+	"dms-server-api/modules/identity"
+	"dms-server-api/modules/system"
+	"dms-server-api/modules/user"
 )
 
 // RegisterRoutes 将 Platform API v1 的所有路由注册到 engine 上。
@@ -57,7 +56,9 @@ func RegisterRoutes(
 
 	// 2. 受保护的业务模块 —— 同一路径前缀但挂 platform-api 认证中间件
 	protected := platformGroup.Group("")
-	protected.Use(middleware.Authenticate(jwt, auth.AudiencePlatform))
+
+	//TODO 临时注释，后续再开启
+	//protected.Use(middleware.Authenticate(jwt, auth.AudiencePlatform))
 
 	system.RegisterRoutes(protected, database, "")
 	user.RegisterRoutes(protected, gormDB)

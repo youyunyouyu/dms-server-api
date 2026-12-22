@@ -9,11 +9,11 @@ import (
 
 	"github.com/gin-gonic/gin"
 
-	"github.com/youyun/dms-server-api/internal/auth"
-	merchantmodel "github.com/youyun/dms-server-api/modules/merchant/model"
-	"github.com/youyun/dms-server-api/modules/merchant/repository"
-	"github.com/youyun/dms-server-api/modules/merchant/service"
-	"github.com/youyun/dms-server-api/pkg/response"
+	"dms-server-api/internal/auth"
+	merchantmodel "dms-server-api/modules/merchant/model"
+	"dms-server-api/modules/merchant/repository"
+	"dms-server-api/modules/merchant/service"
+	"dms-server-api/pkg/response"
 )
 
 // Handler 封装 merchant 模块的 HTTP Handler。

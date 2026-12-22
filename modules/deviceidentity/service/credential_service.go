@@ -7,8 +7,8 @@ import (
 
 	"go.uber.org/zap"
 
-	"github.com/youyun/dms-server-api/modules/deviceidentity/model"
-	"github.com/youyun/dms-server-api/modules/deviceidentity/repository"
+	"dms-server-api/modules/deviceidentity/model"
+	"dms-server-api/modules/deviceidentity/repository"
 )
 
 // CredentialService 负责平台端的设备治理：凭证、指纹、设备启停。

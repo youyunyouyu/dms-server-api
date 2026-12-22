@@ -13,9 +13,12 @@ RUN go mod download
 COPY . .
 
 ARG BUILD_VERSION=dev
+ARG BUILD_COMMIT=none
+ARG BUILD_TIME=unknown
 
+# 版本信息注入 cmd/service 包（package main，符号前缀必须是 main.）
 RUN CGO_ENABLED=0 GOOS=linux GOARCH=amd64 go build \
-    -ldflags="-s -w -X 'github.com/youyun/dms-server-api/cmd/service.BuildVersion=${BUILD_VERSION}'" \
+    -ldflags="-s -w -X 'main.Version=${BUILD_VERSION}' -X 'main.Commit=${BUILD_COMMIT}' -X 'main.BuildTime=${BUILD_TIME}'" \
     -o /dms-server-api ./cmd/service
 
 # ---- Runtime Stage ----

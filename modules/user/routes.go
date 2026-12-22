@@ -17,9 +17,9 @@ import (
 	"github.com/gin-gonic/gin"
 	"gorm.io/gorm"
 
-	"github.com/youyun/dms-server-api/modules/user/handler"
-	"github.com/youyun/dms-server-api/modules/user/repository"
-	"github.com/youyun/dms-server-api/modules/user/service"
+	"dms-server-api/modules/user/handler"
+	"dms-server-api/modules/user/repository"
+	"dms-server-api/modules/user/service"
 )
 
 // RegisterRoutes 在 parent group 上注册 user 模块的 CRUD 路由。

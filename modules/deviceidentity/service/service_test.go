@@ -19,11 +19,11 @@ import (
 	goredislib "github.com/redis/go-redis/v9"
 	"gorm.io/gorm"
 
-	"github.com/youyun/dms-server-api/internal/auth"
-	goredis "github.com/youyun/dms-server-api/internal/redis"
-	"github.com/youyun/dms-server-api/modules/deviceidentity/crypto"
-	"github.com/youyun/dms-server-api/modules/deviceidentity/model"
-	"github.com/youyun/dms-server-api/modules/deviceidentity/repository"
+	"dms-server-api/internal/auth"
+	goredis "dms-server-api/internal/redis"
+	"dms-server-api/modules/deviceidentity/crypto"
+	"dms-server-api/modules/deviceidentity/model"
+	"dms-server-api/modules/deviceidentity/repository"
 )
 
 const (

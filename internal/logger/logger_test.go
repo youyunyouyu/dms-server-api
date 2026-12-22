@@ -5,7 +5,7 @@ import (
 
 	"go.uber.org/zap"
 
-	"github.com/youyun/dms-server-api/internal/config"
+	"dms-server-api/internal/config"
 )
 
 func TestNewDevMode(t *testing.T) {

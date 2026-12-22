@@ -16,8 +16,8 @@ import (
 	"net/mail"
 	"strconv"
 
-	"github.com/youyun/dms-server-api/modules/user/model"
-	"github.com/youyun/dms-server-api/modules/user/repository"
+	"dms-server-api/modules/user/model"
+	"dms-server-api/modules/user/repository"
 )
 
 // Service 封装 user 模块的业务逻辑。

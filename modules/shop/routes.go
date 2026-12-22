@@ -7,9 +7,9 @@ import (
 	"github.com/gin-gonic/gin"
 	"gorm.io/gorm"
 
-	"github.com/youyun/dms-server-api/modules/shop/handler"
-	"github.com/youyun/dms-server-api/modules/shop/repository"
-	"github.com/youyun/dms-server-api/modules/shop/service"
+	"dms-server-api/modules/shop/handler"
+	"dms-server-api/modules/shop/repository"
+	"dms-server-api/modules/shop/service"
 )
 
 // RegisterRoutes 在 parent group 上注册 /shops CRUD 路由。

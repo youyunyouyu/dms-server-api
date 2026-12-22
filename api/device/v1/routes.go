@@ -22,14 +22,14 @@ import (
 	"go.uber.org/zap"
 	"gorm.io/gorm"
 
-	"github.com/youyun/dms-server-api/internal/auth"
-	"github.com/youyun/dms-server-api/internal/config"
-	"github.com/youyun/dms-server-api/internal/db"
-	"github.com/youyun/dms-server-api/internal/middleware"
-	goredis "github.com/youyun/dms-server-api/internal/redis"
-	"github.com/youyun/dms-server-api/modules/deviceauth"
-	"github.com/youyun/dms-server-api/modules/devicecomm"
-	"github.com/youyun/dms-server-api/modules/deviceidentity"
+	"dms-server-api/internal/auth"
+	"dms-server-api/internal/config"
+	"dms-server-api/internal/db"
+	"dms-server-api/internal/middleware"
+	goredis "dms-server-api/internal/redis"
+	"dms-server-api/modules/deviceauth"
+	"dms-server-api/modules/devicecomm"
+	"dms-server-api/modules/deviceidentity"
 )
 
 // RegisterRoutes 将 Device API v1 路由注册到 engine 上。

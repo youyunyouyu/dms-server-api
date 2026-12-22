@@ -11,7 +11,7 @@ import (
 
 	"gorm.io/gorm"
 
-	"github.com/youyun/dms-server-api/modules/merchant/model"
+	"dms-server-api/modules/merchant/model"
 )
 
 var (
