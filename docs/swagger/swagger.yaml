@@ -299,6 +299,8 @@ definitions:
     type: object
   dms-server-api_modules_deviceidentity_model.ActivationCodeListItem:
     properties:
+      activation_code:
+        type: string
       code_hash_hint:
         type: string
       created_at:
@@ -440,6 +442,15 @@ definitions:
     - expires_at
     - quantity
     type: object
+  dms-server-api_modules_deviceidentity_model.GenerateKeyPairResponse:
+    properties:
+      algorithm:
+        type: string
+      private_key:
+        type: string
+      public_key:
+        type: string
+    type: object
   dms-server-api_modules_deviceidentity_model.GeneratedActivationCodesResponse:
     properties:
       items:
@@ -461,6 +472,27 @@ definitions:
         type: integer
       total:
         type: integer
+    type: object
+  dms-server-api_modules_deviceidentity_model.SignRequest:
+    properties:
+      key_id:
+        type: string
+      mid:
+        type: string
+      nonce:
+        type: string
+      private_key:
+        type: string
+    required:
+    - key_id
+    - mid
+    - nonce
+    - private_key
+    type: object
+  dms-server-api_modules_deviceidentity_model.SignResponse:
+    properties:
+      signature:
+        type: string
     type: object
   dms-server-api_modules_deviceidentity_model.VerifyRequest:
     properties:
@@ -903,6 +935,37 @@ paths:
       summary: 设备刷新 Token
       tags:
       - device-auth
+  /api/device/v1/auth/sign:
+    post:
+      consumes:
+      - application/json
+      description: 上传 mid / key_id / nonce 与私钥，返回 Base64 签名。私钥仅参与计算，服务端不存储。
+      parameters:
+      - description: 签名请求
+        in: body
+        name: req
+        required: true
+        schema:
+          $ref: '#/definitions/dms-server-api_modules_deviceidentity_model.SignRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/dms-server-api_pkg_response.Response'
+            - properties:
+                data:
+                  $ref: '#/definitions/dms-server-api_modules_deviceidentity_model.SignResponse'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/dms-server-api_pkg_response.Response'
+      summary: 生成 /auth/verify 所需签名（测试用）
+      tags:
+      - device-identity
   /api/device/v1/auth/verify:
     post:
       consumes:
@@ -1106,6 +1169,24 @@ paths:
       summary: 设备心跳
       tags:
       - device-comm
+  /api/device/v1/keypair:
+    post:
+      description: 生成一对 Ed25519 密钥并直接返回，服务端不存储。公钥可直接用于 /enroll。
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/dms-server-api_pkg_response.Response'
+            - properties:
+                data:
+                  $ref: '#/definitions/dms-server-api_modules_deviceidentity_model.GenerateKeyPairResponse'
+              type: object
+      summary: 生成设备公钥和私钥（测试用）
+      tags:
+      - device-identity
   /api/device/v1/logs:
     post:
       consumes:
@@ -1779,13 +1860,13 @@ paths:
                 data:
                   $ref: '#/definitions/dms-server-api_modules_deviceidentity_model.ListActivationCodesResponse'
               type: object
-      summary: 激活码列表（不含明文）
+      summary: 激活码列表（含明文）
       tags:
       - device-identity
     post:
       consumes:
       - application/json
-      description: 明文激活码只在本响应返回一次，数据库仅保存 SHA-256 摘要。
+      description: 生成后明文一并入库，列表 / 详情接口可随时回查；code_hash 仍用于注册校验。
       parameters:
       - description: 生成请求
         in: body
@@ -1836,7 +1917,7 @@ paths:
           description: Not Found
           schema:
             $ref: '#/definitions/dms-server-api_pkg_response.Response'
-      summary: 激活码详情（不含明文）
+      summary: 激活码详情（含明文）
       tags:
       - device-identity
   /api/platform/v1/device-activation-codes/{id}/revoke:

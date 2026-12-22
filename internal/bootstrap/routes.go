@@ -22,7 +22,6 @@ import (
 	openapi "dms-server-api/api/openapi/v1"
 	platformv1 "dms-server-api/api/platform/v1"
 	"dms-server-api/internal/observability"
-	"dms-server-api/modules/openauth"
 )
 
 // RegisterRoutes 按 mode 选择性注册路由。
@@ -49,7 +48,6 @@ func RegisterRoutes(deps *Dependencies, mode string) {
 		devicev1.RegisterRoutes(engine, deps.DB, deps.JWT, deps.Redis, deps.Logger, deps.Cfg.DeviceAuth)
 	case "openapi":
 		openapi.RegisterRoutes(engine, deps.JWT)
-		openauth.RegisterRoutes(engine, deps.JWT)
 	case "backend":
 		platformv1.RegisterRoutes(engine, deps.DB, deps.JWT, deps.Redis, deps.Logger, deps.Cfg.DeviceAuth)
 		merchantv1.RegisterRoutes(engine, deps.DB, deps.JWT)
@@ -58,7 +56,6 @@ func RegisterRoutes(deps *Dependencies, mode string) {
 		merchantv1.RegisterRoutes(engine, deps.DB, deps.JWT)
 		devicev1.RegisterRoutes(engine, deps.DB, deps.JWT, deps.Redis, deps.Logger, deps.Cfg.DeviceAuth)
 		openapi.RegisterRoutes(engine, deps.JWT)
-		openauth.RegisterRoutes(engine, deps.JWT)
 	}
 
 	// Swagger 在业务路由后注册，避免与业务前缀冲突

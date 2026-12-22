@@ -25,6 +25,9 @@ var (
 	// ErrInvalidPublicKey 公钥不是合法 Base64 或长度不是 32 字节 → 400。
 	ErrInvalidPublicKey = errors.New("invalid ed25519 public key")
 
+	// ErrInvalidPrivateKey 私钥不是合法 Base64 或长度不是 64 字节 → 400。
+	ErrInvalidPrivateKey = errors.New("invalid ed25519 private key")
+
 	// ErrActivationCodeInvalid 激活码不存在 / 已使用 / 已撤销 / 已过期 / 类型无效 → 400。
 	// 统一文案，避免泄露激活码归属信息。
 	ErrActivationCodeInvalid = errors.New("activation code is invalid or unavailable")

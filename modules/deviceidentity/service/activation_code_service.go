@@ -37,7 +37,7 @@ func NewActivationCodeService(repo *repository.Repository, log *zap.Logger) *Act
 
 // Generate 批量生成激活码。
 //
-// 明文激活码只在本方法的返回值中出现一次，数据库只保存 SHA-256 摘要。
+// 明文同时写入 code_plain，列表 / 详情接口可随时回查；code_hash 仍用于注册时的索引校验。
 func (s *ActivationCodeService) Generate(ctx context.Context, req model.GenerateActivationCodesRequest, createdBy *uint64) (*model.GeneratedActivationCodesResponse, error) {
 	if s.repo == nil {
 		return nil, ErrServiceUnavailable
@@ -73,7 +73,6 @@ func (s *ActivationCodeService) Generate(ctx context.Context, req model.Generate
 	}
 
 	codes := make([]*model.ActivationCode, 0, req.Quantity)
-	plains := make([]string, 0, req.Quantity)
 	seen := make(map[string]struct{}, req.Quantity)
 	for len(codes) < req.Quantity {
 		plain, err := crypto.GenerateActivationCode()
@@ -85,9 +84,9 @@ func (s *ActivationCodeService) Generate(ctx context.Context, req model.Generate
 			continue
 		}
 		seen[hash] = struct{}{}
-		plains = append(plains, plain)
 		codes = append(codes, &model.ActivationCode{
 			CodeHash:   hash,
+			CodePlain:  plain,
 			DeviceType: dt.DeviceType,
 			Mid:        preboundMid,
 			Status:     model.ActivationCodeStatusPending,
@@ -101,10 +100,10 @@ func (s *ActivationCodeService) Generate(ctx context.Context, req model.Generate
 	}
 
 	items := make([]model.ActivationCodePlain, 0, req.Quantity)
-	for i, c := range codes {
+	for _, c := range codes {
 		items = append(items, model.ActivationCodePlain{
 			ID:             c.ID,
-			ActivationCode: plains[i],
+			ActivationCode: c.CodePlain,
 			DeviceType:     c.DeviceType,
 			Mid:            c.Mid,
 			ExpiresAt:      c.ExpiresAt,
@@ -121,7 +120,7 @@ func (s *ActivationCodeService) Generate(ctx context.Context, req model.Generate
 	return &model.GeneratedActivationCodesResponse{Items: items, Total: len(items)}, nil
 }
 
-// List 分页查询激活码（不含明文）。
+// List 分页查询激活码（含明文）。
 func (s *ActivationCodeService) List(ctx context.Context, q model.ListActivationCodesQuery) (*model.ListActivationCodesResponse, error) {
 	if q.Page <= 0 {
 		return nil, ErrInvalidPaginationPage
@@ -145,7 +144,7 @@ func (s *ActivationCodeService) List(ctx context.Context, q model.ListActivation
 	return &model.ListActivationCodesResponse{Items: items, Total: total, Page: q.Page, Size: q.Size}, nil
 }
 
-// Get 查询单个激活码详情（不含明文）。
+// Get 查询单个激活码详情（含明文）。
 func (s *ActivationCodeService) Get(ctx context.Context, id uint64) (*model.ActivationCodeListItem, error) {
 	if s.repo == nil {
 		return nil, ErrServiceUnavailable
@@ -217,20 +216,21 @@ func parseExpiresAt(raw string) (time.Time, bool) {
 	return time.Time{}, false
 }
 
-// toActivationCodeItem 把 Model 转换为脱敏的列表项（不含明文激活码）。
+// toActivationCodeItem 把 Model 转换为列表项（含明文激活码）。
 func toActivationCodeItem(ac *model.ActivationCode) model.ActivationCodeListItem {
 	return model.ActivationCodeListItem{
-		ID:           ac.ID,
-		CodeHashHint: codeHashHint(ac.CodeHash),
-		DeviceType:   ac.DeviceType,
-		Mid:          ac.Mid,
-		Status:       ac.Status,
-		StatusText:   activationCodeStatusText(ac.Status),
-		ExpiresAt:    ac.ExpiresAt,
-		UsedAt:       ac.UsedAt,
-		UsedMid:      ac.UsedMid,
-		UsedKeyID:    ac.UsedKeyID,
-		CreatedAt:    ac.CreatedAt,
+		ID:             ac.ID,
+		ActivationCode: ac.CodePlain,
+		CodeHashHint:   codeHashHint(ac.CodeHash),
+		DeviceType:     ac.DeviceType,
+		Mid:            ac.Mid,
+		Status:         ac.Status,
+		StatusText:     activationCodeStatusText(ac.Status),
+		ExpiresAt:      ac.ExpiresAt,
+		UsedAt:         ac.UsedAt,
+		UsedMid:        ac.UsedMid,
+		UsedKeyID:      ac.UsedKeyID,
+		CreatedAt:      ac.CreatedAt,
 	}
 }
 

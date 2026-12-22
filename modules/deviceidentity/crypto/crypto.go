@@ -26,6 +26,9 @@ const (
 // ErrInvalidPublicKey 表示公钥不是合法的 Base64 Ed25519 公钥。
 var ErrInvalidPublicKey = errors.New("invalid ed25519 public key")
 
+// ErrInvalidPrivateKey 表示私钥不是合法的 Base64 Ed25519 私钥。
+var ErrInvalidPrivateKey = errors.New("invalid ed25519 private key")
+
 // activationCodeEncoding 使用无填充的大写 Base32，便于人工输入。
 var activationCodeEncoding = base32.StdEncoding.WithPadding(base32.NoPadding)
 
@@ -58,6 +61,34 @@ func normalizeActivationCode(code string) string {
 		b.WriteRune(r)
 	}
 	return b.String()
+}
+
+// GenerateKeyPair 生成一对 Ed25519 密钥（CSPRNG），供设备自建密钥或联调测试使用。
+func GenerateKeyPair() (ed25519.PublicKey, ed25519.PrivateKey, error) {
+	pub, priv, err := ed25519.GenerateKey(rand.Reader)
+	if err != nil {
+		return nil, nil, err
+	}
+	return pub, priv, nil
+}
+
+// EncodePrivateKey 把私钥编码为标准 Base64（64 字节：32 字节种子 + 32 字节公钥）。
+func EncodePrivateKey(priv ed25519.PrivateKey) string {
+	return base64.StdEncoding.EncodeToString(priv)
+}
+
+// ParsePrivateKey 解析 Base64 编码的 Ed25519 私钥，并严格校验长度为 64 字节。
+func ParsePrivateKey(b64 string) (ed25519.PrivateKey, error) {
+	raw, err := base64.StdEncoding.DecodeString(strings.TrimSpace(b64))
+	if err != nil || len(raw) != ed25519.PrivateKeySize {
+		return nil, ErrInvalidPrivateKey
+	}
+	return ed25519.PrivateKey(raw), nil
+}
+
+// SignPayload 用私钥对 payload 签名，返回标准 Base64 编码的签名。
+func SignPayload(priv ed25519.PrivateKey, payload []byte) string {
+	return base64.StdEncoding.EncodeToString(ed25519.Sign(priv, payload))
 }
 
 // ParsePublicKey 解析 Base64 编码的 Ed25519 公钥，并严格校验长度为 32 字节。

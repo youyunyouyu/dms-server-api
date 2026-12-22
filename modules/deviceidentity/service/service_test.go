@@ -5,7 +5,6 @@ import (
 	"crypto/ed25519"
 	"crypto/rand"
 	"encoding/base64"
-	"encoding/json"
 	"errors"
 	"fmt"
 	"strconv"
@@ -738,7 +737,7 @@ func TestChallengeFailsClosedWithoutRedis(t *testing.T) {
 	}
 }
 
-func TestActivationCodePlaintextOnlyOnGenerate(t *testing.T) {
+func TestActivationCodePlaintextPersisted(t *testing.T) {
 	env := newTestEnv(t)
 	ctx := context.Background()
 
@@ -753,24 +752,40 @@ func TestActivationCodePlaintextOnlyOnGenerate(t *testing.T) {
 	if len(resp.Items) != 3 {
 		t.Fatalf("items = %d, want 3", len(resp.Items))
 	}
+	want := make(map[uint64]string, len(resp.Items))
 	for _, item := range resp.Items {
 		if len(item.ActivationCode) != 32 {
 			t.Fatalf("activation code = %q, want 32 chars", item.ActivationCode)
 		}
+		want[item.ID] = item.ActivationCode
 	}
 
 	list, err := env.activation.List(ctx, model.ListActivationCodesQuery{Page: 1, Size: 10})
 	if err != nil {
 		t.Fatalf("List() error = %v", err)
 	}
-	raw, err := json.Marshal(list)
-	if err != nil {
-		t.Fatal(err)
-	}
-	for _, item := range resp.Items {
-		if strings.Contains(string(raw), item.ActivationCode) {
-			t.Fatal("list response must not contain plaintext activation codes")
+	matched := 0
+	for _, item := range list.Items {
+		code, ok := want[item.ID]
+		if !ok {
+			continue
 		}
+		matched++
+		if item.ActivationCode != code {
+			t.Fatalf("list item %d activation code = %q, want %q", item.ID, item.ActivationCode, code)
+		}
+	}
+	if matched != len(want) {
+		t.Fatalf("list matched %d activation codes, want %d", matched, len(want))
+	}
+
+	first := resp.Items[0]
+	detail, err := env.activation.Get(ctx, first.ID)
+	if err != nil {
+		t.Fatalf("Get() error = %v", err)
+	}
+	if detail.ActivationCode != first.ActivationCode {
+		t.Fatalf("detail activation code = %q, want %q", detail.ActivationCode, first.ActivationCode)
 	}
 }
 

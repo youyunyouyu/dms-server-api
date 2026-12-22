@@ -22,14 +22,14 @@ import (
 	"go.uber.org/zap"
 	"gorm.io/gorm"
 
+	"dms-server-api/api/device/v1/deviceauth"
+	"dms-server-api/api/device/v1/devicecomm"
+	"dms-server-api/api/device/v1/deviceidentity"
 	"dms-server-api/internal/auth"
 	"dms-server-api/internal/config"
 	"dms-server-api/internal/db"
 	"dms-server-api/internal/middleware"
 	goredis "dms-server-api/internal/redis"
-	"dms-server-api/modules/deviceauth"
-	"dms-server-api/modules/devicecomm"
-	"dms-server-api/modules/deviceidentity"
 )
 
 // RegisterRoutes 将 Device API v1 路由注册到 engine 上。
@@ -37,10 +37,12 @@ import (
 // 路由结构：
 //
 //	/api/device/v1/enroll           ← 免认证（激活码注册）
+//	/api/device/v1/keypair         ← 免认证（生成测试用密钥对，不存储）
 //	/api/device/v1/auth/login      ← 免认证（mid + password 换 token）
 //	/api/device/v1/auth/refresh    ← 免认证
 //	/api/device/v1/auth/challenge  ← 免认证（Ed25519 挑战应答）
 //	/api/device/v1/auth/verify     ← 免认证（验签换 token）
+//	/api/device/v1/auth/sign       ← 免认证（生成测试用签名，不存储）
 //	/api/device/v1/auth/logout     ← device-api 认证
 //	/api/device/v1/heartbeat       ← device-api 认证（幂等）
 //	/api/device/v1/config          ← device-api 认证（幂等）
@@ -68,7 +70,7 @@ func RegisterRoutes(
 	deviceGroup := engine.Group("/api/device/v1")
 
 	// 1. 设备身份模块 —— 注册 / 挑战应答（全部免认证）
-	deviceidentity.RegisterDeviceRoutes(deviceGroup, deviceidentity.Options{
+	deviceidentity.RegisterRoutes(deviceGroup, deviceidentity.Options{
 		DB:           gormDB,
 		JWT:          jwt,
 		Redis:        redisClient,

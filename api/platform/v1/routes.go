@@ -7,7 +7,8 @@
 //   - 认证中间件：platform-api audience（四端隔离核心）
 //   - 调用 modules/* 共享业务模块
 //
-// Phase 3 完成：认证体系接入 + identity 模块注册 + 业务路由挂认证保护。
+// 目录约定：本包只做 URL 前缀分组 + 中间件挂载，各业务模块的 Handler 与路由
+// 注册位于 api/platform/v1/{业务模块}。
 package v1
 
 import (
@@ -15,15 +16,14 @@ import (
 	"go.uber.org/zap"
 	"gorm.io/gorm"
 
+	"dms-server-api/api/platform/v1/device"
+	"dms-server-api/api/platform/v1/deviceidentity"
+	"dms-server-api/api/platform/v1/system"
+	"dms-server-api/api/platform/v1/user"
 	"dms-server-api/internal/auth"
 	"dms-server-api/internal/config"
 	"dms-server-api/internal/db"
 	goredis "dms-server-api/internal/redis"
-	"dms-server-api/modules/device"
-	"dms-server-api/modules/deviceidentity"
-	"dms-server-api/modules/identity"
-	"dms-server-api/modules/system"
-	"dms-server-api/modules/user"
 )
 
 // RegisterRoutes 将 Platform API v1 的所有路由注册到 engine 上。
@@ -51,8 +51,9 @@ func RegisterRoutes(
 	// Platform API 顶层 group
 	platformGroup := engine.Group("/api/platform/v1")
 
-	// 1. 认证模块 —— identity 内部自己拆分免认证路由（login/refresh）和受保护路由（me/logout）
-	identity.RegisterRoutes(platformGroup, jwt, gormDB, auth.AudiencePlatform)
+	// 1. 认证模块 —— 内部自己拆分免认证路由（login/refresh）和受保护路由（me/logout）
+	//TODO 临时注释，后续再开启
+	//identity.RegisterRoutes(platformGroup, jwt, gormDB)
 
 	// 2. 受保护的业务模块 —— 同一路径前缀但挂 platform-api 认证中间件
 	protected := platformGroup.Group("")
@@ -65,13 +66,9 @@ func RegisterRoutes(
 	device.RegisterRoutes(protected, gormDB)
 
 	// 3. 设备身份治理 —— 激活码 / 凭证 / 指纹 / 设备启停
-	deviceidentity.RegisterPlatformRoutes(protected, deviceidentity.Options{
-		DB:           gormDB,
-		JWT:          jwt,
-		Redis:        redisClient,
-		Logger:       logger,
-		ChallengeTTL: deviceAuth.ChallengeTTL,
-		TokenTTL:     deviceAuth.TokenTTL,
+	deviceidentity.RegisterRoutes(protected, deviceidentity.Options{
+		DB:     gormDB,
+		Logger: logger,
 	})
 }
 

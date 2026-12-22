@@ -244,7 +244,7 @@
             }
           }
         },
-        "summary": "激活码列表（不含明文）",
+        "summary": "激活码列表（含明文）",
         "tags": [
           "device-identity"
         ]
@@ -253,7 +253,7 @@
         "consumes": [
           "application/json"
         ],
-        "description": "明文激活码只在本响应返回一次，数据库仅保存 SHA-256 摘要。",
+        "description": "生成后明文一并入库，列表 / 详情接口可随时回查；code_hash 仍用于注册校验。",
         "parameters": [
           {
             "description": "生成请求",
@@ -340,7 +340,7 @@
             }
           }
         },
-        "summary": "激活码详情（不含明文）",
+        "summary": "激活码详情（含明文）",
         "tags": [
           "device-identity"
         ]
@@ -1401,6 +1401,9 @@
     },
     "dms-server-api_modules_deviceidentity_model.ActivationCodeListItem": {
       "properties": {
+        "activation_code": {
+          "type": "string"
+        },
         "code_hash_hint": {
           "type": "string"
         },

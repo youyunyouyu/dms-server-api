@@ -225,6 +225,58 @@
         ]
       }
     },
+    "/auth/sign": {
+      "post": {
+        "consumes": [
+          "application/json"
+        ],
+        "description": "上传 mid / key_id / nonce 与私钥，返回 Base64 签名。私钥仅参与计算，服务端不存储。",
+        "parameters": [
+          {
+            "description": "签名请求",
+            "in": "body",
+            "name": "req",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/dms-server-api_modules_deviceidentity_model.SignRequest"
+            }
+          }
+        ],
+        "produces": [
+          "application/json"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "allOf": [
+                {
+                  "$ref": "#/definitions/dms-server-api_pkg_response.Response"
+                },
+                {
+                  "properties": {
+                    "data": {
+                      "$ref": "#/definitions/dms-server-api_modules_deviceidentity_model.SignResponse"
+                    }
+                  },
+                  "type": "object"
+                }
+              ]
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "schema": {
+              "$ref": "#/definitions/dms-server-api_pkg_response.Response"
+            }
+          }
+        },
+        "summary": "生成 /auth/verify 所需签名（测试用）",
+        "tags": [
+          "device-identity"
+        ]
+      }
+    },
     "/auth/verify": {
       "post": {
         "consumes": [
@@ -550,6 +602,38 @@
         "summary": "设备心跳",
         "tags": [
           "device-comm"
+        ]
+      }
+    },
+    "/keypair": {
+      "post": {
+        "description": "生成一对 Ed25519 密钥并直接返回，服务端不存储。公钥可直接用于 /enroll。",
+        "produces": [
+          "application/json"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "allOf": [
+                {
+                  "$ref": "#/definitions/dms-server-api_pkg_response.Response"
+                },
+                {
+                  "properties": {
+                    "data": {
+                      "$ref": "#/definitions/dms-server-api_modules_deviceidentity_model.GenerateKeyPairResponse"
+                    }
+                  },
+                  "type": "object"
+                }
+              ]
+            }
+          }
+        },
+        "summary": "生成设备公钥和私钥（测试用）",
+        "tags": [
+          "device-identity"
         ]
       }
     },
@@ -906,6 +990,51 @@
           "type": "string"
         },
         "status": {
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "dms-server-api_modules_deviceidentity_model.GenerateKeyPairResponse": {
+      "properties": {
+        "algorithm": {
+          "type": "string"
+        },
+        "private_key": {
+          "type": "string"
+        },
+        "public_key": {
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "dms-server-api_modules_deviceidentity_model.SignRequest": {
+      "properties": {
+        "key_id": {
+          "type": "string"
+        },
+        "mid": {
+          "type": "string"
+        },
+        "nonce": {
+          "type": "string"
+        },
+        "private_key": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "key_id",
+        "mid",
+        "nonce",
+        "private_key"
+      ],
+      "type": "object"
+    },
+    "dms-server-api_modules_deviceidentity_model.SignResponse": {
+      "properties": {
+        "signature": {
           "type": "string"
         }
       },

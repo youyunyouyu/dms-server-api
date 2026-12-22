@@ -226,6 +226,58 @@
                 }
             }
         },
+        "/api/device/v1/auth/sign": {
+            "post": {
+                "description": "上传 mid / key_id / nonce 与私钥，返回 Base64 签名。私钥仅参与计算，服务端不存储。",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "device-identity"
+                ],
+                "summary": "生成 /auth/verify 所需签名（测试用）",
+                "parameters": [
+                    {
+                        "description": "签名请求",
+                        "name": "req",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/dms-server-api_modules_deviceidentity_model.SignRequest"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/dms-server-api_pkg_response.Response"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/definitions/dms-server-api_modules_deviceidentity_model.SignResponse"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/dms-server-api_pkg_response.Response"
+                        }
+                    }
+                }
+            }
+        },
         "/api/device/v1/auth/verify": {
             "post": {
                 "description": "验证 Ed25519 签名后原子消费 Challenge，签发 device-api audience 的 Token。",
@@ -549,6 +601,38 @@
                         "description": "Service Unavailable",
                         "schema": {
                             "$ref": "#/definitions/dms-server-api_pkg_response.Response"
+                        }
+                    }
+                }
+            }
+        },
+        "/api/device/v1/keypair": {
+            "post": {
+                "description": "生成一对 Ed25519 密钥并直接返回，服务端不存储。公钥可直接用于 /enroll。",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "device-identity"
+                ],
+                "summary": "生成设备公钥和私钥（测试用）",
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/dms-server-api_pkg_response.Response"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/definitions/dms-server-api_modules_deviceidentity_model.GenerateKeyPairResponse"
+                                        }
+                                    }
+                                }
+                            ]
                         }
                     }
                 }
@@ -1601,7 +1685,7 @@
                 "tags": [
                     "device-identity"
                 ],
-                "summary": "激活码列表（不含明文）",
+                "summary": "激活码列表（含明文）",
                 "parameters": [
                     {
                         "type": "string",
@@ -1650,7 +1734,7 @@
                 }
             },
             "post": {
-                "description": "明文激活码只在本响应返回一次，数据库仅保存 SHA-256 摘要。",
+                "description": "生成后明文一并入库，列表 / 详情接口可随时回查；code_hash 仍用于注册校验。",
                 "consumes": [
                     "application/json"
                 ],
@@ -1708,7 +1792,7 @@
                 "tags": [
                     "device-identity"
                 ],
-                "summary": "激活码详情（不含明文）",
+                "summary": "激活码详情（含明文）",
                 "parameters": [
                     {
                         "type": "integer",
@@ -3339,6 +3423,9 @@
         "dms-server-api_modules_deviceidentity_model.ActivationCodeListItem": {
             "type": "object",
             "properties": {
+                "activation_code": {
+                    "type": "string"
+                },
                 "code_hash_hint": {
                     "type": "string"
                 },
@@ -3551,6 +3638,20 @@
                 }
             }
         },
+        "dms-server-api_modules_deviceidentity_model.GenerateKeyPairResponse": {
+            "type": "object",
+            "properties": {
+                "algorithm": {
+                    "type": "string"
+                },
+                "private_key": {
+                    "type": "string"
+                },
+                "public_key": {
+                    "type": "string"
+                }
+            }
+        },
         "dms-server-api_modules_deviceidentity_model.GeneratedActivationCodesResponse": {
             "type": "object",
             "properties": {
@@ -3582,6 +3683,37 @@
                 },
                 "total": {
                     "type": "integer"
+                }
+            }
+        },
+        "dms-server-api_modules_deviceidentity_model.SignRequest": {
+            "type": "object",
+            "required": [
+                "key_id",
+                "mid",
+                "nonce",
+                "private_key"
+            ],
+            "properties": {
+                "key_id": {
+                    "type": "string"
+                },
+                "mid": {
+                    "type": "string"
+                },
+                "nonce": {
+                    "type": "string"
+                },
+                "private_key": {
+                    "type": "string"
+                }
+            }
+        },
+        "dms-server-api_modules_deviceidentity_model.SignResponse": {
+            "type": "object",
+            "properties": {
+                "signature": {
+                    "type": "string"
                 }
             }
         },

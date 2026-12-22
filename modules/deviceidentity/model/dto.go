@@ -26,6 +26,29 @@ type EnrollResponse struct {
 	Status     string `json:"status"`
 }
 
+// GenerateKeyPairResponse 是设备密钥对生成响应 DTO。
+//
+// 仅用于联调测试：私钥只在此响应中返回一次，服务端不存储。
+// PublicKey 与 /enroll 请求中的 public_key 采用同一规范（Ed25519 32 字节公钥的 Base64）。
+type GenerateKeyPairResponse struct {
+	Algorithm  string `json:"algorithm"`
+	PublicKey  string `json:"public_key"`
+	PrivateKey string `json:"private_key"`
+}
+
+// SignRequest 是测试用签名请求 DTO：私钥随请求上传，服务端不存储。
+type SignRequest struct {
+	Mid        string `json:"mid" binding:"required"`
+	KeyID      string `json:"key_id" binding:"required"`
+	Nonce      string `json:"nonce" binding:"required"`
+	PrivateKey string `json:"private_key" binding:"required"`
+}
+
+// SignResponse 是签名响应 DTO（仅返回 Base64 签名）。
+type SignResponse struct {
+	Signature string `json:"signature"`
+}
+
 // ChallengeRequest 是获取认证 Challenge 的请求 DTO。
 type ChallengeRequest struct {
 	Mid   string `json:"mid" binding:"required"`
@@ -87,19 +110,22 @@ type ListActivationCodesQuery struct {
 	Size       int
 }
 
-// ActivationCodeListItem 是激活码列表/详情项（不含任何明文信息）。
+// ActivationCodeListItem 是激活码列表/详情项。
+//
+// ActivationCode 为明文，可直接下发设备；改造前生成的历史数据该字段为空串。
 type ActivationCodeListItem struct {
-	ID           uint64     `json:"id"`
-	CodeHashHint string     `json:"code_hash_hint"`
-	DeviceType   string     `json:"device_type"`
-	Mid          *string    `json:"mid,omitempty"`
-	Status       uint8      `json:"status"`
-	StatusText   string     `json:"status_text"`
-	ExpiresAt    time.Time  `json:"expires_at"`
-	UsedAt       *time.Time `json:"used_at,omitempty"`
-	UsedMid      *string    `json:"used_mid,omitempty"`
-	UsedKeyID    *string    `json:"used_key_id,omitempty"`
-	CreatedAt    time.Time  `json:"created_at"`
+	ID             uint64     `json:"id"`
+	ActivationCode string     `json:"activation_code"`
+	CodeHashHint   string     `json:"code_hash_hint"`
+	DeviceType     string     `json:"device_type"`
+	Mid            *string    `json:"mid,omitempty"`
+	Status         uint8      `json:"status"`
+	StatusText     string     `json:"status_text"`
+	ExpiresAt      time.Time  `json:"expires_at"`
+	UsedAt         *time.Time `json:"used_at,omitempty"`
+	UsedMid        *string    `json:"used_mid,omitempty"`
+	UsedKeyID      *string    `json:"used_key_id,omitempty"`
+	CreatedAt      time.Time  `json:"created_at"`
 }
 
 // ListActivationCodesResponse 是激活码分页列表响应 DTO。

@@ -64,8 +64,11 @@ func (MidSequence) TableName() string { return "wm_device_mid_sequence" }
 
 // ActivationCode 对应 wm_device_activation_code 表。
 type ActivationCode struct {
-	ID         uint64     `gorm:"primarykey;column:id;autoIncrement" json:"id"`
-	CodeHash   string     `gorm:"column:code_hash;not null;size:64;uniqueIndex:uk_code_hash" json:"-"`
+	ID uint64 `gorm:"primarykey;column:id;autoIncrement" json:"id"`
+	// CodeHash 是明文激活码的 SHA-256 摘要，注册时按它索引校验。
+	CodeHash string `gorm:"column:code_hash;not null;size:64;uniqueIndex:uk_code_hash" json:"-"`
+	// CodePlain 是激活码明文，供平台端随时回查；改造前生成的历史数据为空串。
+	CodePlain  string     `gorm:"column:code_plain;not null;size:64" json:"-"`
 	DeviceType string     `gorm:"column:device_type;not null;size:50;index:idx_device_type" json:"device_type"`
 	Mid        *string    `gorm:"column:mid;size:32;index:idx_activation_code_mid" json:"mid,omitempty"`
 	Status     uint8      `gorm:"column:status;not null;default:1" json:"status"`

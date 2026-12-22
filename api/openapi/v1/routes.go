@@ -12,24 +12,25 @@
 //   - Scope 校验替代 RBAC 权限校验
 //   - 数据范围由 token 中的 scope + 授权数据范围决定
 //
-// Phase 6 当前版本：骨架注册 + scope 中间件链。
-// 具体业务 Handler 在后续增量接入。
+// 目录约定：本包只做 URL 前缀分组 + 中间件挂载，各业务模块的 Handler 与路由
+// 注册位于 api/openapi/v1/{业务模块}。
 package v1
 
 import (
-	"net/http"
-
 	"github.com/gin-gonic/gin"
 
+	"dms-server-api/api/openapi/v1/device"
+	"dms-server-api/api/openapi/v1/openauth"
+	"dms-server-api/api/openapi/v1/order"
 	"dms-server-api/internal/auth"
 	"dms-server-api/internal/middleware"
-	"dms-server-api/pkg/response"
 )
 
 // RegisterRoutes 将 Open API v1 路由注册到 engine 上。
 //
 // 路由结构：
 //
+//	/open/oauth/token             ← OAuth2 Client Credentials（无版本号）
 //	/open/v1/devices            ← open-api 认证 + scope:devices:read
 //	/open/v1/devices/:id        ← open-api 认证 + scope:devices:read
 //	/open/v1/devices/:id/status ← open-api 认证 + scope:devices:read
@@ -37,121 +38,37 @@ import (
 //	/open/v1/orders             ← open-api 认证 + scope:orders:read
 //	/open/v1/orders/:id         ← open-api 认证 + scope:orders:read
 func RegisterRoutes(engine *gin.Engine, jwt *auth.Manager) {
+	// OAuth2 token 端点独立于版本号，注册在 engine 根组上
+	openauth.RegisterRoutes(engine, jwt)
+
 	g := engine.Group("/open/v1")
 	g.Use(middleware.Authenticate(jwt, auth.AudienceOpenAPI))
+
+	deviceHandler := device.New()
 
 	// /devices — devices:read scope
 	devicesGroup := g.Group("/devices")
 	devicesGroup.Use(middleware.RequireScope("devices:read"))
 	{
-		devicesGroup.GET("", stubDevicesList)
-		devicesGroup.GET("/:id", stubDeviceGet)
-		devicesGroup.GET("/:id/status", stubDeviceStatus)
+		devicesGroup.GET("", deviceHandler.List)
+		devicesGroup.GET("/:id", deviceHandler.Get)
+		devicesGroup.GET("/:id/status", deviceHandler.Status)
 	}
 
 	// /devices/:id/commands — commands:send scope
 	cmdGroup := g.Group("/devices/:id/commands")
 	cmdGroup.Use(middleware.RequireScope("commands:send"))
 	{
-		cmdGroup.POST("", stubDeviceCommand)
+		cmdGroup.POST("", deviceHandler.SendCommand)
 	}
+
+	orderHandler := order.New()
 
 	// /orders — orders:read scope
 	ordersGroup := g.Group("/orders")
 	ordersGroup.Use(middleware.RequireScope("orders:read"))
 	{
-		ordersGroup.GET("", stubOrdersList)
-		ordersGroup.GET("/:id", stubOrderGet)
+		ordersGroup.GET("", orderHandler.List)
+		ordersGroup.GET("/:id", orderHandler.Get)
 	}
-}
-
-// ============================================================================
-// Stub handlers — 正式实现时替换为真实业务逻辑
-// ============================================================================
-
-// stubDevicesList 处理 GET /open/v1/devices。
-//
-//	@Summary		查询设备列表
-//	@Description	第三方应用查询自己授权范围内的设备列表（需 scope: devices:read）。
-//	@Tags			open-devices
-//	@Produce		json
-//	@Success		200	{object}	response.Response{data=[]any}
-//	@Failure		401	{object}	response.Response
-//	@Failure		403	{object}	response.Response
-//	@Router			/open/v1/devices [get]
-func stubDevicesList(c *gin.Context) {
-	response.OK(c, []any{}) // scaffold 返回空列表
-}
-// stubDeviceGet 处理 GET /open/v1/devices/:id。
-//
-//	@Summary		查询设备详情
-//	@Description	第三方应用查询单个设备详情（需 scope: devices:read）。
-//	@Tags			open-devices
-//	@Produce		json
-//	@Param			id	path		int	true	"设备 ID"
-//	@Success		200	{object}	response.Response{data=any}
-//	@Failure		401	{object}	response.Response
-//	@Failure		403	{object}	response.Response
-//	@Failure		404	{object}	response.Response
-//	@Router			/open/v1/devices/{id} [get]
-func stubDeviceGet(c *gin.Context) {
-	response.Error(c, http.StatusNotImplemented, http.StatusNotImplemented, "device detail not implemented")
-}
-// stubDeviceStatus 处理 GET /open/v1/devices/:id/status。
-//
-//	@Summary		查询设备状态
-//	@Description	第三方应用查询设备当前在线状态（需 scope: devices:read）。
-//	@Tags			open-devices
-//	@Produce		json
-//	@Param			id	path		int	true	"设备 ID"
-//	@Success		200	{object}	response.Response{data=any}
-//	@Failure		401	{object}	response.Response
-//	@Failure		403	{object}	response.Response
-//	@Router			/open/v1/devices/{id}/status [get]
-func stubDeviceStatus(c *gin.Context) {
-	response.Error(c, http.StatusNotImplemented, http.StatusNotImplemented, "device status not implemented")
-}
-// stubDeviceCommand 处理 POST /open/v1/devices/:id/commands。
-//
-//	@Summary		下发设备指令
-//	@Description	第三方应用向指定设备下发指令（需 scope: commands:send）。
-//	@Tags			open-devices
-//	@Accept			json
-//	@Produce		json
-//	@Param			id	path		int	true	"设备 ID"
-//	@Success		200	{object}	response.Response{data=any}
-//	@Failure		400	{object}	response.Response
-//	@Failure		401	{object}	response.Response
-//	@Failure		403	{object}	response.Response
-//	@Router			/open/v1/devices/{id}/commands [post]
-func stubDeviceCommand(c *gin.Context) {
-	response.Error(c, http.StatusNotImplemented, http.StatusNotImplemented, "device command not implemented")
-}
-// stubOrdersList 处理 GET /open/v1/orders。
-//
-//	@Summary		查询订单列表
-//	@Description	第三方应用查询自己授权范围内的订单列表（需 scope: orders:read）。
-//	@Tags			open-orders
-//	@Produce		json
-//	@Success		200	{object}	response.Response{data=[]any}
-//	@Failure		401	{object}	response.Response
-//	@Failure		403	{object}	response.Response
-//	@Router			/open/v1/orders [get]
-func stubOrdersList(c *gin.Context) {
-	response.OK(c, []any{})
-}
-// stubOrderGet 处理 GET /open/v1/orders/:id。
-//
-//	@Summary		查询订单详情
-//	@Description	第三方应用查询单个订单详情（需 scope: orders:read）。
-//	@Tags			open-orders
-//	@Produce		json
-//	@Param			id	path		int	true	"订单 ID"
-//	@Success		200	{object}	response.Response{data=any}
-//	@Failure		401	{object}	response.Response
-//	@Failure		403	{object}	response.Response
-//	@Failure		404	{object}	response.Response
-//	@Router			/open/v1/orders/{id} [get]
-func stubOrderGet(c *gin.Context) {
-	response.Error(c, http.StatusNotImplemented, http.StatusNotImplemented, "order detail not implemented")
 }

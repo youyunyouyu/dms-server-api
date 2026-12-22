@@ -51,6 +51,9 @@ build:
 start:
 	$(BUILD_DIR)/$(BINARY_NAME) serve --config="configs/config.yaml"
 
+migrate:
+	$(BUILD_DIR)/$(BINARY_NAME) migrate up --config="configs/config.yaml"	
+
 test:
 	go test ./... -count=1
 
@@ -95,23 +98,6 @@ swagger-openapi:
 	@swag init --generalInfo cmd/service/main.go --output $(SWAGGER_ROOT) --parseDependency --parseInternal
 	@go run cmd/swagger-split/main.go --input $(SWAGGER_ROOT)/swagger.json --output $(SWAGGER_ROOT) --only openapi
 
-# ---- Swagger UI 预览（需先 make swagger-all） ----
-# 启动本地 Swagger UI 预览服务器，打开后浏览器访问 http://localhost:8000
-
-swagger-ui-all:
-	@swagger-ui-cli serve $(SWAGGER_ROOT)/swagger.json -p 8000
-
-swagger-ui-platform:
-	@swagger-ui-cli serve $(SWAGGER_ROOT)/platform/swagger.json -p 8001
-
-swagger-ui-merchant:
-	@swagger-ui-cli serve $(SWAGGER_ROOT)/merchant/swagger.json -p 8002
-
-swagger-ui-device:
-	@swagger-ui-cli serve $(SWAGGER_ROOT)/device/swagger.json -p 8003
-
-swagger-ui-openapi:
-	@swagger-ui-cli serve $(SWAGGER_ROOT)/openapi/swagger.json -p 8004	
 
 version:
 	@echo version: $(BUILD_VERSION)

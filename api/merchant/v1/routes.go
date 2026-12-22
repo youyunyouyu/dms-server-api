@@ -7,22 +7,20 @@
 //   - 认证中间件：merchant-api audience
 //   - 数据隔离：所有业务模块查询强制 merchant_id 条件
 //
-// Phase 4 完成：认证体系接入 + 商家上下文中间件 + merchant + shops 模块注册。
+// 目录约定：本包只做 URL 前缀分组 + 中间件挂载，各业务模块的 Handler 与路由
+// 注册位于 api/merchant/v1/{业务模块}。
 package v1
 
 import (
 	"github.com/gin-gonic/gin"
 	"gorm.io/gorm"
 
+	"dms-server-api/api/merchant/v1/identity"
+	"dms-server-api/api/merchant/v1/merchant"
+	"dms-server-api/api/merchant/v1/shop"
 	"dms-server-api/internal/auth"
 	"dms-server-api/internal/db"
 	"dms-server-api/internal/middleware"
-	"dms-server-api/modules/identity"
-	identitysvc "dms-server-api/modules/identity/service"
-	"dms-server-api/modules/merchant"
-	merchantrepo "dms-server-api/modules/merchant/repository"
-	merchantsvc "dms-server-api/modules/merchant/service"
-	"dms-server-api/modules/shop"
 )
 
 // RegisterRoutes 将 Merchant API v1 的所有路由注册到 engine 上。
@@ -47,13 +45,9 @@ func RegisterRoutes(engine *gin.Engine, database *db.DB, jwt *auth.Manager) {
 	// Merchant API 顶层 group
 	merchantGroup := engine.Group("/api/merchant/v1")
 
-	// 1. 认证模块（带 MerchantResolver：登录时把 merchant_id 写入 Token）
-	var resolver identitysvc.MerchantResolver
-	if gormDB != nil {
-		mrepo := merchantrepo.New(gormDB)
-		resolver = merchantsvc.New(mrepo) // merchant.Service 本身就是 MerchantResolver
-	}
-	identity.RegisterMerchantRoutes(merchantGroup, jwt, gormDB, resolver)
+	// 1. 认证模块 —— 内部自己拆分免认证路由（login/refresh）和受保护路由（me/logout），
+	//    并注入 MerchantResolver（登录时把 merchant_id 写入 Token）
+	identity.RegisterRoutes(merchantGroup, jwt, gormDB)
 
 	// 2. 受保护路由 —— Authenticate + MerchantContext
 	protected := merchantGroup.Group("")

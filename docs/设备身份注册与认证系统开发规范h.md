@@ -253,9 +253,10 @@ mid := fmt.Sprintf("%s6%05d", typeCode, nextValue)
 2. 随机熵至少 128 bit。
 3. 激活码不能使用简单自增数字。
 4. 每个激活码必须唯一。
-5. 数据库只保存激活码的 SHA-256 摘要。
-6. 明文激活码只在生成成功时返回一次。
-7. 后续列表、详情接口不能返回完整激活码明文。
+5. 数据库同时保存激活码的 SHA-256 摘要与明文（`code_hash` / `code_plain`）。
+6. 明文激活码在生成响应中返回，并可通过列表、详情接口随时回查。
+7. `code_hash` 仅用于注册时的索引与唯一性校验，不对外暴露。
+8. 列表、详情接口返回完整明文激活码，需由平台端鉴权保护，禁止对未授权角色开放。
 
 建议使用 Go：
 
@@ -339,6 +340,7 @@ type_code：SJK
 CREATE TABLE `wm_device_activation_code` (
     `id` bigint unsigned NOT NULL AUTO_INCREMENT,
     `code_hash` char(64) NOT NULL COMMENT '激活码SHA-256摘要',
+    `code_plain` varchar(64) NOT NULL DEFAULT '' COMMENT '激活码明文（可回查）',
     `device_type` varchar(50) NOT NULL COMMENT '设备类型',
     `mid` varchar(32) DEFAULT NULL COMMENT '预绑定设备MID',
     `status` tinyint unsigned NOT NULL DEFAULT 1 COMMENT '1待使用 2已使用 3已撤销 4已过期',
@@ -362,7 +364,8 @@ COMMENT='设备一次性激活码';
 
 注意：
 
-- `code_hash` 不保存明文激活码。
+- `code_hash` 是明文激活码的 SHA-256 摘要，注册时按它索引与校验唯一性。
+- `code_plain` 保存激活码明文，供平台端列表 / 详情随时回查；本次改造前生成的历史数据为空串。
 - `device_type` 必须关联项目已有设备类型。
 - `mid` 为空代表未预绑定。
 - `used_mid` 记录实际注册成功的 MID。
