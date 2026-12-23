@@ -23,7 +23,8 @@
 #   make -f Makefile.win swagger-device     只生成 Device API 文档
 #   make -f Makefile.win swagger-openapi    只生成 Open API 文档
 #   make -f Makefile.win api-index      重新生成接口索引 docs/api/endpoint-index.md
-#   make -f Makefile.win api-index-check  校验接口索引是否与路由注册一致（CI 使用）
+#   make -f Makefile.win api-check      路由归属检查 + Operation ID 唯一性 + 索引一致性（CI 使用）
+#   make -f Makefile.win api-index-check  api-check 的等价别名
 #   make -f Makefile.win docker-build   构建 Docker 镜像
 #   make -f Makefile.win docker-up      docker compose up -d
 #   make -f Makefile.win docker-down    docker compose down
@@ -40,7 +41,7 @@ BUILD_DIR     := bin
 # 版本信息注入 cmd/service 包（package main，符号前缀必须是 main.）
 LDFLAGS       := -s -w -X 'main.Version=$(BUILD_VERSION)' -X 'main.Commit=$(BUILD_COMMIT)' -X 'main.BuildTime=$(BUILD_TIME)'
 
-.PHONY: all build test vet lint vulncheck swagger swagger-all swagger-platform swagger-merchant swagger-device swagger-openapi api-index api-index-check docker-build docker-up docker-down docker-logs clean version
+.PHONY: all build test vet lint vulncheck swagger swagger-all swagger-platform swagger-merchant swagger-device swagger-openapi api-index api-check api-index-check docker-build docker-up docker-down docker-logs clean version
 
 all: vet test build
 
@@ -104,7 +105,7 @@ swagger-openapi:
 version:
 	@echo version: $(BUILD_VERSION)
 
-# ---- API 索引 ----
+# ---- API 检查 ----
 # 事实来源是 api/**/routes.go 的 Gin 路由注册代码：工具在进程内执行真实注册，
 # 读取 gin.Engine.Routes() 并用 Go AST 定位 Handler 文件与方法。
 API_INDEX := docs/api/endpoint-index.md
@@ -112,8 +113,12 @@ API_INDEX := docs/api/endpoint-index.md
 api-index:
 	@go run ./cmd/api-index -out $(API_INDEX)
 
-api-index-check:
+# 完整检查：路由完整性 + URL/目录归属 + Handler 文件定位 + 跨模块注册
+#          + Operation ID 唯一性 + 接口索引一致性
+api-check:
 	@go run ./cmd/api-index -check -out $(API_INDEX)
+
+api-index-check: api-check
 
 # ---- Docker ----
 

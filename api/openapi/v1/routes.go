@@ -12,16 +12,20 @@
 //   - Scope 校验替代 RBAC 权限校验
 //   - 数据范围由 token 中的 scope + 授权数据范围决定
 //
-// 目录约定：本包只做 URL 前缀分组 + 中间件挂载，各业务模块的 Handler 与路由
-// 注册位于 api/openapi/v1/{业务模块}。
+// 目录约定：本包只做 URL 前缀分组 + 中间件挂载 + 业务模块组装，
+// 各业务模块的 routes.go / handler.go 位于 api/openapi/v1/{业务资源}：
+//
+//	oauth    POST /open/oauth/token（独立于版本号）
+//	devices  /open/v1/devices
+//	orders   /open/v1/orders
 package v1
 
 import (
 	"github.com/gin-gonic/gin"
 
-	"dms-server-api/api/openapi/v1/device"
-	"dms-server-api/api/openapi/v1/openauth"
-	"dms-server-api/api/openapi/v1/order"
+	"dms-server-api/api/openapi/v1/devices"
+	"dms-server-api/api/openapi/v1/oauth"
+	"dms-server-api/api/openapi/v1/orders"
 	"dms-server-api/internal/auth"
 	"dms-server-api/internal/middleware"
 )
@@ -31,20 +35,20 @@ import (
 // 路由结构：
 //
 //	/open/oauth/token             ← OAuth2 Client Credentials（无版本号）
-//	/open/v1/devices            ← open-api 认证 + scope:devices:read
-//	/open/v1/devices/:id        ← open-api 认证 + scope:devices:read
-//	/open/v1/devices/:id/status ← open-api 认证 + scope:devices:read
+//	/open/v1/devices              ← open-api 认证 + scope:devices:read
+//	/open/v1/devices/:id          ← open-api 认证 + scope:devices:read
+//	/open/v1/devices/:id/status   ← open-api 认证 + scope:devices:read
 //	/open/v1/devices/:id/commands ← open-api 认证 + scope:commands:send
-//	/open/v1/orders             ← open-api 认证 + scope:orders:read
-//	/open/v1/orders/:id         ← open-api 认证 + scope:orders:read
+//	/open/v1/orders               ← open-api 认证 + scope:orders:read
+//	/open/v1/orders/:id           ← open-api 认证 + scope:orders:read
 func RegisterRoutes(engine *gin.Engine, jwt *auth.Manager) {
 	// OAuth2 token 端点独立于版本号，注册在 engine 根组上
-	openauth.RegisterRoutes(engine, jwt)
+	oauth.RegisterRoutes(engine, jwt)
 
 	g := engine.Group("/open/v1")
 	g.Use(middleware.Authenticate(jwt, auth.AudienceOpenAPI))
 
 	// 各业务模块自行注册路由与 scope 中间件（目录规范：routes.go + handler.go）
-	device.RegisterRoutes(g)
-	order.RegisterRoutes(g)
+	devices.RegisterRoutes(g)
+	orders.RegisterRoutes(g)
 }

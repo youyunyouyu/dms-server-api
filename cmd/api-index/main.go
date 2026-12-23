@@ -1,14 +1,24 @@
-// Command api-index 自动生成接口索引文档 docs/api/endpoint-index.md。
+// Command api-index 自动生成接口索引文档 docs/api/endpoint-index.md，
+// 并校验 HTTP 路由的归属关系（URL → routes.go → handler.go）。
 //
-// 事实来源：api/{端}/{版本}/{业务模块}/routes.go 中的 Gin 路由注册代码。
+// 事实来源：api/{端}/{版本}/{业务资源}/routes.go 中的 Gin 路由注册代码。
 // 工具在进程内执行与生产一致的路由注册，读取 gin.Engine.Routes() 得到
 // HTTP Method 与完整 URL，再用 Go AST 把 Handler 运行时符号定位到源码
-// 文件与函数名，因此不会出现手工维护的第二份路由清单。
+// 文件与函数名、把路由注册点定位到具体 routes.go，因此不会出现手工维护的
+// 第二份路由清单。
+//
+// 检查项（-check，供 make api-check / CI 使用）：
+//   - 路由完整性：routes.go 中注册的路由必须真实出现在 gin.Engine.Routes()
+//   - URL 与目录归属：Handler 必须声明在 URL 对应的业务目录
+//   - 跨模块注册：路由只能由所属业务模块的 routes.go 注册
+//   - 匿名函数 / 无法解析的 Handler：直接报错，不静默忽略
+//   - Operation ID 唯一性
+//   - 接口索引一致性：docs/api/endpoint-index.md 与代码一致
 //
 // 用法：
 //
 //	go run ./cmd/api-index                 # 生成 / 更新索引
-//	go run ./cmd/api-index -check          # 只校验索引是否与代码一致（CI 使用）
+//	go run ./cmd/api-index -check          # 只校验（CI 使用）
 //	go run ./cmd/api-index -out <path>     # 指定输出路径
 package main
 
@@ -18,11 +28,12 @@ import (
 	"fmt"
 	"os"
 	"path/filepath"
+	"strings"
 )
 
 func main() {
 	out := flag.String("out", filepath.ToSlash(filepath.Join("docs", "api", "endpoint-index.md")), "索引输出路径（相对模块根目录）")
-	check := flag.Bool("check", false, "只校验索引是否与代码一致，不一致时以非 0 退出")
+	check := flag.Bool("check", false, "只校验索引与路由归属是否与代码一致，不一致时以非 0 退出")
 	flag.Parse()
 
 	if err := run(*out, *check); err != nil {
@@ -31,7 +42,7 @@ func main() {
 	}
 }
 
-// run 生成（或校验）接口索引。
+// run 生成（或校验）接口索引，并执行路由归属检查。
 func run(out string, check bool) error {
 	root, modulePath, err := moduleInfo()
 	if err != nil {
@@ -42,7 +53,16 @@ func run(out string, check bool) error {
 	if err != nil {
 		return err
 	}
-	doc := renderMarkdown(endpoints)
+
+	report, issues, err := checkOwnership(root, modulePath, endpoints)
+	if err != nil {
+		return err
+	}
+	if len(issues) > 0 {
+		return fmt.Errorf("路由归属检查失败（%d 项）：\n  - %s", len(issues), strings.Join(issues, "\n  - "))
+	}
+
+	doc := renderMarkdown(endpoints, report)
 
 	target := out
 	if !filepath.IsAbs(target) {
@@ -50,43 +70,24 @@ func run(out string, check bool) error {
 	}
 
 	if check {
-		old, err := os.ReadFile(target)
-		if err != nil {
-			return fmt.Errorf("读取索引失败（请先执行 make api-index）: %w", err)
+		old, readErr := os.ReadFile(target)
+		if readErr != nil {
+			return fmt.Errorf("读取索引失败（请先执行 make api-index）: %w", readErr)
 		}
 		if !bytes.Equal(old, []byte(doc)) {
 			return fmt.Errorf("接口索引已过期：%s 与当前路由注册不一致，请执行 make api-index 后提交", filepath.ToSlash(out))
 		}
 	} else {
-		if err := os.MkdirAll(filepath.Dir(target), 0o755); err != nil {
-			return fmt.Errorf("创建输出目录失败: %w", err)
+		if mkErr := os.MkdirAll(filepath.Dir(target), 0o755); mkErr != nil {
+			return fmt.Errorf("创建输出目录失败: %w", mkErr)
 		}
-		if err := os.WriteFile(target, []byte(doc), 0o644); err != nil {
-			return fmt.Errorf("写入索引失败: %w", err)
+		if writeErr := os.WriteFile(target, []byte(doc), 0o644); writeErr != nil {
+			return fmt.Errorf("写入索引失败: %w", writeErr)
 		}
-		fmt.Printf("已生成 %s（%d 条接口）\n", filepath.ToSlash(out), len(endpoints))
+		fmt.Printf("已生成 %s（%d 条接口，%d 个未挂载模块）\n", filepath.ToSlash(out), len(endpoints), len(report.Unmounted))
 	}
 
-	return unresolvedError(endpoints)
-}
-
-// unresolvedError 保证「无法定位 Handler」的路由不会被静默遗漏：
-// 索引中会标记，同时以非 0 退出让 CI 失败。
-func unresolvedError(endpoints []Endpoint) error {
-	var missing []string
-	for _, ep := range endpoints {
-		if !ep.Resolved {
-			missing = append(missing, ep.Method+" "+ep.Path+" ← "+ep.HandlerSymbol)
-		}
-	}
-	if len(missing) == 0 {
-		return nil
-	}
-	msg := "以下路由的 Handler 无法在源码中定位（禁止静默遗漏，请检查路由注册代码）："
-	for _, m := range missing {
-		msg += "\n  - " + m
-	}
-	return fmt.Errorf("%s", msg)
+	return nil
 }
 
 // moduleInfo 从当前工作目录向上查找 go.mod，返回模块根目录与模块路径。

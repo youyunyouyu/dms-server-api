@@ -22,7 +22,7 @@ var endSections = []endSection{
 
 // renderMarkdown 生成接口索引文档。输出必须完全确定（不含时间戳等易变内容），
 // 保证同一份代码重复生成不产生无意义 diff。
-func renderMarkdown(endpoints []Endpoint) string {
+func renderMarkdown(endpoints []Endpoint, report ownershipReport) string {
 	var b strings.Builder
 
 	writeHeader(&b)
@@ -30,6 +30,7 @@ func renderMarkdown(endpoints []Endpoint) string {
 	for _, section := range endSections {
 		writeSection(&b, section, filterByEnd(endpoints, section.end))
 	}
+	writeUnmounted(&b, report)
 	writeUnresolved(&b, endpoints)
 
 	return b.String()
@@ -45,24 +46,34 @@ func writeHeader(b *strings.Builder) {
 		"",
 		"## 事实来源与生成方式",
 		"",
-		"- **唯一事实来源**：`api/{端}/{版本}/{业务模块}/routes.go` 中的 Gin 路由注册代码。工具在进程内执行与生产一致的路由注册（等同于 `internal/bootstrap.RegisterRoutes(deps, \"all\")` 的四端组合），读取 `gin.Engine.Routes()` 得到 HTTP Method 与完整 URL，不维护第二份路由清单。",
-		"- **Handler 定位**：按 `gin.RouteInfo.Handler` 的运行时符号（形如 `dms-server-api/api/platform/v1/user.(*Handler).List`），用 Go AST（`go/parser`）查找同名的源码函数声明，得到 Handler 文件与方法，而不是用正则扫描源码猜测。",
-		"- **Operation ID 规则**：`{端}.{业务模块}.{Handler 方法 lowerCamel}`，例如 `platform.user.list`；工具与单元测试都会校验全表唯一，重名时退回 `{端}.{method}.{路径 slug}`。",
+		"- **路由事实来源**：`api/{端}/{版本}/{业务资源}/routes.go` 中的 Gin 路由注册代码。工具在进程内执行与生产一致的路由注册（等同于 `internal/bootstrap.RegisterRoutes(deps, \"all\")` 的四端组合），读取 `gin.Engine.Routes()` 得到 HTTP Method 与完整 URL，不维护第二份路由清单。",
+		"- **Handler 定位**：按 `gin.RouteInfo.Handler` 的运行时符号（形如 `dms-server-api/api/platform/v1/devices.(*Handler).List`），用 Go AST（`go/parser`）查找同名的源码函数声明，得到 Handler 文件与方法，而不是用正则扫描源码猜测。",
+		"- **Route File 定位**：用 Go AST 扫描 `api/**/routes.go` 中的 `<group>.<METHOD>(path, handler)` 注册调用，按「同目录构造函数返回类型 + 方法名」定位 Handler 声明，从而得到注册该路由的 routes.go。",
+		"- **Operation ID 规则**：`{端}.{业务模块}.{Handler 方法 lowerCamel}`，例如 `platform.users.list`；工具与单元测试都会校验全表唯一，重名时退回 `{端}.{method}.{路径 slug}`。",
 		"- **动态 / 嵌套路由组**：URL 由 Gin 在注册时逐层拼接，工具读取的是注册结果，因此父 group、子 group、`/:param` 动态段自动展开。",
-		"- **无法定位 Handler 的路由**：仍会生成条目并标记 `（未解析）`，在文末「未解析路由」中列出，同时工具以非 0 退出、对应单元测试失败——不会静默遗漏。",
 		"- **不在索引范围**：`/docs`、`/docs-split/*`、`/metrics` 等由 `internal/observability` 在配置开启时条件注册的运维端点，不属于四端业务接口，未纳入本索引。",
 		"",
-		"## 目录与命名规范",
+		"## URL 与目录的对应规则",
 		"",
-		"- API 目录结构固定为 `api/{端}/{版本}/{业务模块}/`，端取值 `platform` / `merchant` / `device` / `openapi`。",
-		"- 每个业务模块包含 `routes.go`（路由注册，唯一事实来源）与 Handler 实现文件（`handler.go`，或按子域拆分的 `auth.go`、`activation_code.go` 等）。",
-		"- 版本包（`api/{端}/v1/routes.go`）只做 URL 前缀分组与中间件挂载，不直接写业务 Handler。",
-		"- Handler 方法命名：CRUD 统一为 `Create` / `Get` / `List` / `Update` / `Delete`；非 CRUD 动作使用语义化动词（`Login`、`Heartbeat`、`Enroll` 等）。",
+		"| URL 形态 | 业务目录 |",
+		"| --- | --- |",
+		"| `/api/{端}/{版本}/{业务资源}/...` | `api/{端}/{版本}/{业务资源}/` |",
+		"| `/open/v1/{业务资源}/...` | `api/openapi/v1/{业务资源}/` |",
+		"| `/open/oauth/token` | `api/openapi/v1/oauth/`（OAuth2 端点不带版本号，唯一显式例外） |",
+		"",
+		"硬性约束（`make api-check` 逐条校验）：",
+		"",
+		"1. URL 的端 / 版本 / 业务资源必须与 `api/{端}/{版本}/{业务资源}` 目录逐段一致。",
+		"2. 每个业务目录必须同时拥有 `routes.go` 与 `handler.go`。",
+		"3. Handler 方法必须声明在 URL 对应的业务目录内。",
+		"4. 路由只能由所属业务模块的 `routes.go` 注册，跨模块注册直接报错。",
+		"5. 顶层 `api/{端}/v1/routes.go` 只负责前缀分组、中间件挂载与模块组装。",
+		"6. 匿名函数 / 无法静态定位的 Handler 一律报错，不静默忽略。",
 		"",
 		"## 维护方式",
 		"",
 		"- 新增或修改路由后执行 `make api-index` 重新生成并提交本文件。",
-		"- CI 执行 `make api-index-check`（即 `go run ./cmd/api-index -check`），索引未更新时直接失败。",
+		"- CI 执行 `make api-check`（即 `go run ./cmd/api-index -check`）：路由归属检查 + Operation ID 唯一性 + 索引一致性，任一不通过即失败。",
 		"",
 	}
 	b.WriteString(strings.Join(lines, "\n"))
@@ -85,15 +96,37 @@ func writeSection(b *strings.Builder, section endSection, endpoints []Endpoint) 
 		return
 	}
 	fmt.Fprintf(b, "\n## %s（`%s`，%d 条）\n\n", section.title, section.prefix, len(endpoints))
-	b.WriteString("| Operation ID | Method | Path | Handler 文件 | Handler 方法 |\n")
-	b.WriteString("| --- | --- | --- | --- | --- |\n")
+	b.WriteString("| Method | URL | Route File | Handler File | Handler Method | Operation ID |\n")
+	b.WriteString("| --- | --- | --- | --- | --- | --- |\n")
 	for _, ep := range endpoints {
-		file := "`" + ep.HandlerFile + "`"
+		routeFile := cellFile(ep.RouteFile)
+		handlerFile := cellFile(ep.HandlerFile)
 		if !ep.Resolved {
-			file = "（未解析）"
+			handlerFile = "（未解析）"
 		}
-		fmt.Fprintf(b, "| `%s` | %s | `%s` | %s | `%s` |\n",
-			ep.OperationID, ep.Method, ep.Path, file, ep.HandlerMethod)
+		fmt.Fprintf(b, "| %s | `%s` | %s | %s | `%s` | `%s` |\n",
+			ep.Method, ep.Path, routeFile, handlerFile, ep.HandlerMethod, ep.OperationID)
+	}
+}
+
+// cellFile 渲染文件列；空值表示该路由不参与业务目录归属（如基础设施端点）。
+func cellFile(file string) string {
+	if file == "" {
+		return "-"
+	}
+	return "`" + file + "`"
+}
+
+func writeUnmounted(b *strings.Builder, report ownershipReport) {
+	b.WriteString("\n## 未挂载模块\n\n")
+	if len(report.Unmounted) == 0 {
+		b.WriteString("无。全部业务模块均由 `api/{端}/v1/routes.go` 调用 `RegisterRoutes` 挂载。\n")
+		return
+	}
+	b.WriteString("下列业务模块存在 `routes.go`，但**未**被版本入口调用，因此其路由不会出现在上面的索引中：\n\n")
+	b.WriteString("| 业务目录 | 说明 |\n| --- | --- |\n")
+	for _, m := range report.Unmounted {
+		fmt.Fprintf(b, "| `%s` | %s |\n", m.Dir, m.Note)
 	}
 }
 

@@ -8,7 +8,7 @@ name: CI
 #   1. go build           — 确认能编译
 #   2. go vet              — 内置静态检查
 #   3. go test -cover      — 单元测试 + coverage
-#   4. api-index -check    — 校验 docs/api/endpoint-index.md 与路由注册一致
+#   4. api-check           — 路由归属检查 + Operation ID 唯一性 + 索引一致性
 #   5. golangci-lint run   — 深度静态检查
 #   6. govulncheck         — 已知漏洞扫描
 #   7. 交叉编译 artifacts  — Linux amd64 + Windows amd64
@@ -44,8 +44,8 @@ jobs:
       - name: Test
         run: go test ./... -count=1 -cover
 
-      - name: API index up-to-date
-        run: go run ./cmd/api-index -check
+      - name: API check (route ownership + index)
+        run: make -f Makefile.linux api-check
 
       - name: Install golangci-lint
         run: go install github.com/golangci/golangci-lint/v2/cmd/golangci-lint@v2.16.0

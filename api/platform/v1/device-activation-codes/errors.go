@@ -1,0 +1,45 @@
+package deviceactivationcodes
+
+import (
+	"errors"
+	"net/http"
+
+	"github.com/gin-gonic/gin"
+
+	"dms-server-api/modules/deviceidentity/service"
+	"dms-server-api/pkg/response"
+)
+
+// mapError 将 modules/deviceidentity/service 的哨兵错误映射为 HTTP 状态码 + 统一响应。
+func mapError(c *gin.Context, err error) {
+	switch {
+	case errors.Is(err, service.ErrInvalidPublicKey),
+		errors.Is(err, service.ErrActivationCodeInvalid),
+		errors.Is(err, service.ErrPreboundDeviceUnavailable),
+		errors.Is(err, service.ErrDeviceTypeNotFound),
+		errors.Is(err, service.ErrInvalidQuantity),
+		errors.Is(err, service.ErrInvalidExpiresAt),
+		errors.Is(err, service.ErrInvalidPaginationPage),
+		errors.Is(err, service.ErrInvalidPaginationSize):
+		response.Error(c, http.StatusBadRequest, http.StatusBadRequest, err.Error())
+
+	case errors.Is(err, service.ErrAuthFailed):
+		response.Error(c, http.StatusUnauthorized, http.StatusUnauthorized, err.Error())
+
+	case errors.Is(err, service.ErrActivationCodeNotFound),
+		errors.Is(err, service.ErrCredentialNotFound),
+		errors.Is(err, service.ErrDeviceNotFound):
+		response.Error(c, http.StatusNotFound, http.StatusNotFound, err.Error())
+
+	case errors.Is(err, service.ErrActivationCodeNotRevocable),
+		errors.Is(err, service.ErrMIDSequenceExhausted):
+		response.Error(c, http.StatusConflict, http.StatusConflict, err.Error())
+
+	case errors.Is(err, service.ErrServiceUnavailable),
+		errors.Is(err, service.ErrChallengeStoreUnavailable):
+		response.Error(c, http.StatusServiceUnavailable, http.StatusServiceUnavailable, err.Error())
+
+	default:
+		response.Fail(c, err)
+	}
+}

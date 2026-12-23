@@ -45,9 +45,18 @@ type Endpoint struct {
 	Module        string // 业务模块（Handler 声明所在包目录名）
 	HandlerSymbol string // gin 运行时 Handler 符号
 	HandlerFile   string // Handler 声明所在文件（相对模块根目录）
+	HandlerDir    string // Handler 声明所在目录（相对模块根目录）
+	HandlerRecv   string // Handler 接收者类型（普通函数为空）
+	HandlerName   string // Handler 方法名（不含接收者）
 	HandlerMethod string // Handler 方法（含接收者类型，如 Handler.List）
-	Resolved      bool   // Handler 是否成功定位到源码声明
+
+	// 以下字段由路由归属检查填充
+	ExpectedDir string // 按 URL 推导出的预期业务目录；基础设施端为空
+	RouteFile   string // 注册该路由的 routes.go（相对模块根目录）
+
+	Resolved bool // Handler 是否成功定位到源码声明
 }
+
 
 // collectEndpoints 执行真实路由注册并汇总为接口索引条目。
 func collectEndpoints(root, modulePath string) ([]Endpoint, error) {
@@ -120,12 +129,22 @@ func newEndpoint(route gin.RouteInfo, decls map[string]declInfo) Endpoint {
 	ep.Resolved = true
 	ep.Module = decl.module
 	ep.HandlerFile = decl.file
+	ep.HandlerDir = decl.dir
+	ep.HandlerRecv = decl.recv
+	ep.HandlerName = decl.name
 	ep.HandlerMethod = decl.name
 	if decl.recv != "" {
 		ep.HandlerMethod = decl.recv + "." + decl.name
 	}
-	ep.OperationID = ep.End + "." + decl.module + "." + lowerCamel(decl.name)
+	ep.OperationID = ep.End + "." + moduleToken(decl.module) + "." + lowerCamel(decl.name)
 	return ep
+}
+
+// moduleToken 把目录名转成 Operation ID 中合法的标识段。
+// 目录名必须等于 URL 段，允许连字符（如 device-activation-codes），
+// 但 Operation ID 需要是标识符，因此去掉连字符。
+func moduleToken(dir string) string {
+	return strings.ReplaceAll(dir, "-", "")
 }
 
 // normalizeOperationIDs 保证 Operation ID 全表唯一：出现重名时退回

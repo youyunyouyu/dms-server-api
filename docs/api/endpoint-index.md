@@ -6,24 +6,34 @@
 
 ## 事实来源与生成方式
 
-- **唯一事实来源**：`api/{端}/{版本}/{业务模块}/routes.go` 中的 Gin 路由注册代码。工具在进程内执行与生产一致的路由注册（等同于 `internal/bootstrap.RegisterRoutes(deps, "all")` 的四端组合），读取 `gin.Engine.Routes()` 得到 HTTP Method 与完整 URL，不维护第二份路由清单。
-- **Handler 定位**：按 `gin.RouteInfo.Handler` 的运行时符号（形如 `dms-server-api/api/platform/v1/user.(*Handler).List`），用 Go AST（`go/parser`）查找同名的源码函数声明，得到 Handler 文件与方法，而不是用正则扫描源码猜测。
-- **Operation ID 规则**：`{端}.{业务模块}.{Handler 方法 lowerCamel}`，例如 `platform.user.list`；工具与单元测试都会校验全表唯一，重名时退回 `{端}.{method}.{路径 slug}`。
+- **路由事实来源**：`api/{端}/{版本}/{业务资源}/routes.go` 中的 Gin 路由注册代码。工具在进程内执行与生产一致的路由注册（等同于 `internal/bootstrap.RegisterRoutes(deps, "all")` 的四端组合），读取 `gin.Engine.Routes()` 得到 HTTP Method 与完整 URL，不维护第二份路由清单。
+- **Handler 定位**：按 `gin.RouteInfo.Handler` 的运行时符号（形如 `dms-server-api/api/platform/v1/devices.(*Handler).List`），用 Go AST（`go/parser`）查找同名的源码函数声明，得到 Handler 文件与方法，而不是用正则扫描源码猜测。
+- **Route File 定位**：用 Go AST 扫描 `api/**/routes.go` 中的 `<group>.<METHOD>(path, handler)` 注册调用，按「同目录构造函数返回类型 + 方法名」定位 Handler 声明，从而得到注册该路由的 routes.go。
+- **Operation ID 规则**：`{端}.{业务模块}.{Handler 方法 lowerCamel}`，例如 `platform.users.list`；工具与单元测试都会校验全表唯一，重名时退回 `{端}.{method}.{路径 slug}`。
 - **动态 / 嵌套路由组**：URL 由 Gin 在注册时逐层拼接，工具读取的是注册结果，因此父 group、子 group、`/:param` 动态段自动展开。
-- **无法定位 Handler 的路由**：仍会生成条目并标记 `（未解析）`，在文末「未解析路由」中列出，同时工具以非 0 退出、对应单元测试失败——不会静默遗漏。
 - **不在索引范围**：`/docs`、`/docs-split/*`、`/metrics` 等由 `internal/observability` 在配置开启时条件注册的运维端点，不属于四端业务接口，未纳入本索引。
 
-## 目录与命名规范
+## URL 与目录的对应规则
 
-- API 目录结构固定为 `api/{端}/{版本}/{业务模块}/`，端取值 `platform` / `merchant` / `device` / `openapi`。
-- 每个业务模块包含 `routes.go`（路由注册，唯一事实来源）与 Handler 实现文件（`handler.go`，或按子域拆分的 `auth.go`、`activation_code.go` 等）。
-- 版本包（`api/{端}/v1/routes.go`）只做 URL 前缀分组与中间件挂载，不直接写业务 Handler。
-- Handler 方法命名：CRUD 统一为 `Create` / `Get` / `List` / `Update` / `Delete`；非 CRUD 动作使用语义化动词（`Login`、`Heartbeat`、`Enroll` 等）。
+| URL 形态 | 业务目录 |
+| --- | --- |
+| `/api/{端}/{版本}/{业务资源}/...` | `api/{端}/{版本}/{业务资源}/` |
+| `/open/v1/{业务资源}/...` | `api/openapi/v1/{业务资源}/` |
+| `/open/oauth/token` | `api/openapi/v1/oauth/`（OAuth2 端点不带版本号，唯一显式例外） |
+
+硬性约束（`make api-check` 逐条校验）：
+
+1. URL 的端 / 版本 / 业务资源必须与 `api/{端}/{版本}/{业务资源}` 目录逐段一致。
+2. 每个业务目录必须同时拥有 `routes.go` 与 `handler.go`。
+3. Handler 方法必须声明在 URL 对应的业务目录内。
+4. 路由只能由所属业务模块的 `routes.go` 注册，跨模块注册直接报错。
+5. 顶层 `api/{端}/v1/routes.go` 只负责前缀分组、中间件挂载与模块组装。
+6. 匿名函数 / 无法静态定位的 Handler 一律报错，不静默忽略。
 
 ## 维护方式
 
 - 新增或修改路由后执行 `make api-index` 重新生成并提交本文件。
-- CI 执行 `make api-index-check`（即 `go run ./cmd/api-index -check`），索引未更新时直接失败。
+- CI 执行 `make api-check`（即 `go run ./cmd/api-index -check`）：路由归属检查 + Operation ID 唯一性 + 索引一致性，任一不通过即失败。
 
 ## 汇总
 
@@ -38,86 +48,94 @@
 
 ## Platform API（`/api/platform/v1`，20 条）
 
-| Operation ID | Method | Path | Handler 文件 | Handler 方法 |
-| --- | --- | --- | --- | --- |
-| `platform.deviceidentity.list` | GET | `/api/platform/v1/device-activation-codes` | `api/platform/v1/deviceidentity/activation_code.go` | `ActivationCodeHandler.List` |
-| `platform.deviceidentity.generate` | POST | `/api/platform/v1/device-activation-codes` | `api/platform/v1/deviceidentity/activation_code.go` | `ActivationCodeHandler.Generate` |
-| `platform.deviceidentity.get` | GET | `/api/platform/v1/device-activation-codes/:id` | `api/platform/v1/deviceidentity/activation_code.go` | `ActivationCodeHandler.Get` |
-| `platform.deviceidentity.revoke` | POST | `/api/platform/v1/device-activation-codes/:id/revoke` | `api/platform/v1/deviceidentity/activation_code.go` | `ActivationCodeHandler.Revoke` |
-| `platform.device.list` | GET | `/api/platform/v1/devices` | `api/platform/v1/device/handler.go` | `Handler.List` |
-| `platform.device.create` | POST | `/api/platform/v1/devices` | `api/platform/v1/device/handler.go` | `Handler.Create` |
-| `platform.device.delete` | DELETE | `/api/platform/v1/devices/:id` | `api/platform/v1/device/handler.go` | `Handler.Delete` |
-| `platform.device.get` | GET | `/api/platform/v1/devices/:id` | `api/platform/v1/device/handler.go` | `Handler.Get` |
-| `platform.device.update` | PUT | `/api/platform/v1/devices/:id` | `api/platform/v1/device/handler.go` | `Handler.Update` |
-| `platform.deviceidentity.listCredentials` | GET | `/api/platform/v1/devices/:id/credentials` | `api/platform/v1/deviceidentity/credential.go` | `CredentialHandler.ListCredentials` |
-| `platform.deviceidentity.revokeCredential` | POST | `/api/platform/v1/devices/:id/credentials/:key_id/revoke` | `api/platform/v1/deviceidentity/credential.go` | `CredentialHandler.RevokeCredential` |
-| `platform.deviceidentity.disableDevice` | POST | `/api/platform/v1/devices/:id/disable` | `api/platform/v1/deviceidentity/credential.go` | `CredentialHandler.DisableDevice` |
-| `platform.deviceidentity.enableDevice` | POST | `/api/platform/v1/devices/:id/enable` | `api/platform/v1/deviceidentity/credential.go` | `CredentialHandler.EnableDevice` |
-| `platform.deviceidentity.listFingerprints` | GET | `/api/platform/v1/devices/:id/fingerprints` | `api/platform/v1/deviceidentity/credential.go` | `CredentialHandler.ListFingerprints` |
-| `platform.system.info` | GET | `/api/platform/v1/system/info` | `api/platform/v1/system/handler.go` | `Handler.Info` |
-| `platform.user.list` | GET | `/api/platform/v1/users` | `api/platform/v1/user/handler.go` | `Handler.List` |
-| `platform.user.create` | POST | `/api/platform/v1/users` | `api/platform/v1/user/handler.go` | `Handler.Create` |
-| `platform.user.delete` | DELETE | `/api/platform/v1/users/:id` | `api/platform/v1/user/handler.go` | `Handler.Delete` |
-| `platform.user.get` | GET | `/api/platform/v1/users/:id` | `api/platform/v1/user/handler.go` | `Handler.Get` |
-| `platform.user.update` | PUT | `/api/platform/v1/users/:id` | `api/platform/v1/user/handler.go` | `Handler.Update` |
+| Method | URL | Route File | Handler File | Handler Method | Operation ID |
+| --- | --- | --- | --- | --- | --- |
+| GET | `/api/platform/v1/device-activation-codes` | `api/platform/v1/device-activation-codes/routes.go` | `api/platform/v1/device-activation-codes/handler.go` | `Handler.List` | `platform.deviceactivationcodes.list` |
+| POST | `/api/platform/v1/device-activation-codes` | `api/platform/v1/device-activation-codes/routes.go` | `api/platform/v1/device-activation-codes/handler.go` | `Handler.Generate` | `platform.deviceactivationcodes.generate` |
+| GET | `/api/platform/v1/device-activation-codes/:id` | `api/platform/v1/device-activation-codes/routes.go` | `api/platform/v1/device-activation-codes/handler.go` | `Handler.Get` | `platform.deviceactivationcodes.get` |
+| POST | `/api/platform/v1/device-activation-codes/:id/revoke` | `api/platform/v1/device-activation-codes/routes.go` | `api/platform/v1/device-activation-codes/handler.go` | `Handler.Revoke` | `platform.deviceactivationcodes.revoke` |
+| GET | `/api/platform/v1/devices` | `api/platform/v1/devices/routes.go` | `api/platform/v1/devices/handler.go` | `Handler.List` | `platform.devices.list` |
+| POST | `/api/platform/v1/devices` | `api/platform/v1/devices/routes.go` | `api/platform/v1/devices/handler.go` | `Handler.Create` | `platform.devices.create` |
+| DELETE | `/api/platform/v1/devices/:id` | `api/platform/v1/devices/routes.go` | `api/platform/v1/devices/handler.go` | `Handler.Delete` | `platform.devices.delete` |
+| GET | `/api/platform/v1/devices/:id` | `api/platform/v1/devices/routes.go` | `api/platform/v1/devices/handler.go` | `Handler.Get` | `platform.devices.get` |
+| PUT | `/api/platform/v1/devices/:id` | `api/platform/v1/devices/routes.go` | `api/platform/v1/devices/handler.go` | `Handler.Update` | `platform.devices.update` |
+| GET | `/api/platform/v1/devices/:id/credentials` | `api/platform/v1/devices/routes.go` | `api/platform/v1/devices/credential.go` | `CredentialHandler.ListCredentials` | `platform.devices.listCredentials` |
+| POST | `/api/platform/v1/devices/:id/credentials/:key_id/revoke` | `api/platform/v1/devices/routes.go` | `api/platform/v1/devices/credential.go` | `CredentialHandler.RevokeCredential` | `platform.devices.revokeCredential` |
+| POST | `/api/platform/v1/devices/:id/disable` | `api/platform/v1/devices/routes.go` | `api/platform/v1/devices/credential.go` | `CredentialHandler.DisableDevice` | `platform.devices.disableDevice` |
+| POST | `/api/platform/v1/devices/:id/enable` | `api/platform/v1/devices/routes.go` | `api/platform/v1/devices/credential.go` | `CredentialHandler.EnableDevice` | `platform.devices.enableDevice` |
+| GET | `/api/platform/v1/devices/:id/fingerprints` | `api/platform/v1/devices/routes.go` | `api/platform/v1/devices/credential.go` | `CredentialHandler.ListFingerprints` | `platform.devices.listFingerprints` |
+| GET | `/api/platform/v1/system/info` | `api/platform/v1/system/routes.go` | `api/platform/v1/system/handler.go` | `Handler.Info` | `platform.system.info` |
+| GET | `/api/platform/v1/users` | `api/platform/v1/users/routes.go` | `api/platform/v1/users/handler.go` | `Handler.List` | `platform.users.list` |
+| POST | `/api/platform/v1/users` | `api/platform/v1/users/routes.go` | `api/platform/v1/users/handler.go` | `Handler.Create` | `platform.users.create` |
+| DELETE | `/api/platform/v1/users/:id` | `api/platform/v1/users/routes.go` | `api/platform/v1/users/handler.go` | `Handler.Delete` | `platform.users.delete` |
+| GET | `/api/platform/v1/users/:id` | `api/platform/v1/users/routes.go` | `api/platform/v1/users/handler.go` | `Handler.Get` | `platform.users.get` |
+| PUT | `/api/platform/v1/users/:id` | `api/platform/v1/users/routes.go` | `api/platform/v1/users/handler.go` | `Handler.Update` | `platform.users.update` |
 
 ## Merchant API（`/api/merchant/v1`，15 条）
 
-| Operation ID | Method | Path | Handler 文件 | Handler 方法 |
-| --- | --- | --- | --- | --- |
-| `merchant.identity.login` | POST | `/api/merchant/v1/auth/login` | `api/merchant/v1/identity/handler.go` | `Handler.Login` |
-| `merchant.identity.logout` | POST | `/api/merchant/v1/auth/logout` | `api/merchant/v1/identity/handler.go` | `Handler.Logout` |
-| `merchant.identity.me` | GET | `/api/merchant/v1/auth/me` | `api/merchant/v1/identity/handler.go` | `Handler.Me` |
-| `merchant.identity.refresh` | POST | `/api/merchant/v1/auth/refresh` | `api/merchant/v1/identity/handler.go` | `Handler.Refresh` |
-| `merchant.merchant.listMembers` | GET | `/api/merchant/v1/members` | `api/merchant/v1/merchant/handler.go` | `Handler.ListMembers` |
-| `merchant.merchant.addMember` | POST | `/api/merchant/v1/members` | `api/merchant/v1/merchant/handler.go` | `Handler.AddMember` |
-| `merchant.merchant.removeMember` | DELETE | `/api/merchant/v1/members/:id` | `api/merchant/v1/merchant/handler.go` | `Handler.RemoveMember` |
-| `merchant.merchant.updateMember` | PUT | `/api/merchant/v1/members/:id` | `api/merchant/v1/merchant/handler.go` | `Handler.UpdateMember` |
-| `merchant.merchant.getProfile` | GET | `/api/merchant/v1/profile` | `api/merchant/v1/merchant/handler.go` | `Handler.GetProfile` |
-| `merchant.merchant.updateProfile` | PUT | `/api/merchant/v1/profile` | `api/merchant/v1/merchant/handler.go` | `Handler.UpdateProfile` |
-| `merchant.shop.list` | GET | `/api/merchant/v1/shops` | `api/merchant/v1/shop/handler.go` | `Handler.List` |
-| `merchant.shop.create` | POST | `/api/merchant/v1/shops` | `api/merchant/v1/shop/handler.go` | `Handler.Create` |
-| `merchant.shop.delete` | DELETE | `/api/merchant/v1/shops/:id` | `api/merchant/v1/shop/handler.go` | `Handler.Delete` |
-| `merchant.shop.get` | GET | `/api/merchant/v1/shops/:id` | `api/merchant/v1/shop/handler.go` | `Handler.Get` |
-| `merchant.shop.update` | PUT | `/api/merchant/v1/shops/:id` | `api/merchant/v1/shop/handler.go` | `Handler.Update` |
+| Method | URL | Route File | Handler File | Handler Method | Operation ID |
+| --- | --- | --- | --- | --- | --- |
+| POST | `/api/merchant/v1/auth/login` | `api/merchant/v1/auth/routes.go` | `api/merchant/v1/auth/handler.go` | `Handler.Login` | `merchant.auth.login` |
+| POST | `/api/merchant/v1/auth/logout` | `api/merchant/v1/auth/routes.go` | `api/merchant/v1/auth/handler.go` | `Handler.Logout` | `merchant.auth.logout` |
+| GET | `/api/merchant/v1/auth/me` | `api/merchant/v1/auth/routes.go` | `api/merchant/v1/auth/handler.go` | `Handler.Me` | `merchant.auth.me` |
+| POST | `/api/merchant/v1/auth/refresh` | `api/merchant/v1/auth/routes.go` | `api/merchant/v1/auth/handler.go` | `Handler.Refresh` | `merchant.auth.refresh` |
+| GET | `/api/merchant/v1/members` | `api/merchant/v1/members/routes.go` | `api/merchant/v1/members/handler.go` | `Handler.ListMembers` | `merchant.members.listMembers` |
+| POST | `/api/merchant/v1/members` | `api/merchant/v1/members/routes.go` | `api/merchant/v1/members/handler.go` | `Handler.AddMember` | `merchant.members.addMember` |
+| DELETE | `/api/merchant/v1/members/:id` | `api/merchant/v1/members/routes.go` | `api/merchant/v1/members/handler.go` | `Handler.RemoveMember` | `merchant.members.removeMember` |
+| PUT | `/api/merchant/v1/members/:id` | `api/merchant/v1/members/routes.go` | `api/merchant/v1/members/handler.go` | `Handler.UpdateMember` | `merchant.members.updateMember` |
+| GET | `/api/merchant/v1/profile` | `api/merchant/v1/profile/routes.go` | `api/merchant/v1/profile/handler.go` | `Handler.GetProfile` | `merchant.profile.getProfile` |
+| PUT | `/api/merchant/v1/profile` | `api/merchant/v1/profile/routes.go` | `api/merchant/v1/profile/handler.go` | `Handler.UpdateProfile` | `merchant.profile.updateProfile` |
+| GET | `/api/merchant/v1/shops` | `api/merchant/v1/shops/routes.go` | `api/merchant/v1/shops/handler.go` | `Handler.List` | `merchant.shops.list` |
+| POST | `/api/merchant/v1/shops` | `api/merchant/v1/shops/routes.go` | `api/merchant/v1/shops/handler.go` | `Handler.Create` | `merchant.shops.create` |
+| DELETE | `/api/merchant/v1/shops/:id` | `api/merchant/v1/shops/routes.go` | `api/merchant/v1/shops/handler.go` | `Handler.Delete` | `merchant.shops.delete` |
+| GET | `/api/merchant/v1/shops/:id` | `api/merchant/v1/shops/routes.go` | `api/merchant/v1/shops/handler.go` | `Handler.Get` | `merchant.shops.get` |
+| PUT | `/api/merchant/v1/shops/:id` | `api/merchant/v1/shops/routes.go` | `api/merchant/v1/shops/handler.go` | `Handler.Update` | `merchant.shops.update` |
 
 ## Device API（`/api/device/v1`，14 条）
 
-| Operation ID | Method | Path | Handler 文件 | Handler 方法 |
-| --- | --- | --- | --- | --- |
-| `device.deviceidentity.challenge` | POST | `/api/device/v1/auth/challenge` | `api/device/v1/deviceidentity/auth.go` | `AuthHandler.Challenge` |
-| `device.deviceauth.login` | POST | `/api/device/v1/auth/login` | `api/device/v1/deviceauth/handler.go` | `Handler.Login` |
-| `device.deviceauth.logout` | POST | `/api/device/v1/auth/logout` | `api/device/v1/deviceauth/handler.go` | `Handler.Logout` |
-| `device.deviceauth.refresh` | POST | `/api/device/v1/auth/refresh` | `api/device/v1/deviceauth/handler.go` | `Handler.Refresh` |
-| `device.deviceidentity.sign` | POST | `/api/device/v1/auth/sign` | `api/device/v1/deviceidentity/keypair.go` | `KeyPairHandler.Sign` |
-| `device.deviceidentity.verify` | POST | `/api/device/v1/auth/verify` | `api/device/v1/deviceidentity/auth.go` | `AuthHandler.Verify` |
-| `device.devicecomm.getConfig` | GET | `/api/device/v1/config` | `api/device/v1/devicecomm/handler.go` | `Handler.GetConfig` |
-| `device.devicecomm.ackConfig` | POST | `/api/device/v1/config/ack` | `api/device/v1/devicecomm/handler.go` | `Handler.AckConfig` |
-| `device.deviceidentity.enroll` | POST | `/api/device/v1/enroll` | `api/device/v1/deviceidentity/enrollment.go` | `EnrollmentHandler.Enroll` |
-| `device.devicecomm.reportEvent` | POST | `/api/device/v1/events` | `api/device/v1/devicecomm/handler.go` | `Handler.ReportEvent` |
-| `device.devicecomm.heartbeat` | POST | `/api/device/v1/heartbeat` | `api/device/v1/devicecomm/handler.go` | `Handler.Heartbeat` |
-| `device.deviceidentity.generate` | POST | `/api/device/v1/keypair` | `api/device/v1/deviceidentity/keypair.go` | `KeyPairHandler.Generate` |
-| `device.devicecomm.reportLog` | POST | `/api/device/v1/logs` | `api/device/v1/devicecomm/handler.go` | `Handler.ReportLog` |
-| `device.devicecomm.reportStatus` | POST | `/api/device/v1/status` | `api/device/v1/devicecomm/handler.go` | `Handler.ReportStatus` |
+| Method | URL | Route File | Handler File | Handler Method | Operation ID |
+| --- | --- | --- | --- | --- | --- |
+| POST | `/api/device/v1/auth/challenge` | `api/device/v1/auth/routes.go` | `api/device/v1/auth/handler.go` | `Handler.Challenge` | `device.auth.challenge` |
+| POST | `/api/device/v1/auth/login` | `api/device/v1/auth/routes.go` | `api/device/v1/auth/handler.go` | `Handler.Login` | `device.auth.login` |
+| POST | `/api/device/v1/auth/logout` | `api/device/v1/auth/routes.go` | `api/device/v1/auth/handler.go` | `Handler.Logout` | `device.auth.logout` |
+| POST | `/api/device/v1/auth/refresh` | `api/device/v1/auth/routes.go` | `api/device/v1/auth/handler.go` | `Handler.Refresh` | `device.auth.refresh` |
+| POST | `/api/device/v1/auth/sign` | `api/device/v1/auth/routes.go` | `api/device/v1/auth/handler.go` | `Handler.Sign` | `device.auth.sign` |
+| POST | `/api/device/v1/auth/verify` | `api/device/v1/auth/routes.go` | `api/device/v1/auth/handler.go` | `Handler.Verify` | `device.auth.verify` |
+| GET | `/api/device/v1/config` | `api/device/v1/config/routes.go` | `api/device/v1/config/handler.go` | `Handler.GetConfig` | `device.config.getConfig` |
+| POST | `/api/device/v1/config/ack` | `api/device/v1/config/routes.go` | `api/device/v1/config/handler.go` | `Handler.AckConfig` | `device.config.ackConfig` |
+| POST | `/api/device/v1/enroll` | `api/device/v1/enroll/routes.go` | `api/device/v1/enroll/handler.go` | `Handler.Enroll` | `device.enroll.enroll` |
+| POST | `/api/device/v1/events` | `api/device/v1/events/routes.go` | `api/device/v1/events/handler.go` | `Handler.ReportEvent` | `device.events.reportEvent` |
+| POST | `/api/device/v1/heartbeat` | `api/device/v1/heartbeat/routes.go` | `api/device/v1/heartbeat/handler.go` | `Handler.Heartbeat` | `device.heartbeat.heartbeat` |
+| POST | `/api/device/v1/keypair` | `api/device/v1/keypair/routes.go` | `api/device/v1/keypair/handler.go` | `Handler.Generate` | `device.keypair.generate` |
+| POST | `/api/device/v1/logs` | `api/device/v1/logs/routes.go` | `api/device/v1/logs/handler.go` | `Handler.ReportLog` | `device.logs.reportLog` |
+| POST | `/api/device/v1/status` | `api/device/v1/status/routes.go` | `api/device/v1/status/handler.go` | `Handler.ReportStatus` | `device.status.reportStatus` |
 
 ## Open API（`/open/v1`，7 条）
 
-| Operation ID | Method | Path | Handler 文件 | Handler 方法 |
-| --- | --- | --- | --- | --- |
-| `openapi.openauth.token` | POST | `/open/oauth/token` | `api/openapi/v1/openauth/handler.go` | `Handler.Token` |
-| `openapi.device.list` | GET | `/open/v1/devices` | `api/openapi/v1/device/handler.go` | `Handler.List` |
-| `openapi.device.get` | GET | `/open/v1/devices/:id` | `api/openapi/v1/device/handler.go` | `Handler.Get` |
-| `openapi.device.sendCommand` | POST | `/open/v1/devices/:id/commands` | `api/openapi/v1/device/handler.go` | `Handler.SendCommand` |
-| `openapi.device.status` | GET | `/open/v1/devices/:id/status` | `api/openapi/v1/device/handler.go` | `Handler.Status` |
-| `openapi.order.list` | GET | `/open/v1/orders` | `api/openapi/v1/order/handler.go` | `Handler.List` |
-| `openapi.order.get` | GET | `/open/v1/orders/:id` | `api/openapi/v1/order/handler.go` | `Handler.Get` |
+| Method | URL | Route File | Handler File | Handler Method | Operation ID |
+| --- | --- | --- | --- | --- | --- |
+| POST | `/open/oauth/token` | `api/openapi/v1/oauth/routes.go` | `api/openapi/v1/oauth/handler.go` | `Handler.Token` | `openapi.oauth.token` |
+| GET | `/open/v1/devices` | `api/openapi/v1/devices/routes.go` | `api/openapi/v1/devices/handler.go` | `Handler.List` | `openapi.devices.list` |
+| GET | `/open/v1/devices/:id` | `api/openapi/v1/devices/routes.go` | `api/openapi/v1/devices/handler.go` | `Handler.Get` | `openapi.devices.get` |
+| POST | `/open/v1/devices/:id/commands` | `api/openapi/v1/devices/routes.go` | `api/openapi/v1/devices/handler.go` | `Handler.SendCommand` | `openapi.devices.sendCommand` |
+| GET | `/open/v1/devices/:id/status` | `api/openapi/v1/devices/routes.go` | `api/openapi/v1/devices/handler.go` | `Handler.Status` | `openapi.devices.status` |
+| GET | `/open/v1/orders` | `api/openapi/v1/orders/routes.go` | `api/openapi/v1/orders/handler.go` | `Handler.List` | `openapi.orders.list` |
+| GET | `/open/v1/orders/:id` | `api/openapi/v1/orders/routes.go` | `api/openapi/v1/orders/handler.go` | `Handler.Get` | `openapi.orders.get` |
 
 ## 基础设施端点（`-`，2 条）
 
-| Operation ID | Method | Path | Handler 文件 | Handler 方法 |
-| --- | --- | --- | --- | --- |
-| `infra.http.healthHandler` | GET | `/health` | `internal/http/server.go` | `Server.healthHandler` |
-| `infra.http.readyHandler` | GET | `/ready` | `internal/http/server.go` | `Server.readyHandler` |
+| Method | URL | Route File | Handler File | Handler Method | Operation ID |
+| --- | --- | --- | --- | --- | --- |
+| GET | `/health` | - | `internal/http/server.go` | `Server.healthHandler` | `infra.http.healthHandler` |
+| GET | `/ready` | - | `internal/http/server.go` | `Server.readyHandler` | `infra.http.readyHandler` |
+
+## 未挂载模块
+
+下列业务模块存在 `routes.go`，但**未**被版本入口调用，因此其路由不会出现在上面的索引中：
+
+| 业务目录 | 说明 |
+| --- | --- |
+| `api/platform/v1/auth` | 未在 api/{端}/v1/routes.go 中调用 RegisterRoutes，路由未挂载 |
 
 ## 未解析路由
 

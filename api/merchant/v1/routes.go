@@ -7,17 +7,23 @@
 //   - 认证中间件：merchant-api audience
 //   - 数据隔离：所有业务模块查询强制 merchant_id 条件
 //
-// 目录约定：本包只做 URL 前缀分组 + 中间件挂载，各业务模块的 Handler 与路由
-// 注册位于 api/merchant/v1/{业务模块}。
+// 目录约定：本包只做 URL 前缀分组 + 中间件挂载 + 业务模块组装，
+// 各业务模块的 routes.go / handler.go 位于 api/merchant/v1/{业务资源}：
+//
+//	auth     /auth/{login,refresh,logout,me}
+//	profile  /profile
+//	members  /members
+//	shops    /shops
 package v1
 
 import (
 	"github.com/gin-gonic/gin"
 	"gorm.io/gorm"
 
-	"dms-server-api/api/merchant/v1/identity"
-	"dms-server-api/api/merchant/v1/merchant"
-	"dms-server-api/api/merchant/v1/shop"
+	authapi "dms-server-api/api/merchant/v1/auth"
+	"dms-server-api/api/merchant/v1/members"
+	"dms-server-api/api/merchant/v1/profile"
+	"dms-server-api/api/merchant/v1/shops"
 	"dms-server-api/internal/auth"
 	"dms-server-api/internal/db"
 	"dms-server-api/internal/middleware"
@@ -47,15 +53,16 @@ func RegisterRoutes(engine *gin.Engine, database *db.DB, jwt *auth.Manager) {
 
 	// 1. 认证模块 —— 内部自己拆分免认证路由（login/refresh）和受保护路由（me/logout），
 	//    并注入 MerchantResolver（登录时把 merchant_id 写入 Token）
-	identity.RegisterRoutes(merchantGroup, jwt, gormDB)
+	authapi.RegisterRoutes(merchantGroup, jwt, gormDB)
 
 	// 2. 受保护路由 —— Authenticate + MerchantContext
 	protected := merchantGroup.Group("")
 	protected.Use(middleware.Authenticate(jwt, auth.AudienceMerchant))
 	protected.Use(middleware.MerchantContext())
 
-	merchant.RegisterRoutes(protected, gormDB)
-	shop.RegisterRoutes(protected, gormDB)
+	profile.RegisterRoutes(protected, gormDB)
+	members.RegisterRoutes(protected, gormDB)
+	shops.RegisterRoutes(protected, gormDB)
 }
 
 // safeGormDB 从 *db.DB 中提取 *gorm.DB，nil 安全。

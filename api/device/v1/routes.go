@@ -2,19 +2,25 @@
 //
 // URL 前缀：/api/device/v1
 //
-// 职责：
-//   - 设备认证（mid + device_password_hash → device-api audience token）
-//   - 设备通信接口：heartbeat / config / status / events / logs
-//   - 全部按幂等设计（同一份数据重复上报不应产生副作用）
+// 目录约定：本包只做 URL 前缀分组 + 中间件挂载 + 业务模块组装，
+// 各业务模块的 routes.go / handler.go 位于 api/device/v1/{业务资源}：
 //
-// Centrifugo 职责边界（文档 §7.3）：
-//   - 指令下发走 Centrifugo WebSocket，不走 HTTP API
-//   - HTTP 只负责认证 + 上报 + 拉配置
+//	enroll     POST /enroll
+//	keypair    POST /keypair
+//	auth       POST /auth/{login,refresh,challenge,verify,sign,logout}
+//	heartbeat  POST /heartbeat
+//	config     GET  /config、POST /config/ack
+//	status     POST /status
+//	events     POST /events
+//	logs       POST /logs
 //
-// 兼容性（文档 §7.4）：
-//   - 保留旧设备仍在使用的请求字段
-//   - 不随意修改字段类型 / 响应结构 / 认证语义 / 通信流程
-//   - 新增字段必须可选（向后兼容）
+// 认证链路：
+//   - 设备用 mid + device_password_hash 登录，或激活码注册后用 Ed25519 挑战应答换 Token
+//   - Token Audience = "device-api"（与 platform/merchant 完全隔离）
+//   - Principal.Type = "device"
+//
+// 兼容性（文档 §7.4）：保留旧设备仍在使用的请求字段，不随意修改字段类型 /
+// 响应结构 / 认证语义 / 通信流程；新增字段必须可选（向后兼容）。
 package v1
 
 import (
@@ -22,9 +28,14 @@ import (
 	"go.uber.org/zap"
 	"gorm.io/gorm"
 
-	"dms-server-api/api/device/v1/deviceauth"
-	"dms-server-api/api/device/v1/devicecomm"
-	"dms-server-api/api/device/v1/deviceidentity"
+	authapi "dms-server-api/api/device/v1/auth"
+	deviceconfig "dms-server-api/api/device/v1/config"
+	"dms-server-api/api/device/v1/enroll"
+	"dms-server-api/api/device/v1/events"
+	"dms-server-api/api/device/v1/heartbeat"
+	"dms-server-api/api/device/v1/keypair"
+	"dms-server-api/api/device/v1/logs"
+	"dms-server-api/api/device/v1/status"
 	"dms-server-api/internal/auth"
 	"dms-server-api/internal/config"
 	"dms-server-api/internal/db"
@@ -33,29 +44,6 @@ import (
 )
 
 // RegisterRoutes 将 Device API v1 路由注册到 engine 上。
-//
-// 路由结构：
-//
-//	/api/device/v1/enroll           ← 免认证（激活码注册）
-//	/api/device/v1/keypair         ← 免认证（生成测试用密钥对，不存储）
-//	/api/device/v1/auth/login      ← 免认证（mid + password 换 token）
-//	/api/device/v1/auth/refresh    ← 免认证
-//	/api/device/v1/auth/challenge  ← 免认证（Ed25519 挑战应答）
-//	/api/device/v1/auth/verify     ← 免认证（验签换 token）
-//	/api/device/v1/auth/sign       ← 免认证（生成测试用签名，不存储）
-//	/api/device/v1/auth/logout     ← device-api 认证
-//	/api/device/v1/heartbeat       ← device-api 认证（幂等）
-//	/api/device/v1/config          ← device-api 认证（幂等）
-//	/api/device/v1/config/ack      ← device-api 认证（幂等）
-//	/api/device/v1/status          ← device-api 认证（幂等）
-//	/api/device/v1/events          ← device-api 认证（幂等，event_id 去重）
-//	/api/device/v1/logs            ← device-api 认证
-//
-// 认证链路：
-//   - 设备用 mid + device_password_hash 登录
-//   - 或通过激活码注册后用 Ed25519 挑战应答换取 Token
-//   - Token Audience = "device-api"（与 platform/merchant 完全隔离）
-//   - Principal.Type = "device"
 func RegisterRoutes(
 	engine *gin.Engine,
 	database *db.DB,
@@ -69,23 +57,20 @@ func RegisterRoutes(
 	// Device API 顶层 group
 	deviceGroup := engine.Group("/api/device/v1")
 
-	// 1. 设备身份模块 —— 注册 / 挑战应答（全部免认证）
-	deviceidentity.RegisterRoutes(deviceGroup, deviceidentity.Options{
-		DB:           gormDB,
-		JWT:          jwt,
-		Redis:        redisClient,
-		Logger:       logger,
-		ChallengeTTL: deviceAuth.ChallengeTTL,
-		TokenTTL:     deviceAuth.TokenTTL,
-	})
+	// 1. 免认证业务模块
+	enroll.RegisterRoutes(deviceGroup, gormDB, logger)
+	keypair.RegisterRoutes(deviceGroup)
+	authapi.RegisterRoutes(deviceGroup, jwt, gormDB, redisClient, deviceAuth.ChallengeTTL, deviceAuth.TokenTTL)
 
-	// 2. 认证模块 —— 自己内部拆分免认证/受保护子组
-	deviceauth.RegisterRoutes(deviceGroup, jwt, gormDB)
-
-	// 3. 通信接口 —— 全部要求 device-api 认证
+	// 2. 需 device-api 认证的上报模块
 	protected := deviceGroup.Group("")
 	protected.Use(middleware.Authenticate(jwt, auth.AudienceDevice))
-	devicecomm.RegisterRoutes(protected, gormDB)
+
+	heartbeat.RegisterRoutes(protected, gormDB)
+	deviceconfig.RegisterRoutes(protected, gormDB)
+	status.RegisterRoutes(protected, gormDB)
+	events.RegisterRoutes(protected, gormDB)
+	logs.RegisterRoutes(protected, gormDB)
 }
 
 // safeGormDB 从 *db.DB 中提取 *gorm.DB，nil 安全。

@@ -14,6 +14,7 @@ import (
 // declInfo 描述源码中一个函数 / 方法声明的定位信息。
 type declInfo struct {
 	file   string // 相对模块根目录的文件路径（/ 分隔）
+	dir    string // 相对模块根目录的目录路径（/ 分隔），模块根为 "."
 	recv   string // 接收者类型名（如 Handler）；普通函数为空
 	name   string // 函数名 / 方法名
 	module string // 业务模块名（声明所在目录的最后一段）
@@ -73,7 +74,12 @@ func loadDecls(root, modulePath string) (map[string]declInfo, error) {
 			if !ok || fn.Name == nil {
 				continue
 			}
-			info := declInfo{file: relFile, name: fn.Name.Name, module: module}
+			info := declInfo{
+				file:   relFile,
+				dir:    filepath.ToSlash(relDir),
+				name:   fn.Name.Name,
+				module: module,
+			}
 			symbol := pkgPath + "." + fn.Name.Name
 			if fn.Recv != nil && len(fn.Recv.List) > 0 {
 				recvType := types.ExprString(fn.Recv.List[0].Type) // "*Handler" / "Handler"
