@@ -25,10 +25,10 @@ func RegisterRoutes(parent *gin.RouterGroup, db *gorm.DB) {
 
 	g := parent.Group("/shops")
 	{
-		g.POST("", h.CreateShop)
-		g.GET("", h.ListShops)
-		g.GET("/:id", h.GetShop)
-		g.PUT("/:id", h.UpdateShop)
-		g.DELETE("/:id", h.DeleteShop)
+		g.POST("", h.Create)
+		g.GET("", h.List)
+		g.GET("/:id", h.Get)
+		g.PUT("/:id", h.Update)
+		g.DELETE("/:id", h.Delete)
 	}
 }

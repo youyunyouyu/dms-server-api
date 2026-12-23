@@ -44,31 +44,7 @@ func RegisterRoutes(engine *gin.Engine, jwt *auth.Manager) {
 	g := engine.Group("/open/v1")
 	g.Use(middleware.Authenticate(jwt, auth.AudienceOpenAPI))
 
-	deviceHandler := device.New()
-
-	// /devices — devices:read scope
-	devicesGroup := g.Group("/devices")
-	devicesGroup.Use(middleware.RequireScope("devices:read"))
-	{
-		devicesGroup.GET("", deviceHandler.List)
-		devicesGroup.GET("/:id", deviceHandler.Get)
-		devicesGroup.GET("/:id/status", deviceHandler.Status)
-	}
-
-	// /devices/:id/commands — commands:send scope
-	cmdGroup := g.Group("/devices/:id/commands")
-	cmdGroup.Use(middleware.RequireScope("commands:send"))
-	{
-		cmdGroup.POST("", deviceHandler.SendCommand)
-	}
-
-	orderHandler := order.New()
-
-	// /orders — orders:read scope
-	ordersGroup := g.Group("/orders")
-	ordersGroup.Use(middleware.RequireScope("orders:read"))
-	{
-		ordersGroup.GET("", orderHandler.List)
-		ordersGroup.GET("/:id", orderHandler.Get)
-	}
+	// 各业务模块自行注册路由与 scope 中间件（目录规范：routes.go + handler.go）
+	device.RegisterRoutes(g)
+	order.RegisterRoutes(g)
 }

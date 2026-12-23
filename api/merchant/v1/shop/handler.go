@@ -42,7 +42,7 @@ func merchantIDFromContext(c *gin.Context) (uint64, bool) {
 	return id, ok
 }
 
-// CreateShop POST /shops
+// Create POST /shops
 //
 //	@Summary		创建门店
 //	@Description	为当前商家创建一个新门店。
@@ -54,7 +54,7 @@ func merchantIDFromContext(c *gin.Context) (uint64, bool) {
 //	@Failure		400	{object}	response.Response
 //	@Failure		401	{object}	response.Response
 //	@Router			/api/merchant/v1/shops [post]
-func (h *Handler) CreateShop(c *gin.Context) {
+func (h *Handler) Create(c *gin.Context) {
 	merchantID, ok := merchantIDFromContext(c)
 	if !ok {
 		response.Error(c, http.StatusInternalServerError, http.StatusInternalServerError, "merchant context missing")
@@ -73,7 +73,7 @@ func (h *Handler) CreateShop(c *gin.Context) {
 	c.JSON(http.StatusCreated, response.Response{Code: http.StatusCreated, Message: "created", Data: shop})
 }
 
-// GetShop GET /shops/:id
+// Get GET /shops/:id
 //
 //	@Summary		获取门店详情
 //	@Description	按 ID 获取门店详情（属于当前商家）。
@@ -84,7 +84,7 @@ func (h *Handler) CreateShop(c *gin.Context) {
 //	@Failure		401	{object}	response.Response
 //	@Failure		404	{object}	response.Response
 //	@Router			/api/merchant/v1/shops/{id} [get]
-func (h *Handler) GetShop(c *gin.Context) {
+func (h *Handler) Get(c *gin.Context) {
 	merchantID, ok := merchantIDFromContext(c)
 	if !ok {
 		response.Error(c, http.StatusInternalServerError, http.StatusInternalServerError, "merchant context missing")
@@ -103,7 +103,7 @@ func (h *Handler) GetShop(c *gin.Context) {
 	response.OK(c, shop)
 }
 
-// ListShops GET /shops
+// List GET /shops
 //
 //	@Summary		查询门店列表
 //	@Description	分页返回当前商家下的所有门店。
@@ -114,7 +114,7 @@ func (h *Handler) GetShop(c *gin.Context) {
 //	@Success		200	{object}	response.Response{data=shopmodel.ListShopsResponse}
 //	@Failure		401	{object}	response.Response
 //	@Router			/api/merchant/v1/shops [get]
-func (h *Handler) ListShops(c *gin.Context) {
+func (h *Handler) List(c *gin.Context) {
 	merchantID, ok := merchantIDFromContext(c)
 	if !ok {
 		response.Error(c, http.StatusInternalServerError, http.StatusInternalServerError, "merchant context missing")
@@ -129,7 +129,7 @@ func (h *Handler) ListShops(c *gin.Context) {
 	response.OK(c, resp)
 }
 
-// UpdateShop PUT /shops/:id
+// Update PUT /shops/:id
 //
 //	@Summary		更新门店
 //	@Description	更新指定门店的字段（属于当前商家）。
@@ -143,7 +143,7 @@ func (h *Handler) ListShops(c *gin.Context) {
 //	@Failure		401	{object}	response.Response
 //	@Failure		404	{object}	response.Response
 //	@Router			/api/merchant/v1/shops/{id} [put]
-func (h *Handler) UpdateShop(c *gin.Context) {
+func (h *Handler) Update(c *gin.Context) {
 	merchantID, ok := merchantIDFromContext(c)
 	if !ok {
 		response.Error(c, http.StatusInternalServerError, http.StatusInternalServerError, "merchant context missing")
@@ -167,7 +167,7 @@ func (h *Handler) UpdateShop(c *gin.Context) {
 	response.OK(c, shop)
 }
 
-// DeleteShop DELETE /shops/:id
+// Delete DELETE /shops/:id
 //
 //	@Summary		删除门店
 //	@Description	删除指定门店（属于当前商家）。
@@ -178,7 +178,7 @@ func (h *Handler) UpdateShop(c *gin.Context) {
 //	@Failure		401	{object}	response.Response
 //	@Failure		404	{object}	response.Response
 //	@Router			/api/merchant/v1/shops/{id} [delete]
-func (h *Handler) DeleteShop(c *gin.Context) {
+func (h *Handler) Delete(c *gin.Context) {
 	merchantID, ok := merchantIDFromContext(c)
 	if !ok {
 		response.Error(c, http.StatusInternalServerError, http.StatusInternalServerError, "merchant context missing")
