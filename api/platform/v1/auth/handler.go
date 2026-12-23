@@ -54,7 +54,7 @@ func (h *Handler) Login(c *gin.Context) {
 		return
 	}
 
-	tokens, err := h.svc.Login(c.Request.Context(), req.Email, req.Password, h.audience)
+	tokens, err := h.svc.Login(c.Request.Context(), req.Email, req.Password)
 	if err != nil {
 		switch {
 		case errors.Is(err, service.ErrInvalidCredential):
@@ -88,7 +88,7 @@ func (h *Handler) Refresh(c *gin.Context) {
 		return
 	}
 
-	tokens, err := h.svc.Refresh(req.RefreshToken, h.audience)
+	tokens, err := h.svc.Refresh(req.RefreshToken)
 	if err != nil {
 		if errors.Is(err, service.ErrRefreshInvalid) {
 			response.Error(c, http.StatusUnauthorized, http.StatusUnauthorized, err.Error())
@@ -110,12 +110,12 @@ func (h *Handler) Refresh(c *gin.Context) {
 //	@Failure		401	{object}	response.Response
 //	@Router			/api/platform/v1/auth/logout [post]
 func (h *Handler) Logout(c *gin.Context) {
-	p, err := auth.GetPrincipal(c)
-	if err != nil {
+	claims, ok := auth.GetPlatformClaims(c)
+	if !ok {
 		response.Error(c, http.StatusUnauthorized, http.StatusUnauthorized, "unauthenticated")
 		return
 	}
-	if err := h.svc.Logout(c.Request.Context(), p.ID); err != nil {
+	if err := h.svc.Logout(c.Request.Context(), claims.Subject); err != nil {
 		response.Fail(c, err)
 		return
 	}
@@ -132,12 +132,12 @@ func (h *Handler) Logout(c *gin.Context) {
 //	@Failure		401	{object}	response.Response
 //	@Router			/api/platform/v1/auth/me [get]
 func (h *Handler) Me(c *gin.Context) {
-	p, err := auth.GetPrincipal(c)
-	if err != nil {
+	claims, ok := auth.GetPlatformClaims(c)
+	if !ok {
 		response.Error(c, http.StatusUnauthorized, http.StatusUnauthorized, "unauthenticated")
 		return
 	}
-	me, err := h.svc.Me(c.Request.Context(), p)
+	me, err := h.svc.MePlatform(c.Request.Context(), claims)
 	if err != nil {
 		response.Fail(c, err)
 		return

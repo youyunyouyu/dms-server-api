@@ -121,12 +121,12 @@ func (h *Handler) Refresh(c *gin.Context) {
 //	@Failure		401	{object}	response.Response
 //	@Router			/api/device/v1/auth/logout [post]
 func (h *Handler) Logout(c *gin.Context) {
-	p, err := internalauth.GetPrincipal(c)
-	if err != nil {
+	claims, ok := internalauth.GetDeviceClaims(c)
+	if !ok {
 		response.Error(c, http.StatusUnauthorized, http.StatusUnauthorized, "unauthenticated")
 		return
 	}
-	if err := h.login.Logout(p); err != nil {
+	if err := h.login.Logout(claims); err != nil {
 		response.Fail(c, err)
 		return
 	}

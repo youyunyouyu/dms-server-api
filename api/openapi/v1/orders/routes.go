@@ -3,7 +3,7 @@ package orders
 import (
 	"github.com/gin-gonic/gin"
 
-	"dms-server-api/internal/middleware"
+	authmw "dms-server-api/internal/middleware/auth"
 )
 
 // RegisterRoutes 在 parent（已挂 open-api 认证）上注册开放 API 的订单路由。
@@ -14,7 +14,7 @@ func RegisterRoutes(parent *gin.RouterGroup) {
 	h := New()
 
 	ordersGroup := parent.Group("/orders")
-	ordersGroup.Use(middleware.RequireScope("orders:read"))
+	ordersGroup.Use(authmw.RequireScope("orders:read"))
 	ordersGroup.GET("", h.List)
 	ordersGroup.GET("/:id", h.Get)
 }

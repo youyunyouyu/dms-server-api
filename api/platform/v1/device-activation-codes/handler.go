@@ -131,13 +131,13 @@ func (h *Handler) Revoke(c *gin.Context) {
 	response.OK(c, item)
 }
 
-// createdByFromContext 从平台端 Principal 解析操作人 ID（可选）。
+// createdByFromContext 从平台端 Claims 解析操作人 ID（可选）。
 func createdByFromContext(c *gin.Context) *uint64 {
-	p, err := auth.GetPrincipal(c)
-	if err != nil {
+	claims, ok := auth.GetPlatformClaims(c)
+	if !ok {
 		return nil
 	}
-	id, err := strconv.ParseUint(p.ID, 10, 64)
+	id, err := strconv.ParseUint(claims.Subject, 10, 64)
 	if err != nil {
 		return nil
 	}

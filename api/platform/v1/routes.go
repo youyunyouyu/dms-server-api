@@ -49,7 +49,7 @@ func RegisterRoutes(
 	// 2. 受保护的业务模块 —— 同一路径前缀但挂 platform-api 认证中间件
 	protected := platformGroup.Group("")
 
-	//TODO 临时注释，后续再开启
+	//TODO 临时注释，后续再开启（启用时改用 authmw.PlatformAuth(jwt)）
 	//protected.Use(middleware.Authenticate(jwt, auth.AudiencePlatform))
 
 	system.RegisterRoutes(protected, database, "")

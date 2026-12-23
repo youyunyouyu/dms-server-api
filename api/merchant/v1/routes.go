@@ -27,6 +27,7 @@ import (
 	"dms-server-api/internal/auth"
 	"dms-server-api/internal/db"
 	"dms-server-api/internal/middleware"
+	authmw "dms-server-api/internal/middleware/auth"
 )
 
 // RegisterRoutes 将 Merchant API v1 的所有路由注册到 engine 上。
@@ -57,7 +58,7 @@ func RegisterRoutes(engine *gin.Engine, database *db.DB, jwt *auth.Manager) {
 
 	// 2. 受保护路由 —— Authenticate + MerchantContext
 	protected := merchantGroup.Group("")
-	protected.Use(middleware.Authenticate(jwt, auth.AudienceMerchant))
+	protected.Use(authmw.MerchantAuth(jwt))
 	protected.Use(middleware.MerchantContext())
 
 	profile.RegisterRoutes(protected, gormDB)

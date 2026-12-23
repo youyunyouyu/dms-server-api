@@ -17,17 +17,14 @@ import (
 	"dms-server-api/pkg/response"
 )
 
-// DeviceID 从 device-api Principal 解析设备 ID。
-// 返回 false 表示未认证或 Principal 类型不是 device。
+// DeviceID 从 device-api Claims 解析设备 ID。
+// 返回 false 表示未通过设备端认证中间件。
 func DeviceID(c *gin.Context) (uint64, bool) {
-	p, err := auth.GetPrincipal(c)
-	if err != nil {
+	claims, ok := auth.GetDeviceClaims(c)
+	if !ok {
 		return 0, false
 	}
-	if p.Type != "device" {
-		return 0, false
-	}
-	id, err := strconv.ParseUint(p.ID, 10, 64)
+	id, err := strconv.ParseUint(claims.Subject, 10, 64)
 	if err != nil {
 		return 0, false
 	}

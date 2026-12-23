@@ -67,6 +67,18 @@ redis:
   password: ""
   db: 0
 
+# Phase 3: JWT 认证配置
+# 用于用户 Access Token / Refresh Token 的签发与校验。
+jwt:
+  # 签名密钥。生产环境必须修改，默认值仅用于开发。
+  secret: "dev-secret-change-me-in-production"
+  # 签发者标识，写入 JWT iss claim。
+  issuer: "dms-server-api"
+  # Access Token 有效期，默认 2h。
+  access_ttl: "2h"
+  # Refresh Token 有效期，默认 168h（7d）。
+  refresh_ttl: "168h"
+
 # 设备身份认证配置
 # Challenge-Response 认证中 nonce 的 Redis 有效期，以及设备专用 JWT 的有效期。
 device_auth:

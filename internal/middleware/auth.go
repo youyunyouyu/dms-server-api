@@ -1,107 +1,34 @@
 // Package middleware 提供 Gin HTTP 中间件。
+//
+// 本文件保留向后兼容的入口函数，内部委托到四端独立的认证中间件。
+// 新代码请优先使用 internal/middleware/auth 包的类型化入口：
+//
+//	auth.PlatformAuth / auth.MerchantAuth / auth.DeviceAuth / auth.OpenAPIAuth
 package middleware
 
 import (
-	"errors"
-	"net/http"
-	"strings"
-
 	"github.com/gin-gonic/gin"
 
 	"dms-server-api/internal/auth"
-	"dms-server-api/pkg/response"
+	authmw "dms-server-api/internal/middleware/auth"
 )
 
-// Authenticate 返回一个认证中间件：
+// Authenticate 返回一个按 audience 分派的认证中间件。
 //
-//  1. 从 Authorization: Bearer xxx 提取 token
-//  2. 验证签名 + 过期 + Audience
-//  3. 把 Principal 存入 gin.Context
-//
-// expectedAudience 必须匹配目标 API 端的 Audience（platform-api / merchant-api / device-api / open-api）。
-// 这是四端 Token 隔离的核心 —— Platform Token 不能访问 Merchant API。
+// 已废弃：请改用各端独立的中间件（PlatformAuth / MerchantAuth / DeviceAuth / OpenAPIAuth）。
+// 这里仅为兼容现有路由入口保留，内部按 expectedAudience 路由到对应验证逻辑。
 func Authenticate(mgr *auth.Manager, expectedAudience string) gin.HandlerFunc {
-	return func(c *gin.Context) {
-		// 提取 token
-		h := c.GetHeader("Authorization")
-		if h == "" {
-			response.Error(c, http.StatusUnauthorized, http.StatusUnauthorized, "missing authorization header")
-			c.Abort()
-			return
-		}
-		parts := strings.SplitN(h, " ", 2)
-		if len(parts) != 2 || !strings.EqualFold(parts[0], "Bearer") {
-			response.Error(c, http.StatusUnauthorized, http.StatusUnauthorized, "invalid authorization format")
-			c.Abort()
-			return
-		}
-		tokenStr := strings.TrimSpace(parts[1])
-
-		// 验证
-		p, err := mgr.Verify(tokenStr, expectedAudience)
-		if err != nil {
-			var code int
-			var msg string
-			switch {
-			case errors.Is(err, auth.ErrTokenExpired):
-				code = http.StatusUnauthorized
-				msg = "token expired"
-			case errors.Is(err, auth.ErrTokenSignature),
-				errors.Is(err, auth.ErrTokenMalformed):
-				code = http.StatusUnauthorized
-				msg = "invalid token"
-			case errors.Is(err, auth.ErrAudienceMismatch):
-				code = http.StatusForbidden
-				msg = "token audience does not match this API"
-			default:
-				code = http.StatusUnauthorized
-				msg = "authentication failed"
-			}
-			response.Error(c, code, code, msg)
-			c.Abort()
-			return
-		}
-
-		auth.SetPrincipal(c, p)
-		c.Next()
-	}
-}
-
-// RequirePermission 返回一个权限检查中间件。
-// 要求 Principal 的 Permissions 包含指定的 permission，否则返回 403。
-// 仅适用于 user 类型主体（platform / merchant）。
-func RequirePermission(permission string) gin.HandlerFunc {
-	return func(c *gin.Context) {
-		p, err := auth.GetPrincipal(c)
-		if err != nil {
-			response.Error(c, http.StatusUnauthorized, http.StatusUnauthorized, "unauthenticated")
-			c.Abort()
-			return
-		}
-		if !p.HasPermission(permission) {
-			response.Error(c, http.StatusForbidden, http.StatusForbidden, "permission denied")
-			c.Abort()
-			return
-		}
-		c.Next()
-	}
-}
-
-// RequireScope 返回一个 scope 检查中间件。
-// 适用于 OAuth2 application 主体（Open API）。
-func RequireScope(scope string) gin.HandlerFunc {
-	return func(c *gin.Context) {
-		p, err := auth.GetPrincipal(c)
-		if err != nil {
-			response.Error(c, http.StatusUnauthorized, http.StatusUnauthorized, "unauthenticated")
-			c.Abort()
-			return
-		}
-		if !p.HasScope(scope) {
-			response.Error(c, http.StatusForbidden, http.StatusForbidden, "scope denied")
-			c.Abort()
-			return
-		}
-		c.Next()
+	switch expectedAudience {
+	case auth.AudiencePlatform:
+		return authmw.PlatformAuth(mgr)
+	case auth.AudienceMerchant:
+		return authmw.MerchantAuth(mgr)
+	case auth.AudienceDevice:
+		return authmw.DeviceAuth(mgr)
+	case auth.AudienceOpenAPI:
+		return authmw.OpenAPIAuth(mgr)
+	default:
+		// 未知 audience：永远拒绝，避免静默放行。
+		return func(c *gin.Context) { c.Abort() }
 	}
 }

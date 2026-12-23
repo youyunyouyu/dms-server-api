@@ -2,6 +2,7 @@ package service
 
 import (
 	"context"
+	"encoding/json"
 	"errors"
 	"fmt"
 	"strconv"
@@ -123,18 +124,21 @@ func (s *AuthService) VerifyChallenge(ctx context.Context, req model.VerifyReque
 	}
 
 	// 3. 签发设备专用 JWT（sub 保持数字设备 ID，兼容 devicecomm）
-	principal := auth.Principal{
-		ID:       strconv.FormatUint(device.ID, 10),
-		Type:     "device",
-		Audience: auth.AudienceDevice,
-		Mid:      req.Mid,
-		KeyID:    req.KeyID,
+	//    DeviceClaims 仅承载 MID（规范 §3.4 明确：不放 KeyID / ShopIDs / Permissions）。
+	// 4. 签发设备专用 JWT（sub 保持数字设备 ID，兼容 devicecomm）
+	channels := []string{"$device:" + req.Mid + ":cmd"}
+	info := map[string]string{
+		"mid": req.Mid,
 	}
-	if device.ShopID != 0 {
-		principal.ShopIDs = []string{strconv.FormatInt(device.ShopID, 10)}
+	infoB, _ := json.Marshal(info)
+	claims := auth.DeviceClaims{
+		BaseClaims: auth.BaseClaims{Subject: strconv.FormatUint(device.ID, 10)},
+		MID:        req.Mid,
+		Info:       json.RawMessage(infoB),
+		Channels:   channels,
 	}
 
-	token, err := s.jwt.SignAccessWithTTL(principal, s.tokenTTL)
+	token, err := s.jwt.SignDeviceWithTTL(claims, s.tokenTTL)
 	if err != nil {
 		return nil, fmt.Errorf("sign device token: %w", err)
 	}

@@ -69,6 +69,9 @@ lint:
 vulncheck:
 	govulncheck ./...
 
+device-token:
+	go test ./internal/auth -run TestGenerateDeviceToken -v -mid SJK609001 -sub 1002 -ttl 24h	
+
 # ---- Swagger ----
 
 # 统一入口：先生成完整 swagger.json，再拆分 4 份子文档到 docs/swagger/<name>/swagger.json

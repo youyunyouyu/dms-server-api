@@ -27,7 +27,7 @@ import (
 	"dms-server-api/api/openapi/v1/oauth"
 	"dms-server-api/api/openapi/v1/orders"
 	"dms-server-api/internal/auth"
-	"dms-server-api/internal/middleware"
+	authmw "dms-server-api/internal/middleware/auth"
 )
 
 // RegisterRoutes 将 Open API v1 路由注册到 engine 上。
@@ -46,7 +46,7 @@ func RegisterRoutes(engine *gin.Engine, jwt *auth.Manager) {
 	oauth.RegisterRoutes(engine, jwt)
 
 	g := engine.Group("/open/v1")
-	g.Use(middleware.Authenticate(jwt, auth.AudienceOpenAPI))
+	g.Use(authmw.OpenAPIAuth(jwt))
 
 	// 各业务模块自行注册路由与 scope 中间件（目录规范：routes.go + handler.go）
 	devices.RegisterRoutes(g)

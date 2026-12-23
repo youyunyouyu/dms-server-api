@@ -80,20 +80,18 @@ func (s *Service) IssueToken(ctx context.Context, req openmodel.TokenRequest) (*
 		requestedScopes = app.allowedScopes
 	}
 
-	// 4. 签发 token
-	principal := auth.Principal{
-		ID:       req.ClientID,
-		Type:     "application",
-		Audience: auth.AudienceOpenAPI,
-		Scopes:   requestedScopes,
-	}
-	tokenPair, err := s.jwt.SignAccess(principal)
+	// 4. 签发 token（OpenAPIClaims，aud = open-api）
+	tokenPair, err := s.jwt.SignOpenAPI(auth.OpenAPIClaims{
+		BaseClaims: auth.BaseClaims{Subject: req.ClientID},
+		KeyID:      req.ClientID,
+		Scopes:     requestedScopes,
+	})
 	if err != nil {
 		return nil, err
 	}
 
 	return &openmodel.TokenResponse{
-		AccessToken: tokenPair, // SignAccess 返回 string
+		AccessToken: tokenPair, // SignOpenAPI 返回 string
 		TokenType:   "Bearer",
 		ExpiresIn:   int64(s.jwt.AccessTTL().Seconds()),
 		Scope:       strings.Join(requestedScopes, " "),
@@ -107,14 +105,11 @@ func (s *Service) IssueTokenPair(ctx context.Context, req openmodel.TokenRequest
 	if err != nil {
 		return nil, err
 	}
-	// IssueToken 只用 SignAccess，这里手动补 refresh
-	principal := auth.Principal{
-		ID:       req.ClientID,
-		Type:     "application",
-		Audience: auth.AudienceOpenAPI,
-		Scopes:   strings.Split(resp.Scope, " "),
-	}
-	return s.jwt.SignPair(principal)
+	return s.jwt.SignOpenAPIPair(auth.OpenAPIClaims{
+		BaseClaims: auth.BaseClaims{Subject: req.ClientID},
+		KeyID:      req.ClientID,
+		Scopes:     strings.Split(resp.Scope, " "),
+	})
 }
 
 func containsScope(allowed []string, target string) bool {

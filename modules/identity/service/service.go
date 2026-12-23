@@ -4,7 +4,8 @@
 //   - Service 层不依赖 gin.Context
 //   - 通过构造函数注入 auth.Manager + user.Repository
 //   - Login 根据 email 查用户 → 验密码（当前 dev 模式下 password == email）→ 签 Token
-//   - 可选 MerchantResolver：商家端登录时解析 merchant_id 写入 Principal
+//   - 平台端与商家端使用独立 Claims：PlatformClaims / MerchantClaims
+//   - MerchantResolver：商家端登录时解析 merchant_id 写入 MerchantClaims
 //     （identity 模块不知道 merchant 表结构，用接口解耦，避免依赖环）
 package service
 
@@ -50,9 +51,11 @@ func NewMerchant(jwt *auth.Manager, userRepo *userrepo.Repository, resolver Merc
 }
 
 // Login 验证凭证并签发 TokenPair。
-// audience 必须由调用方（各端独立 routes）传入 —— 同一套 identity 逻辑可以被 platform 和 merchant 两端复用，
-// 但签发的 Token Audience 不同。
-func (s *Service) Login(ctx context.Context, email, password, audience string) (*auth.TokenPair, error) {
+//
+// 签发端由 merchantResolver 是否存在决定：
+//   - 存在 → 商家端（MerchantClaims，aud = merchant-api）
+//   - 不存在 → 平台端（PlatformClaims，aud = platform-api）
+func (s *Service) Login(ctx context.Context, email, password string) (*auth.TokenPair, error) {
 	if s.userRepo == nil {
 		return nil, ErrInvalidCredential // DB disabled 时假装认证失败（不暴露 Service 不可用）
 	}
@@ -71,11 +74,7 @@ func (s *Service) Login(ctx context.Context, email, password, audience string) (
 		return nil, ErrInvalidCredential
 	}
 
-	principal := auth.Principal{
-		ID:       fmt.Sprintf("%d", user.ID),
-		Type:     "user",
-		Audience: audience,
-	}
+	userID := fmt.Sprintf("%d", user.ID)
 
 	// 商家端：登录时解析 merchant_id 写入 Token
 	if s.merchantResolver != nil {
@@ -86,21 +85,55 @@ func (s *Service) Login(ctx context.Context, email, password, audience string) (
 		if merchantID == 0 {
 			return nil, ErrUserNotBound
 		}
-		principal.MerchantID = fmt.Sprintf("%d", merchantID)
+		return s.jwt.SignMerchantPair(auth.MerchantClaims{
+			BaseClaims: auth.BaseClaims{Subject: userID},
+			MerchantID: fmt.Sprintf("%d", merchantID),
+		})
 	}
 
-	return s.jwt.SignPair(principal)
+	// 平台端
+	return s.jwt.SignPlatformPair(auth.PlatformClaims{
+		BaseClaims: auth.BaseClaims{Subject: userID},
+	})
 }
 
 // Refresh 用 refresh token 换一套新 token。
-// 新 Token 保持原 Token 的 Audience（由 refresh 自身携带）。
-func (s *Service) Refresh(refreshToken, expectedAudience string) (*auth.TokenPair, error) {
-	p, err := s.jwt.VerifyRefresh(refreshToken, expectedAudience)
+//
+// 新 Token 保持原 Token 的端（由 refresh 自身携带的 audience 决定）。
+// 调用方根据自己所属端选择 Verify*Refresh 入口；这里按 merchantResolver 是否存在分派。
+func (s *Service) Refresh(refreshToken string) (*auth.TokenPair, error) {
+	var sub string
+	var err error
+
+	if s.merchantResolver != nil {
+		sub, err = s.jwt.VerifyMerchantRefresh(refreshToken)
+	} else {
+		sub, err = s.jwt.VerifyPlatformRefresh(refreshToken)
+	}
 	if err != nil {
 		return nil, ErrRefreshInvalid
 	}
+
 	// refresh 后产生一套全新的 access + refresh token（rotation）
-	return s.jwt.SignPair(*p)
+	if s.merchantResolver != nil {
+		// 商家端需要重新解析 merchant_id（用户可能已被解绑）
+		var userID uint
+		if _, scanErr := fmt.Sscanf(sub, "%d", &userID); scanErr != nil {
+			return nil, ErrRefreshInvalid
+		}
+		merchantID, _, resolveErr := s.merchantResolver.ResolveMerchantID(context.Background(), userID)
+		if resolveErr != nil || merchantID == 0 {
+			return nil, ErrUserNotBound
+		}
+		return s.jwt.SignMerchantPair(auth.MerchantClaims{
+			BaseClaims: auth.BaseClaims{Subject: sub},
+			MerchantID: fmt.Sprintf("%d", merchantID),
+		})
+	}
+
+	return s.jwt.SignPlatformPair(auth.PlatformClaims{
+		BaseClaims: auth.BaseClaims{Subject: sub},
+	})
 }
 
 // Logout 登出。
@@ -111,36 +144,42 @@ func (s *Service) Logout(_ context.Context, _ string) error {
 	return nil
 }
 
-// Me 根据 Principal 返回当前用户信息。
-func (s *Service) Me(ctx context.Context, p *auth.Principal) (*identitymodel.MeResponse, error) {
+// MePlatform 根据 PlatformClaims 返回当前平台端用户信息。
+func (s *Service) MePlatform(ctx context.Context, claims *auth.PlatformClaims) (*identitymodel.MeResponse, error) {
 	resp := &identitymodel.MeResponse{
-		ID:          p.ID,
-		Audience:    p.Audience,
-		MerchantID:  p.MerchantID,
-		Permissions: p.Permissions,
+		ID:          claims.Subject,
+		Audience:    claims.Audience,
+		Permissions: claims.Permissions,
 	}
-
-	if s.userRepo != nil {
-		var id uint
-		if _, err := fmt.Sscanf(p.ID, "%d", &id); err == nil {
-			user, err := s.userRepo.FindByID(ctx, id)
-			if err == nil && user != nil {
-				resp.Name = user.Name
-				resp.Email = user.Email
-			}
-		}
-	}
-
+	s.fillUserName(ctx, claims.Subject, resp)
 	return resp, nil
 }
 
-// UserID 返回 Principal 中的用户 ID（uint），供上层调用。
-func UserID(p *auth.Principal) (uint, error) {
-	var id uint
-	if _, err := fmt.Sscanf(p.ID, "%d", &id); err != nil {
-		return 0, fmt.Errorf("invalid principal id %q", p.ID)
+// MeMerchant 根据 MerchantClaims 返回当前商家端用户信息。
+func (s *Service) MeMerchant(ctx context.Context, claims *auth.MerchantClaims) (*identitymodel.MeResponse, error) {
+	resp := &identitymodel.MeResponse{
+		ID:          claims.Subject,
+		Audience:    claims.Audience,
+		MerchantID:  claims.MerchantID,
+		Permissions: claims.Permissions,
 	}
-	return id, nil
+	s.fillUserName(ctx, claims.Subject, resp)
+	return resp, nil
+}
+
+// fillUserName 从 userRepo 补充用户名称（DB disabled 时静默跳过）。
+func (s *Service) fillUserName(ctx context.Context, subject string, resp *identitymodel.MeResponse) {
+	if s.userRepo == nil {
+		return
+	}
+	var id uint
+	if _, err := fmt.Sscanf(subject, "%d", &id); err != nil {
+		return
+	}
+	if user, err := s.userRepo.FindByID(ctx, id); err == nil && user != nil {
+		resp.Name = user.Name
+		resp.Email = user.Email
+	}
 }
 
 // 编译期断言

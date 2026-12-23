@@ -574,25 +574,25 @@ func TestChallengeAndVerifySuccess(t *testing.T) {
 		t.Fatalf("unexpected token pair: %+v", pair)
 	}
 
-	p, err := env.jwt.Verify(pair.AccessToken, auth.AudienceDevice)
+	p, err := env.jwt.VerifyDevice(pair.AccessToken)
 	if err != nil {
 		t.Fatalf("Verify(device token) error = %v", err)
 	}
-	if p.Type != "device" || p.Mid != enrolled.Mid || p.KeyID != enrolled.KeyID {
-		t.Fatalf("unexpected principal: %+v", p)
+	if p.MID != enrolled.Mid {
+		t.Fatalf("unexpected claims: %+v", p)
 	}
-	if _, err := strconv.ParseUint(p.ID, 10, 64); err != nil {
-		t.Fatalf("sub must stay numeric device id, got %q", p.ID)
+	if _, err := strconv.ParseUint(p.Subject, 10, 64); err != nil {
+		t.Fatalf("sub must stay numeric device id, got %q", p.Subject)
 	}
-	if _, err := env.jwt.Verify(pair.AccessToken, auth.AudiencePlatform); !errors.Is(err, auth.ErrAudienceMismatch) {
+	if _, err := env.jwt.VerifyPlatform(pair.AccessToken); !errors.Is(err, auth.ErrAudienceMismatch) {
 		t.Fatalf("device token used on platform audience error = %v, want ErrAudienceMismatch", err)
 	}
 
-	platformToken, err := env.jwt.SignAccess(auth.Principal{ID: "1", Type: "user", Audience: auth.AudiencePlatform})
+	platformToken, err := env.jwt.SignPlatform(auth.PlatformClaims{BaseClaims: auth.BaseClaims{Subject: "1"}})
 	if err != nil {
 		t.Fatal(err)
 	}
-	if _, err := env.jwt.Verify(platformToken, auth.AudienceDevice); !errors.Is(err, auth.ErrAudienceMismatch) {
+	if _, err := env.jwt.VerifyDevice(platformToken); !errors.Is(err, auth.ErrAudienceMismatch) {
 		t.Fatalf("platform token used on device audience error = %v, want ErrAudienceMismatch", err)
 	}
 }

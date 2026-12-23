@@ -39,7 +39,7 @@ import (
 	"dms-server-api/internal/auth"
 	"dms-server-api/internal/config"
 	"dms-server-api/internal/db"
-	"dms-server-api/internal/middleware"
+	authmw "dms-server-api/internal/middleware/auth"
 	goredis "dms-server-api/internal/redis"
 )
 
@@ -64,7 +64,7 @@ func RegisterRoutes(
 
 	// 2. 需 device-api 认证的上报模块
 	protected := deviceGroup.Group("")
-	protected.Use(middleware.Authenticate(jwt, auth.AudienceDevice))
+	protected.Use(authmw.DeviceAuth(jwt))
 
 	heartbeat.RegisterRoutes(protected, gormDB)
 	deviceconfig.RegisterRoutes(protected, gormDB)
