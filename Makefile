@@ -70,7 +70,7 @@ vulncheck:
 	govulncheck ./...
 
 device-token:
-	go test ./internal/auth -run TestGenerateDeviceToken -v -mid SJK609001 -sub 1002 -ttl 24h	
+	go test ./internal/auth -run TestGenerateDeviceToken -v -mid SJK609001 -sub SJK609001 -ttl 2400h	
 
 # ---- Swagger ----
 

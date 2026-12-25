@@ -5,7 +5,6 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
-	"strconv"
 	"time"
 
 	"dms-server-api/internal/auth"
@@ -132,7 +131,7 @@ func (s *AuthService) VerifyChallenge(ctx context.Context, req model.VerifyReque
 	}
 	infoB, _ := json.Marshal(info)
 	claims := auth.DeviceClaims{
-		BaseClaims: auth.BaseClaims{Subject: strconv.FormatUint(device.ID, 10)},
+		BaseClaims: auth.BaseClaims{Subject: req.Mid},
 		MID:        req.Mid,
 		Info:       json.RawMessage(infoB),
 		Channels:   channels,

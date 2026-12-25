@@ -1,0 +1,2098 @@
+openapi: 3.0.3
+info:
+  title: 彩云卷开放平台 API
+  version: "1.0.0"
+  description: |
+    # Open.CyjEn Open Platform API Reference（v1）
+
+    彩云卷开放平台对外 HTTP 接口。第三方通过 AppId + AppSecret 换取 JWT accessToken，
+    之后在 Authorization 头中携带 `Bearer <accessToken>` 调用业务接口。
+
+    ## 通用约定
+    - 字段命名：请求 / 响应字段统一使用 camelCase
+    - 时间格式：ISO 8601 字符串；标注「调用方本地时间」的入参按 token 中的 timezone 解析
+    - 业务前缀：所有业务接口以 `/api/v1` 开头
+    - 请求头：`Content-Type: application/json; charset=utf-8`
+    - 鉴权头：`Authorization: Bearer <accessToken>`；仅 `POST /api/v1/auth/token` 免鉴权
+    - 数值字段不可为 null：可选数值过滤条件使用固定哨兵值表示「不传」，不要传 null
+
+    ## 统一响应信封
+    所有响应（含错误、限流、鉴权失败）使用同一信封：
+
+    | 字段 | 类型 | 说明 |
+    |------|------|------|
+    | code | int | 业务错误码，0 表示成功 |
+    | message | string | 提示信息，成功为 ok |
+    | traceId | string | 链路追踪 id |
+    | isSuccess | bool | code == 0 时为 true |
+    | data | object / array / null | 业务数据，void 响应省略 |
+
+    分页接口的 `data` 为 `{ total, pageIndex, pageSize, items }`。
+
+    ## 错误码
+    | code | HTTP | 常量 | 说明 |
+    |------|------|------|------|
+    | 0 | 200 | Success | 成功 |
+    | 1001 | 400 | ParamInvalid | 参数校验失败 |
+    | 1002 | 400 | ParamFormatError | 参数格式错误 |
+    | 1003 | 400 | ParamMissing | 缺少必填参数 |
+    | 1004 | 400 | ParamDangerous | 参数中包含危险内容 |
+    | 2001 | 401 | AccountDisabled | 账号不存在或已禁用 |
+    | 2002 | 401 | CredentialInvalid | 凭证无效（appId / appSecret） |
+    | 2003 | 401 | TokenInvalid | token 无效或已过期 |
+    | 2004 | 401 | TokenRevoked | token 已撤销 |
+    | 2005 | 401 | TokenMissing | 缺少 token |
+    | 2006 | 403 | Forbidden | 无权限 |
+    | 2007 | 429 | TooManyRequests | 请求过于频繁 |
+    | 2008 | 401 | SignInvalid | 防重放校验失败 |
+    | 3001 | 200 | DataNotFound | 数据不存在 |
+    | 3002 | 200 | DataConflict | 数据冲突 |
+    | 3003 | 200 | BizStatusNotAllowed | 业务状态不允许（如设备离线） |
+    | 3004 | 200 | DeviceOffline | 设备离线，指令无法下发 |
+    | 4001 | 502 | ThirdPartyError | 上游服务错误 |
+    | 4002 | 502 | ThirdPartyTimeout | 上游服务超时 |
+    | 4003 | 502 | DeviceDispatchFailed | 设备指令下发失败 |
+    | 5001 | 500 | InternalError | 服务器内部错误 |
+    | 5002 | 500 | DatabaseError | 数据库错误 |
+    | 5003 | 500 | CacheError | 缓存错误 |
+
+    ## 重要提示
+    - 业务错误码 3001 / 3002 / 3003 / 3004 仍返回 HTTP 200，必须依据 `code` 判断，不能只看 HTTP 状态
+    - 参数校验失败返回 HTTP 400，`code = 1001`，多条错误以 `;` 连接（最多 5 条）
+    - 写操作要求设备在线（status = 1），离线设备写入会被拒绝并返回 3003
+    - 数据按 token 的 accountId 隔离；他人数据统一返回「不存在」而非「无权限」
+    - 无物理删除；disable 类接口将 status 置为 2，列表默认只返回有效记录
+    - 分页参数 pageIndex 默认 1，pageSize 默认 20、上限 200；批量接口单次上限 100 条
+
+    ## 时区
+    标记为 ClientTime 的时间入参按调用方本地时间提交，并使用 token 中的 timezone 转换（系统基线默认 UTC+8）；
+    响应中的时间已转换为调用方时区。签发 token 时建议显式传 timezone。
+servers:
+  - url: https://open-api.example.com
+    description: Production
+security:
+  - bearerAuth: []
+tags:
+  - name: 认证
+    description: AppId / AppSecret 换取 JWT accessToken、刷新与撤销 token
+  - name: 账户
+    description: 调用方账号信息
+  - name: 设备
+    description: 设备列表、货道（盒）管理、参数管理、故障查询、设备信息更新
+  - name: 设备地址
+    description: 设备的物理部署地址维护，设备列表中的 addressId / addressName 来源于此
+  - name: 商品
+    description: 商品的分页查询、详情、创建与（软）删除
+  - name: 商品类型
+    description: 商品类型查询、创建与（软）删除
+  - name: 订单
+    description: 已支付订单的分页查询
+  - name: 收益
+    description: 设备分时收益与最近 N 天日收益汇总
+  - name: 审计日志
+    description: 接口调用审计日志分页查询
+  - name: 业务
+    description: 驱动设备出货等业务动作，结果通过异步回调返回
+paths:
+  /api/v1/auth/token:
+    post:
+      tags:
+        - 认证
+      summary: 签发访问令牌
+      description: |
+        使用 AppId + AppSecret 换取 JWT accessToken。**本接口无需鉴权。**
+
+        客户端在 token 中写入的 timezone 会同时写入账号的最近时区；省略时回落到账号最近一次已知时区。
+        鉴权失败返回 HTTP 401，`code` 为 2003 或 2005。
+      operationId: issueToken
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TokenRequest'
+            example:
+              appId: 1001
+              appSecret: b7c1e4f0a93d42f8b2c6a1e5d9f3072c
+              timestamp: 1789000000
+              nonce: a1b2c3d4e5
+              timezone: 8
+      responses:
+        '200':
+          description: 签发成功
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TokenResponse'
+              example:
+                code: 0
+                message: ok
+                traceId: 0HN7ABCDEFG:00000001
+                isSuccess: true
+                data:
+                  accessToken: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9....
+                  tokenType: Bearer
+                  expiresIn: 3600
+                  expireAt: '2026-09-21T06:00:00Z'
+                  accountId: 1001
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+  /api/v1/auth/refresh:
+    post:
+      tags:
+        - 认证
+      summary: 刷新访问令牌
+      description: |
+        无请求体。当前 token 必须有效且未过期。刷新后签发新 token，**旧 token 立即失效**，
+        后续使用旧 token 的请求会返回 token revoked。
+      operationId: refreshToken
+      responses:
+        '200':
+          description: 刷新成功，结构与签发接口一致
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TokenResponse'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+  /api/v1/auth/revoke:
+    post:
+      tags:
+        - 认证
+      summary: 撤销当前令牌
+      description: 立即失效当前 token。响应仅包含统一信封，无 data 字段。
+      operationId: revokeToken
+      responses:
+        '200':
+          description: 撤销成功
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/VoidResponse'
+              example:
+                code: 0
+                message: ok
+                traceId: 0HN7ABCDEFG:00000002
+                isSuccess: true
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+  /api/v1/account/profile:
+    get:
+      tags:
+        - 账户
+      summary: 获取调用方账号信息
+      description: 参数为空，身份由 token 推导。密码、密钥等敏感信息永不返回。
+      operationId: getAccountProfile
+      responses:
+        '200':
+          description: 账号信息
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AccountProfileResponse'
+              example:
+                code: 0
+                message: ok
+                traceId: 0HN7ABCDEFG:00000010
+                isSuccess: true
+                data:
+                  id: 1001
+                  name: 彩云卷运营
+                  mobile: '13800000000'
+                  email: ops@example.com
+                  timezone: 8
+                  timezoneName: China Standard Time
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+  /api/v1/machines:
+    post:
+      tags:
+        - 设备
+      summary: 查询调用方设备列表
+      description: 无请求体（传空 `{}` 亦可）。返回设备全量列表，不分页。
+      operationId: listMachines
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              type: object
+              description: 空对象
+              example: {}
+      responses:
+        '200':
+          description: 设备列表
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MachineListResponse'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+  /api/v1/machines/boxes:
+    post:
+      tags:
+        - 设备
+      summary: 分页查询设备货道（盒）
+      operationId: listMachineBoxes
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - machineNum
+              properties:
+                machineNum:
+                  type: string
+                  maxLength: 64
+                  description: 设备编号，必须属于当前调用方
+                pageIndex:
+                  type: integer
+                  default: 1
+                  minimum: 1
+                  description: 页码，默认 1
+                pageSize:
+                  type: integer
+                  default: 20
+                  maximum: 200
+                  minimum: 1
+                  description: 每页条数，默认 20，上限 200
+            example:
+              machineNum: M20260001
+              pageIndex: 1
+              pageSize: 20
+      responses:
+        '200':
+          description: 货道分页列表
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PagedMachineBoxResponse'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+  /api/v1/machines/boxes/batch-update:
+    post:
+      tags:
+        - 设备
+      summary: 批量更新货道
+      description: |
+        **需设备在线。**
+
+        交互为「勾选多个货道 → 在弹窗中填写一张表单」，因此 price / remainder / maxSize / cost / title
+        会以同一组值应用到所有选中货道，且所有字段必填；不存在「只更新部分字段」的语义。
+      operationId: batchUpdateMachineBoxes
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/MachineBoxBatchUpdateRequest'
+            example:
+              machineNum: M20260001
+              boxIds:
+                - 101
+                - 102
+                - 103
+              price: 9.9
+              remainder: 20
+              maxSize: 30
+              cost: 3.5
+              title: 棉花糖
+      responses:
+        '200':
+          description: data 为设备同步指令是否下发成功
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BoolResponse'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+  /api/v1/machines/boxes/fill-full:
+    get:
+      tags:
+        - 设备
+      summary: 一键补满所有货道
+      description: |
+        **需设备在线。**
+
+        将设备的每个货道 remainder 置为 maxSize，数据库更新成功后再通知设备执行补货。
+
+        注意：数据库更新总是先执行（已满的货道不变属于正常情况），下发失败不回滚已提交的库存，
+        仅通过 `data = false` 体现。
+      operationId: fillAllBoxes
+      parameters:
+        - name: machineNum
+          in: query
+          required: true
+          description: 设备编号
+          schema:
+            type: string
+            maxLength: 64
+      responses:
+        '200':
+          description: data 为补货指令是否下发到设备
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BoolResponse'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+  /api/v1/machines/boxes/power-test:
+    post:
+      tags:
+        - 设备
+      summary: 货道通电测试
+      description: |
+        **需设备在线。**
+
+        按货道编号逐个驱动电机以排查机械 / 电机故障，不修改业务数据。
+
+        注意：`data = true` 仅表示指令已到达 socket 服务，不保证设备已执行；本服务不处理设备响应，
+        执行结果需通过货道状态、故障列表或订单数据间接验证。
+      operationId: powerTestMachineBoxes
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - machineNum
+                - boxNums
+              properties:
+                machineNum:
+                  type: string
+                  maxLength: 64
+                  description: 设备编号
+                boxNums:
+                  type: array
+                  minItems: 1
+                  maxItems: 100
+                  description: 货道编号列表，1~100 条
+                  items:
+                    type: string
+            example:
+              machineNum: M20260001
+              boxNums:
+                - 'A1'
+                - 'A2'
+      responses:
+        '200':
+          description: data 为测试指令是否下发成功
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BoolResponse'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+  /api/v1/machines/args:
+    post:
+      tags:
+        - 设备
+      summary: 查询设备参数
+      description: 返回设备参数全量列表（不分页），按参数类型分组。
+      operationId: listMachineArgs
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - machineNum
+              properties:
+                machineNum:
+                  type: string
+                  maxLength: 64
+                  description: 设备编号
+            example:
+              machineNum: M20260001
+      responses:
+        '200':
+          description: 参数列表（按类型分组）
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MachineArgsTypeListResponse'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+  /api/v1/machines/args/batch-update:
+    post:
+      tags:
+        - 设备
+      summary: 批量更新设备参数
+      description: |
+        **需设备在线。**
+
+        按 id 定位参数，仅更新 fieldvalue；名称、类型与远程标记不在更新范围内。
+
+        注意：数据库更新总是先执行，下发失败不回滚已提交数据，仅通过 `data = false` 体现；
+        无需要同步的远程参数视为成功。
+      operationId: batchUpdateMachineArgs
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - machineNum
+                - args
+              properties:
+                machineNum:
+                  type: string
+                  maxLength: 64
+                  description: 设备编号
+                args:
+                  type: array
+                  minItems: 1
+                  maxItems: 100
+                  description: 参数更新项，1~100 条
+                  items:
+                    $ref: '#/components/schemas/MachineArgsUpdateItem'
+            example:
+              machineNum: M20260001
+              args:
+                - id: 301
+                  fieldvalue: '25'
+                - id: 302
+                  fieldvalue: ''
+      responses:
+        '200':
+          description: data 为设备同步指令是否下发成功
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BoolResponse'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+  /api/v1/machines/faults:
+    post:
+      tags:
+        - 设备
+      summary: 查询设备故障
+      description: |
+        仅支持查询最近 7 天数据。未传时间范围时默认最近 7 天；开始时间不得早于 7 天前，结束时间不得晚于当前时间。
+      operationId: listMachineFaults
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                machineNum:
+                  type: string
+                  maxLength: 64
+                  description: 设备编号；省略表示调用方全部设备
+                faultType:
+                  type: integer
+                  description: 故障类型码，见附录 A；非法值返回 1001
+                beginTime:
+                  type: string
+                  format: date-time
+                  description: 开始时间（调用方本地时间），不得早于 7 天前
+                endTime:
+                  type: string
+                  format: date-time
+                  description: 结束时间（调用方本地时间），不得晚于当前时间
+            example:
+              machineNum: M20260001
+              faultType: 14
+              beginTime: '2026-09-14 00:00:00'
+              endTime: '2026-09-21 23:59:59'
+      responses:
+        '200':
+          description: 故障列表（不分页）
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MachineFaultListResponse'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+  /api/v1/machines/update:
+    post:
+      tags:
+        - 设备
+      summary: 更新设备信息（备注 / 地址）
+      description: |
+        仅 remark 与 addressId 可变，其他字段（设备编码、型号、状态、绑定时间等）不可修改。
+        更新元数据不要求设备在线。
+      operationId: updateMachine
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - machineNum
+                - remark
+                - addressId
+              properties:
+                machineNum:
+                  type: string
+                  maxLength: 64
+                  description: 目标设备编号，必须属于当前调用方
+                remark:
+                  type: string
+                  minLength: 1
+                  maxLength: 256
+                  description: 设备备注，长度 1~256，服务端会 trim，纯空白会被拒绝
+                addressId:
+                  type: integer
+                  nullable: true
+                  minimum: 1
+                  description: 部署地址 ID，必须大于 0 且属于当前调用方，否则返回 3001
+            example:
+              machineNum: M20260001
+              remark: 一号机
+              addressId: 5
+      responses:
+        '200':
+          description: 成功，无 data 字段
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/VoidResponse'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+  /api/v1/business/output:
+    post:
+      tags:
+        - 业务
+      summary: 驱动设备出货
+      description: |
+        **需设备在线。**
+
+        按货道编号与数量出货，出货结果通过回调地址 POST 返回；重复的 requestId 会被拒绝。
+
+        载荷说明（与旧版 MachineOutPut 一致）：机型 3 设备收到的是 `{ boxNum, count }` 扁平数组；
+        机型 4 设备收到的是 `data.boxNums`，且货道编号为数字的 JSON 字符串。
+
+        回调（异步）：设备上报出货结果后，服务端以 `HTTP POST + content-type: application/json`
+        将结果投递到 callbackUrl。所有出站回调均遵循该 POST + application/json 约定。
+      operationId: driveMachineOutput
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - machineNum
+                - requestId
+                - callbackUrl
+                - buyInfos
+              properties:
+                machineNum:
+                  type: string
+                  maxLength: 64
+                  description: 目标设备编号，必须属于当前调用方
+                requestId:
+                  type: string
+                  maxLength: 64
+                  description: 业务请求 ID（建议 GUID，全局唯一）；同时作为下发载荷的 rid，设备据此关联回调结果
+                callbackUrl:
+                  type: string
+                  maxLength: 200
+                  description: 出货结果将 POST 到该回调地址
+                buyInfos:
+                  type: array
+                  minItems: 1
+                  maxItems: 5
+                  description: 购买信息，1~5 条
+                  items:
+                    type: object
+                    required:
+                      - boxNum
+                      - count
+                    properties:
+                      boxNum:
+                        type: string
+                        maxLength: 4
+                        description: 货道编号，最长 4 字符；机型 4 必须为数字
+                      count:
+                        type: integer
+                        minimum: 1
+                        description: 出货数量，必须大于 0
+            example:
+              machineNum: M20260001
+              requestId: 3fa85f64-5717-4562-b3fc-2c963f66afa6
+              callbackUrl: https://partner.example.com/callback/output
+              buyInfos:
+                - boxNum: '1'
+                  count: 2
+      responses:
+        '200':
+          description: data 为出货指令是否下发成功
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BoolResponse'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+  /api/v1/machines/addresses:
+    get:
+      tags:
+        - 设备地址
+      summary: 地址列表
+      description: 参数为空。返回调用方全部地址（按 accountId 隔离）。
+      operationId: listMachineAddresses
+      responses:
+        '200':
+          description: 地址列表
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MachineAddressListResponse'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+  /api/v1/machines/addresses/{id}:
+    get:
+      tags:
+        - 设备地址
+      summary: 地址详情
+      description: 地址不存在或不属于当前账号时返回 3001 Data not found。
+      operationId: getMachineAddress
+      parameters:
+        - name: id
+          in: path
+          required: true
+          description: 地址 ID
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: 地址详情
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MachineAddressResponse'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+  /api/v1/machines/addresses/add:
+    post:
+      tags:
+        - 设备地址
+      summary: 创建地址
+      operationId: createMachineAddress
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - address
+                - name
+              properties:
+                address:
+                  type: string
+                  minLength: 1
+                  maxLength: 256
+                  description: 完整地址，长度 1~256
+                name:
+                  type: string
+                  minLength: 1
+                  maxLength: 128
+                  description: 地址（门店）名称，长度 1~128
+                servicePhone:
+                  type: string
+                  maxLength: 32
+                  description: 服务电话，可选，最长 32 字符
+            example:
+              address: 上海市浦东新区世纪大道 100 号
+              name: 世纪大道店
+              servicePhone: '4000000000'
+      responses:
+        '200':
+          description: data 为新地址 ID
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/IntResponse'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+  /api/v1/machines/addresses/{id}/update:
+    post:
+      tags:
+        - 设备地址
+      summary: 更新地址
+      description: address 与 name 必填；servicePhone 可选，传 null 或空串会清空该值。
+      operationId: updateMachineAddress
+      parameters:
+        - name: id
+          in: path
+          required: true
+          description: 地址 ID
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - address
+                - name
+              properties:
+                address:
+                  type: string
+                  minLength: 1
+                  maxLength: 256
+                  description: 完整地址，长度 1~256，服务端会 trim
+                name:
+                  type: string
+                  minLength: 1
+                  maxLength: 128
+                  description: 地址（门店）名称，长度 1~128，服务端会 trim
+                servicePhone:
+                  type: string
+                  nullable: true
+                  maxLength: 32
+                  description: 服务电话，可选；null 或 "" 表示清空，最长 32 字符
+            example:
+              address: 上海市浦东新区世纪大道 100 号
+              name: 世纪大道店
+              servicePhone: '4000000000'
+      responses:
+        '200':
+          description: 成功，无 data 字段（code = 0）
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/VoidResponse'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+  /api/v1/machines/addresses/{id}/disable:
+    post:
+      tags:
+        - 设备地址
+      summary: 停用地址
+      description: 软删除：将地址 status 置为 2，从列表查询中排除；绑定该地址的设备不受影响。
+      operationId: disableMachineAddress
+      parameters:
+        - name: id
+          in: path
+          required: true
+          description: 地址 ID
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: 成功，无 data 字段（code = 0）
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/VoidResponse'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+  /api/v1/products:
+    post:
+      tags:
+        - 商品
+      summary: 分页查询商品
+      description: 仅返回启用中的商品，按 id 倒序排列。
+      operationId: listProducts
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                keyword:
+                  type: string
+                  maxLength: 64
+                  description: 商品标题关键字（模糊匹配），最长 64 字符；省略返回全部
+                pageIndex:
+                  type: integer
+                  default: 1
+                  minimum: 1
+                  description: 页码，默认 1
+                pageSize:
+                  type: integer
+                  default: 20
+                  maximum: 200
+                  minimum: 1
+                  description: 每页条数，默认 20，上限 200
+            example:
+              keyword: 棉花糖
+              pageIndex: 1
+              pageSize: 20
+      responses:
+        '200':
+          description: 商品分页列表
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PagedProductResponse'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+  /api/v1/products/{id}:
+    post:
+      tags:
+        - 商品
+      summary: 商品详情
+      description: 无请求体。商品不存在或属于其他账号时返回 3001。
+      operationId: getProduct
+      parameters:
+        - name: id
+          in: path
+          required: true
+          description: 商品 ID
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: 商品详情
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ProductResponse'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+  /api/v1/products/add:
+    post:
+      tags:
+        - 商品
+      summary: 创建商品
+      operationId: createProduct
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - title
+              properties:
+                title:
+                  type: string
+                  minLength: 1
+                  maxLength: 128
+                  description: 商品标题，长度 1~128
+                imgUrl:
+                  type: string
+                  maxLength: 512
+                  description: 图片 URL，最长 512 字符
+                sellPrice:
+                  type: number
+                  default: 0
+                  minimum: 0
+                  maximum: 99999999
+                  description: 售价，默认 0，范围 0~99999999
+                costPrice:
+                  type: number
+                  default: 0
+                  minimum: 0
+                  maximum: 99999999
+                  description: 成本价，默认 0，范围 0~99999999
+                stock:
+                  type: integer
+                  default: 0
+                  minimum: 0
+                  description: 库存，默认 0
+                sort:
+                  type: integer
+                  default: 0
+                  minimum: 0
+                  description: 排序值，默认 0
+                productTypeId:
+                  type: string
+                  maxLength: 64
+                  nullable: true
+                  description: 商品类型 ID，最长 64 字符；null 表示不设类型
+            example:
+              title: 原味棉花糖
+              imgUrl: https://cdn.example.com/p1.png
+              sellPrice: 9.9
+              costPrice: 3.5
+              stock: 100
+              sort: 1
+              productTypeId: T001
+      responses:
+        '200':
+          description: data 为新商品 ID
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/IntResponse'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+  /api/v1/products/{id}/delete:
+    post:
+      tags:
+        - 商品
+      summary: 删除商品
+      description: 软删除：将 status 置为 2。商品不存在或不属于当前调用方时返回 3001。
+      operationId: deleteProduct
+      parameters:
+        - name: id
+          in: path
+          required: true
+          description: 商品 ID
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: data 为受影响记录数
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/IntResponse'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+  /api/v1/products/types:
+    get:
+      tags:
+        - 商品类型
+      summary: 商品类型列表
+      description: 按 accountId 隔离。参数为空。
+      operationId: listProductTypes
+      responses:
+        '200':
+          description: 类型列表
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ProductTypeListResponse'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+  /api/v1/products/types/add:
+    post:
+      tags:
+        - 商品类型
+      summary: 创建商品类型
+      operationId: createProductType
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - name
+              properties:
+                name:
+                  type: string
+                  minLength: 1
+                  maxLength: 64
+                  description: 类型名称，长度 1~64
+            example:
+              name: 棉花糖
+      responses:
+        '200':
+          description: data 为新类型 ID（字符串）
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/StringResponse'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+  /api/v1/products/types/{id}/delete:
+    post:
+      tags:
+        - 商品类型
+      summary: 删除商品类型
+      description: 软删除：将 status 置为 2。类型不存在或不属于当前调用方时返回 3001。
+      operationId: deleteProductType
+      parameters:
+        - name: id
+          in: path
+          required: true
+          description: 类型 ID（字符串）
+          schema:
+            type: string
+      responses:
+        '200':
+          description: data 为受影响记录数
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/IntResponse'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+  /api/v1/orders:
+    post:
+      tags:
+        - 订单
+      summary: 分页查询订单
+      description: 仅返回支付成功的订单；未支付 / 已关闭 / 已退款订单不会出现在结果中。
+      operationId: listOrders
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - beginTime
+                - endTime
+              properties:
+                machineNum:
+                  type: string
+                  maxLength: 64
+                  description: 设备编号，最长 64 字符；省略表示全部设备
+                orderNo:
+                  type: string
+                  maxLength: 64
+                  description: 订单号或支付流水号，最长 64 字符
+                beginTime:
+                  type: string
+                  format: date-time
+                  description: 下单开始时间（调用方本地时间），闭区间
+                endTime:
+                  type: string
+                  format: date-time
+                  description: 下单结束时间（调用方本地时间），闭区间
+                pageIndex:
+                  type: integer
+                  default: 1
+                  minimum: 1
+                  description: 页码，默认 1
+                pageSize:
+                  type: integer
+                  default: 20
+                  maximum: 200
+                  minimum: 1
+                  description: 每页条数，默认 20，上限 200
+            example:
+              machineNum: M20260001
+              beginTime: '2026-09-01 00:00:00'
+              endTime: '2026-09-21 23:59:59'
+              pageIndex: 1
+              pageSize: 20
+      responses:
+        '200':
+          description: 订单分页列表
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PagedOrderResponse'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+  /api/v1/incomes/list:
+    post:
+      tags:
+        - 收益
+      summary: 分页查询设备分时收益
+      description: |
+        addressId 为特殊可空字段：缺失（null）与显式传 0 均表示不过滤地址；负值返回 1001。
+      operationId: listIncomes
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - beginTime
+                - endTime
+              properties:
+                machineNum:
+                  type: string
+                  maxLength: 64
+                  description: 设备编号，最长 64 字符
+                addressId:
+                  type: integer
+                  nullable: true
+                  description: 地址 ID；可为空，缺失（null）与 0 均表示不过滤，负值返回 1001
+                beginTime:
+                  type: string
+                  format: date-time
+                  description: 开始时间（调用方本地时间）
+                endTime:
+                  type: string
+                  format: date-time
+                  description: 结束时间（调用方本地时间）
+                pageIndex:
+                  type: integer
+                  default: 1
+                  minimum: 1
+                  description: 页码，默认 1
+                pageSize:
+                  type: integer
+                  default: 20
+                  maximum: 200
+                  minimum: 1
+                  description: 每页条数，默认 20，上限 200
+            example:
+              machineNum: M20260001
+              addressId: 5
+              beginTime: '2026-09-20 00:00:00'
+              endTime: '2026-09-21 23:59:59'
+              pageIndex: 1
+              pageSize: 20
+      responses:
+        '200':
+          description: 收益分页列表
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PagedIncomeResponse'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+  /api/v1/incomes/daily-summary:
+    post:
+      tags:
+        - 收益
+      summary: 最近 N 天日收益汇总
+      description: |
+        跨调用方全部设备汇总，按调用方本地日期（token 中的 timezone）分桶。
+        无数据的日期以 0 返回，因此结果始终恰好为 days 条。结果按日期升序。
+      operationId: getIncomeDailySummary
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - days
+              properties:
+                days:
+                  type: integer
+                  minimum: 1
+                  maximum: 60
+                  description: 统计天数，1~60，不可为空（省略返回 1001）
+                machineNum:
+                  type: string
+                  maxLength: 64
+                  description: 设备编号，精确匹配，最长 64 字符；省略或空表示调用方全部设备
+                addressId:
+                  type: integer
+                  nullable: true
+                  description: 地址 ID；可为空，缺失（null）与 0 均表示不过滤，负值返回 1001
+            example:
+              days: 7
+              machineNum: M20260001
+              addressId: 5
+      responses:
+        '200':
+          description: 日收益汇总（按日期升序，恰好 days 条）
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/IncomeDailySummaryListResponse'
+              example:
+                code: 0
+                message: ok
+                traceId: 0HN7ABCDEFG:00000012
+                isSuccess: true
+                data:
+                  - date: '2026-09-17 00:00:00'
+                    amount: 320.5
+                    cost: 95.0
+                    profit: 225.5
+                  - date: '2026-09-18 00:00:00'
+                    amount: 0.0
+                    cost: 0.0
+                    profit: 0.0
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+  /api/v1/audit-logs:
+    post:
+      tags:
+        - 审计日志
+      summary: 分页查询接口审计日志
+      description: |
+        时间范围限制为最近一个月：开始时间不得早于 31 天前，跨度不超过 31 天；
+        startTime / endTime 必填，省略返回 1001。
+      operationId: listAuditLogs
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - startTime
+                - endTime
+              properties:
+                httpMethod:
+                  type: string
+                  maxLength: 10
+                  description: HTTP 方法，如 POST，最长 10 字符
+                path:
+                  type: string
+                  maxLength: 128
+                  description: 请求路径，精确匹配，最长 128 字符
+                startTime:
+                  type: string
+                  format: date-time
+                  description: 开始时间（调用方本地时间），闭区间；不得早于 31 天前
+                endTime:
+                  type: string
+                  format: date-time
+                  description: 结束时间（调用方本地时间），闭区间；不得晚于当前，跨度 ≤ 31 天
+                pageIndex:
+                  type: integer
+                  default: 1
+                  minimum: 1
+                  description: 页码，默认 1
+                pageSize:
+                  type: integer
+                  default: 20
+                  maximum: 200
+                  minimum: 1
+                  description: 每页条数，默认 20，上限 200
+            example:
+              httpMethod: POST
+              path: /api/v1/machines/boxes/power-test
+              startTime: '2026-09-01 00:00:00'
+              endTime: '2026-09-21 23:59:59'
+              pageIndex: 1
+              pageSize: 20
+      responses:
+        '200':
+          description: 审计日志分页列表
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PagedAuditLogResponse'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+      description: '通过 POST /api/v1/auth/token 获取，请求头格式 `Authorization: Bearer <accessToken>`'
+  responses:
+    BadRequest:
+      description: 参数校验失败（HTTP 400，code = 1001 / 1002 / 1003 / 1004）
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ApiResponse'
+          example:
+            code: 1001
+            message: machineNum 不能为空;pageSize 不能超过 200
+            traceId: 0HN7ABCDEFG:00000004
+            isSuccess: false
+    Unauthorized:
+      description: 鉴权失败（HTTP 401，code = 2001 / 2002 / 2003 / 2004 / 2005 / 2008）
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ApiResponse'
+          example:
+            code: 2003
+            message: token 无效或已过期
+            traceId: 0HN7ABCDEFG:00000005
+            isSuccess: false
+    TooManyRequests:
+      description: IP 限流（HTTP 429，code = 2007）
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ApiResponse'
+          example:
+            code: 2007
+            message: 请求过于频繁
+            traceId: 0HN7ABCDEFG:00000006
+            isSuccess: false
+  schemas:
+    ApiResponse:
+      type: object
+      description: 统一响应信封
+      required:
+        - code
+        - message
+        - traceId
+        - isSuccess
+      properties:
+        code:
+          type: integer
+          description: 业务错误码，0 表示成功
+          example: 0
+        message:
+          type: string
+          description: 提示信息，成功为 ok
+          example: ok
+        traceId:
+          type: string
+          description: 链路追踪 id，便于排障
+          example: 0HN7ABCDEFG:00000001
+        isSuccess:
+          type: boolean
+          description: 派生字段，code == 0 时为 true
+          example: true
+        data:
+          description: 业务数据；void 响应会省略该字段
+          nullable: true
+    VoidResponse:
+      allOf:
+        - $ref: '#/components/schemas/ApiResponse'
+      description: 无业务数据的响应，仅返回统一信封
+    BoolResponse:
+      allOf:
+        - $ref: '#/components/schemas/ApiResponse'
+        - type: object
+          properties:
+            data:
+              type: boolean
+              description: 指令是否下发成功（仅表示到达 socket 服务，不保证设备已执行）
+    IntResponse:
+      allOf:
+        - $ref: '#/components/schemas/ApiResponse'
+        - type: object
+          properties:
+            data:
+              type: integer
+              description: 整数结果（新增记录 ID 或受影响记录数）
+    StringResponse:
+      allOf:
+        - $ref: '#/components/schemas/ApiResponse'
+        - type: object
+          properties:
+            data:
+              type: string
+              description: 字符串结果（如新增类型 ID）
+    TokenRequest:
+      type: object
+      required:
+        - appId
+        - appSecret
+      properties:
+        appId:
+          type: integer
+          description: 应用 ID，必须大于 0
+          example: 1001
+        appSecret:
+          type: string
+          maxLength: 128
+          description: 应用密钥，最长 128 字符
+        timestamp:
+          type: integer
+          format: int64
+          description: Unix 秒级时间戳，用于防重放；可省略，不可传 null，省略视为 0
+        nonce:
+          type: string
+          maxLength: 64
+          description: 随机字符串（≤64），同一账号下不可重复使用
+        timezone:
+          type: integer
+          minimum: -12
+          maximum: 14
+          description: 调用方时区偏移小时数（-12~14，UTC+8 传 8）；会写入 token 与账号；可省略，不可传 null
+    TokenDto:
+      type: object
+      properties:
+        accessToken:
+          type: string
+          description: '访问令牌，通过 `Authorization: Bearer <token>` 携带'
+        tokenType:
+          type: string
+          description: 固定为 Bearer
+          example: Bearer
+        expiresIn:
+          type: integer
+          description: 有效期（秒），运行时读取该值，无固定数值
+          example: 3600
+        expireAt:
+          type: string
+          format: date-time
+          description: 过期时间（UTC）
+          example: '2026-09-21T06:00:00Z'
+        accountId:
+          type: integer
+          description: 账号 ID
+          example: 1001
+    TokenResponse:
+      allOf:
+        - $ref: '#/components/schemas/ApiResponse'
+        - type: object
+          properties:
+            data:
+              $ref: '#/components/schemas/TokenDto'
+    AccountDto:
+      type: object
+      properties:
+        id:
+          type: integer
+          description: 账号 ID（AppId）
+        name:
+          type: string
+          description: 账号名称
+        mobile:
+          type: string
+          description: 手机号
+        email:
+          type: string
+          description: 邮箱
+        timezone:
+          type: integer
+          description: 时区（UTC 偏移小时）
+        timezoneName:
+          type: string
+          description: 时区名称，如 China Standard Time
+    AccountProfileResponse:
+      allOf:
+        - $ref: '#/components/schemas/ApiResponse'
+        - type: object
+          properties:
+            data:
+              $ref: '#/components/schemas/AccountDto'
+    MachineInfoDto:
+      type: object
+      properties:
+        id:
+          type: integer
+          description: 设备主键
+        machineNum:
+          type: string
+          description: 设备编号，其他接口使用的业务主键
+        status:
+          type: integer
+          description: 设备状态：0 离线，1 在线
+          enum:
+            - 0
+            - 1
+        addressId:
+          type: integer
+          description: 地址 ID，未绑定时为 0
+        addressName:
+          type: string
+          nullable: true
+          description: 地址名称，未绑定时为 null
+        address:
+          type: string
+          nullable: true
+          description: 完整地址，未绑定时为 null
+    MachineListResponse:
+      allOf:
+        - $ref: '#/components/schemas/ApiResponse'
+        - type: object
+          properties:
+            data:
+              type: array
+              description: 设备全量列表（不分页）
+              items:
+                $ref: '#/components/schemas/MachineInfoDto'
+    MachineBoxDto:
+      type: object
+      properties:
+        id:
+          type: integer
+          description: 货道 ID，作为批量更新时的 boxIds 使用
+        imgUrl:
+          type: string
+          description: 商品图片 URL
+        boxNum:
+          type: string
+          description: 货道编号（设备侧标识），通电测试使用
+        title:
+          type: string
+          description: 商品 / 货道标题
+        sort:
+          type: integer
+          description: 排序值
+        price:
+          type: number
+          description: 售价
+        cost:
+          type: number
+          description: 成本
+        remainder:
+          type: integer
+          description: 剩余库存
+        maxSize:
+          type: integer
+          description: 货道容量
+        status:
+          type: integer
+          description: 货道状态：0 停用，1 启用
+        isBad:
+          type: boolean
+          description: true 表示正常，false 表示故障
+    PagedMachineBoxResponse:
+      allOf:
+        - $ref: '#/components/schemas/ApiResponse'
+        - type: object
+          properties:
+            data:
+              type: object
+              required:
+                - total
+                - pageIndex
+                - pageSize
+                - items
+              properties:
+                total:
+                  type: integer
+                  description: 匹配到的记录总数
+                pageIndex:
+                  type: integer
+                  description: 当前页码，从 1 开始
+                pageSize:
+                  type: integer
+                  description: 每页条数
+                items:
+                  type: array
+                  description: 当前页数据，空时返回 []
+                  items:
+                    $ref: '#/components/schemas/MachineBoxDto'
+    MachineBoxBatchUpdateRequest:
+      type: object
+      required:
+        - machineNum
+        - boxIds
+        - price
+        - remainder
+        - maxSize
+        - cost
+        - title
+      properties:
+        machineNum:
+          type: string
+          maxLength: 64
+          description: 设备编号，最长 64 字符
+        boxIds:
+          type: array
+          minItems: 1
+          maxItems: 100
+          description: 货道 ID 列表，1~100 条
+          items:
+            type: integer
+        price:
+          type: number
+          minimum: 0
+          maximum: 99999999
+          description: 售价，0~99999999，不可为 null（省略返回 1001）
+        remainder:
+          type: integer
+          minimum: 0
+          maximum: 32767
+          description: 剩余库存，0~32767 且不得超过 maxSize，不可为 null
+        maxSize:
+          type: integer
+          minimum: 1
+          maximum: 32767
+          description: 货道容量，1~32767，不可为 null
+        cost:
+          type: number
+          minimum: 0
+          maximum: 99999999
+          description: 成本，0~99999999，不可为 null
+        title:
+          type: string
+          maxLength: 64
+          description: 商品标题，最长 64 字符
+    MachineArgsDto:
+      type: object
+      properties:
+        id:
+          type: integer
+          description: 参数 ID，更新时作为定位键
+        fieldname:
+          type: string
+          description: 参数字段名（程序标识）
+        fieldtext:
+          type: string
+          description: 参数显示名称
+        fieldvalue:
+          type: string
+          description: 当前值
+    MachineArgsTypeDto:
+      type: object
+      properties:
+        typeId:
+          type: string
+          nullable: true
+          description: 参数类型 ID，未关联或类型已删除时为 null
+        typeName:
+          type: string
+          description: 类型名称
+        typeCode:
+          type: string
+          description: 类型编码
+        sort:
+          type: integer
+          description: 类型排序值；未关联分组排最后
+        args:
+          type: array
+          description: 归属该类型的参数列表
+          items:
+            $ref: '#/components/schemas/MachineArgsDto'
+    MachineArgsTypeListResponse:
+      allOf:
+        - $ref: '#/components/schemas/ApiResponse'
+        - type: object
+          properties:
+            data:
+              type: array
+              description: 参数全量列表（不分页），按参数类型分组
+              items:
+                $ref: '#/components/schemas/MachineArgsTypeDto'
+    MachineArgsUpdateItem:
+      type: object
+      required:
+        - id
+        - fieldvalue
+      properties:
+        id:
+          type: integer
+          minimum: 1
+          description: 参数 ID，必须大于 0
+        fieldvalue:
+          type: string
+          maxLength: 512
+          description: 参数值，最长 512 字符；允许空串（表示清空），不可为 null
+    MachineFaultDto:
+      type: object
+      properties:
+        id:
+          type: integer
+          description: 故障记录 ID
+        machineNum:
+          type: string
+          description: 设备编号
+        boxNum:
+          type: string
+          description: 货道编号，非货道类故障可能为空
+        faultType:
+          type: integer
+          description: 故障类型码，见附录 A
+        faultTypeText:
+          type: string
+          description: 故障描述（中文）
+        faultTypeTextEn:
+          type: string
+          description: 故障描述（英文）
+        contentTime:
+          type: string
+          format: date-time
+          description: 发生时间（调用方时区）
+    MachineFaultListResponse:
+      allOf:
+        - $ref: '#/components/schemas/ApiResponse'
+        - type: object
+          properties:
+            data:
+              type: array
+              description: 故障列表（不分页）
+              items:
+                $ref: '#/components/schemas/MachineFaultDto'
+    MachineAddressDto:
+      type: object
+      properties:
+        id:
+          type: integer
+          description: 地址 ID
+        address:
+          type: string
+          description: 完整地址
+        name:
+          type: string
+          description: 地址（门店）名称
+        servicePhone:
+          type: string
+          nullable: true
+          description: 服务电话，可能为 null
+    MachineAddressListResponse:
+      allOf:
+        - $ref: '#/components/schemas/ApiResponse'
+        - type: object
+          properties:
+            data:
+              type: array
+              description: 地址列表
+              items:
+                $ref: '#/components/schemas/MachineAddressDto'
+    MachineAddressResponse:
+      allOf:
+        - $ref: '#/components/schemas/ApiResponse'
+        - type: object
+          properties:
+            data:
+              $ref: '#/components/schemas/MachineAddressDto'
+    ProductDto:
+      type: object
+      properties:
+        id:
+          type: integer
+          description: 商品 ID
+        title:
+          type: string
+          description: 商品标题
+        imgUrl:
+          type: string
+          description: 图片 URL
+        sellPrice:
+          type: number
+          description: 售价
+        costPrice:
+          type: number
+          description: 成本价
+        stock:
+          type: integer
+          description: 库存
+        sort:
+          type: integer
+          description: 排序值，升序
+        productType:
+          type: string
+          description: 类型名称
+        productTypeId:
+          type: string
+          description: 类型 ID
+    PagedProductResponse:
+      allOf:
+        - $ref: '#/components/schemas/ApiResponse'
+        - type: object
+          properties:
+            data:
+              type: object
+              required:
+                - total
+                - pageIndex
+                - pageSize
+                - items
+              properties:
+                total:
+                  type: integer
+                  description: 匹配到的记录总数
+                pageIndex:
+                  type: integer
+                  description: 当前页码，从 1 开始
+                pageSize:
+                  type: integer
+                  description: 每页条数
+                items:
+                  type: array
+                  description: 当前页数据，空时返回 []
+                  items:
+                    $ref: '#/components/schemas/ProductDto'
+    ProductResponse:
+      allOf:
+        - $ref: '#/components/schemas/ApiResponse'
+        - type: object
+          properties:
+            data:
+              $ref: '#/components/schemas/ProductDto'
+    ProductTypeDto:
+      type: object
+      properties:
+        id:
+          type: string
+          description: 类型 ID（字符串）
+        name:
+          type: string
+          description: 类型名称
+        status:
+          type: integer
+          description: 状态：1 启用，2 停用
+          enum:
+            - 1
+            - 2
+    ProductTypeListResponse:
+      allOf:
+        - $ref: '#/components/schemas/ApiResponse'
+        - type: object
+          properties:
+            data:
+              type: array
+              description: 类型列表（按 accountId 隔离）
+              items:
+                $ref: '#/components/schemas/ProductTypeDto'
+    OrderProductDto:
+      type: object
+      properties:
+        title:
+          type: string
+          description: 商品标题
+        sellPrice:
+          type: number
+          description: 单价
+        count:
+          type: integer
+          description: 数量
+    OrderDto:
+      type: object
+      properties:
+        id:
+          type: integer
+          description: 订单 ID
+        machineNum:
+          type: string
+          description: 设备编号
+        addressId:
+          type: integer
+          description: 地址 ID
+        orderNo:
+          type: string
+          description: 订单号
+        amount:
+          type: number
+          description: 支付金额
+        count:
+          type: integer
+          description: 商品件数
+        payway:
+          type: string
+          description: 支付方式
+        payTime:
+          type: string
+          format: date-time
+          description: 支付时间（调用方时区）
+        products:
+          type: array
+          description: 订单行，空时返回 []
+          items:
+            $ref: '#/components/schemas/OrderProductDto'
+    PagedOrderResponse:
+      allOf:
+        - $ref: '#/components/schemas/ApiResponse'
+        - type: object
+          properties:
+            data:
+              type: object
+              required:
+                - total
+                - pageIndex
+                - pageSize
+                - items
+              properties:
+                total:
+                  type: integer
+                  description: 匹配到的记录总数
+                pageIndex:
+                  type: integer
+                  description: 当前页码，从 1 开始
+                pageSize:
+                  type: integer
+                  description: 每页条数
+                items:
+                  type: array
+                  description: 当前页数据，空时返回 []
+                  items:
+                    $ref: '#/components/schemas/OrderDto'
+    IncomeListDto:
+      type: object
+      properties:
+        machineNum:
+          type: string
+          description: 设备编号
+        machineType:
+          type: string
+          description: 设备类型名称
+        addressName:
+          type: string
+          description: 门店名称
+        amount:
+          type: number
+          description: 购买 + 游戏总金额
+        cost:
+          type: number
+          description: 总成本
+        profit:
+          type: number
+          description: 总利润
+        bankCardAmount:
+          type: number
+          description: 银行卡金额
+        cashAmount:
+          type: number
+          description: 现金金额
+        refundAmount:
+          type: number
+          description: 找零金额
+        cionAmount:
+          type: number
+          description: 硬币金额
+        onlineAmount:
+          type: number
+          description: 在线支付金额
+        groupTime:
+          type: string
+          format: date-time
+          description: 统计时间，按小时分桶（调用方时区）
+    PagedIncomeResponse:
+      allOf:
+        - $ref: '#/components/schemas/ApiResponse'
+        - type: object
+          properties:
+            data:
+              type: object
+              required:
+                - total
+                - pageIndex
+                - pageSize
+                - items
+              properties:
+                total:
+                  type: integer
+                  description: 匹配到的记录总数
+                pageIndex:
+                  type: integer
+                  description: 当前页码，从 1 开始
+                pageSize:
+                  type: integer
+                  description: 每页条数
+                items:
+                  type: array
+                  description: 当前页数据，空时返回 []
+                  items:
+                    $ref: '#/components/schemas/IncomeListDto'
+    IncomeDailySummaryDto:
+      type: object
+      properties:
+        date:
+          type: string
+          format: date-time
+          description: 调用方本地日期，00:00:00
+        amount:
+          type: number
+          description: 总金额
+        cost:
+          type: number
+          description: 总成本
+        profit:
+          type: number
+          description: 总利润
+    IncomeDailySummaryListResponse:
+      allOf:
+        - $ref: '#/components/schemas/ApiResponse'
+        - type: object
+          properties:
+            data:
+              type: array
+              description: 日收益汇总，按日期升序，恰好 days 条
+              items:
+                $ref: '#/components/schemas/IncomeDailySummaryDto'
+    ApiAuditLogDto:
+      type: object
+      properties:
+        id:
+          type: integer
+          format: int64
+          description: 审计记录 ID
+        traceId:
+          type: string
+          description: 链路追踪 id，用于在文件日志中定位同一请求
+        accountId:
+          type: integer
+          description: 操作账号 ID
+        accountName:
+          type: string
+          description: 操作人名称
+        machineNum:
+          type: string
+          description: 设备编号
+        httpMethod:
+          type: string
+          description: HTTP 方法
+        requestPath:
+          type: string
+          description: 请求路径
+        routeTemplate:
+          type: string
+          description: 路由模板，如 api/v1/machines/boxes/power-test
+        controllerName:
+          type: string
+          description: 控制器名称
+        actionName:
+          type: string
+          description: 动作名称
+        clientIp:
+          type: string
+          description: 客户端 IP
+        userAgent:
+          type: string
+          description: User Agent
+        requestParams:
+          type: string
+          description: 脱敏且截断后的请求载荷 JSON
+        resultCode:
+          type: integer
+          description: 业务结果码，成功为 0
+        resultMessage:
+          type: string
+          description: 结果消息
+        httpStatusCode:
+          type: integer
+          description: HTTP 状态码
+        isSuccess:
+          type: boolean
+          description: 业务成功标记
+        durationMs:
+          type: integer
+          description: 耗时（毫秒）
+        createTime:
+          type: string
+          format: date-time
+          description: 请求时间（调用方时区）
+    PagedAuditLogResponse:
+      allOf:
+        - $ref: '#/components/schemas/ApiResponse'
+        - type: object
+          properties:
+            data:
+              type: object
+              required:
+                - total
+                - pageIndex
+                - pageSize
+                - items
+              properties:
+                total:
+                  type: integer
+                  description: 匹配到的记录总数
+                pageIndex:
+                  type: integer
+                  description: 当前页码，从 1 开始
+                pageSize:
+                  type: integer
+                  description: 每页条数
+                items:
+                  type: array
+                  description: 当前页数据，空时返回 []
+                  items:
+                    $ref: '#/components/schemas/ApiAuditLogDto'

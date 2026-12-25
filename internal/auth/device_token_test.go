@@ -31,13 +31,19 @@ import (
 // 若生产环境更换了 secret，请同步修改这里（或改用环境变量注入）。
 const devSecretFromConfig = "u45p_0u4-_iNdcJx1NhS4LXQqDd0QC0wDIR8qHQN_yXB6jZCqxmoLoEyLguvXgVBNLCerYdPGkDUwRwgukht-Q"
 
+// 必须在包级（init 阶段）注册自定义 flag：
+// testing 框架会在跑测试前执行 flag.Parse()，若在测试函数内部才注册，
+// 框架已经解析完毕，-mid 等参数会被判定为"flag provided but not defined"。
+var (
+	devTokenMid    = flag.String("mid", "SJK600001", "设备 MID（会写入 claims.mid 与 channels 前缀）")
+	devTokenSub    = flag.String("sub", "1001", "设备数字 ID（写入 claims.sub，对应数据库 device.id）")
+	devTokenTTL    = flag.Duration("ttl", 2*time.Hour, "token 有效期，例如 1h / 24h / 720h")
+	devTokenSecret = flag.String("secret", devSecretFromConfig, "JWT 签名密钥（与服务端 jwt.secret 保持一致）")
+	devTokenIssuer = flag.String("issuer", "dms-server-api", "JWT 签发者（与服务端 jwt.issuer 保持一致）")
+)
+
 func TestGenerateDeviceToken(t *testing.T) {
-	mid := flag.String("mid", "SJK600001", "设备 MID（会写入 claims.mid 与 channels 前缀）")
-	sub := flag.String("sub", "1001", "设备数字 ID（写入 claims.sub，对应数据库 device.id）")
-	ttl := flag.Duration("ttl", 2*time.Hour, "token 有效期，例如 1h / 24h / 720h")
-	secret := flag.String("secret", devSecretFromConfig, "JWT 签名密钥（与服务端 jwt.secret 保持一致）")
-	issuer := flag.String("issuer", "dms-server-api", "JWT 签发者（与服务端 jwt.issuer 保持一致）")
-	flag.Parse()
+	mid, sub, ttl, secret, issuer := devTokenMid, devTokenSub, devTokenTTL, devTokenSecret, devTokenIssuer
 
 	mgr := NewManager(*secret, *issuer, *ttl, 7*24*time.Hour)
 
