@@ -15,11 +15,13 @@ _darwin
 /bin/
 /out/
 /dist/
+/tmp_smoke/
 
 # Test binary
 *.test
 *.out
 coverage.out
+
 
 # Go workspace
 go.work

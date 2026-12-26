@@ -124,14 +124,13 @@ func (s *AuthService) VerifyChallenge(ctx context.Context, req model.VerifyReque
 
 	// 3. 签发设备专用 JWT（sub 保持数字设备 ID，兼容 devicecomm）
 	//    DeviceClaims 仅承载 MID（规范 §3.4 明确：不放 KeyID / ShopIDs / Permissions）。
-	// 4. 签发设备专用 JWT（sub 保持数字设备 ID，兼容 devicecomm）
 	channels := []string{"$device:" + req.Mid + ":cmd"}
 	info := map[string]string{
 		"mid": req.Mid,
 	}
 	infoB, _ := json.Marshal(info)
 	claims := auth.DeviceClaims{
-		BaseClaims: auth.BaseClaims{Subject: req.Mid},
+		BaseClaims: auth.BaseClaims{Subject: fmt.Sprintf("%d", device.ID)},
 		MID:        req.Mid,
 		Info:       json.RawMessage(infoB),
 		Channels:   channels,
