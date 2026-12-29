@@ -11,14 +11,27 @@ package service
 
 import (
 	"context"
+	"crypto/rand"
 	"errors"
 	"fmt"
+	"math/big"
 	"net/mail"
 	"strconv"
+
+	"golang.org/x/crypto/bcrypt"
 
 	"dms-server-api/modules/user/model"
 	"dms-server-api/modules/user/repository"
 )
+
+// initialPasswordLength 是服务端生成初始密码的长度。
+const initialPasswordLength = 12
+
+// maxPasswordBytes 是 bcrypt 的明文上限，超过会直接报错而不是截断。
+const maxPasswordBytes = 72
+
+// passwordCharset 生成初始密码用的字符集，去掉 0/O/1/l/I 等易混淆字符。
+const passwordCharset = "abcdefghijkmnpqrstuvwxyzABCDEFGHJKLMNPQRSTUVWXYZ23456789"
 
 // Service 封装 user 模块的业务逻辑。
 type Service struct {
@@ -45,6 +58,9 @@ var (
 	// ErrInvalidName name 为空 → Handler 映射为 400。
 	ErrInvalidName = errors.New("name is required")
 
+	// ErrInvalidPassword password 超过 bcrypt 72 字节上限 → Handler 映射为 400。
+	ErrInvalidPassword = errors.New("password must be at most 72 bytes")
+
 	// ErrServiceUnavailable Repository / DB 未初始化（DB disabled 时）→ Handler 映射为 503。
 	ErrServiceUnavailable = errors.New("user service is unavailable")
 
@@ -53,14 +69,18 @@ var (
 	ErrInvalidPaginationSize = errors.New("size must be positive and <= 100")
 )
 
-// CreateUser 创建用户：验证参数 → 邮箱唯一 → 调用 Repository。
+// CreateUser 创建用户：验证参数 → 邮箱唯一 → 生成/哈希密码 → 调用 Repository。
 // 参数校验（纯逻辑，不依赖 repo）放在最前面，保证服务不可用时非法输入也能得到明确反馈。
-func (s *Service) CreateUser(ctx context.Context, req model.CreateUserRequest) (*model.User, error) {
+// password 为空时生成随机初始密码，并在返回值 InitialPassword 中回传一次（不落库明文）。
+func (s *Service) CreateUser(ctx context.Context, req model.CreateUserRequest) (*model.CreateUserResponse, error) {
 	if err := validateEmail(req.Email); err != nil {
 		return nil, err
 	}
 	if err := validateName(req.Name); err != nil {
 		return nil, err
+	}
+	if len(req.Password) > maxPasswordBytes {
+		return nil, ErrInvalidPassword
 	}
 	if s.repo == nil {
 		return nil, ErrServiceUnavailable
@@ -75,15 +95,39 @@ func (s *Service) CreateUser(ctx context.Context, req model.CreateUserRequest) (
 		return nil, ErrEmailConflict
 	}
 
+	password, initialPassword := req.Password, ""
+	if password == "" {
+		if password, err = randomPassword(initialPasswordLength); err != nil {
+			return nil, fmt.Errorf("generate password: %w", err)
+		}
+		initialPassword = password
+	}
+	hash, err := bcrypt.GenerateFromPassword([]byte(password), bcrypt.DefaultCost)
+	if err != nil {
+		return nil, fmt.Errorf("hash password: %w", err)
+	}
+
 	user := &model.User{
-		Name:  req.Name,
-		Email: req.Email,
+		Name:         req.Name,
+		Email:        req.Email,
+		Phone:        req.Phone,
+		PasswordHash: string(hash),
+		Type:         req.Type,
+		Role:         req.Role,
+		MerchantID:   req.MerchantID,
+		Status:       req.Status,
+	}
+	if user.Type == "" {
+		user.Type = model.UserTypePlatform
+	}
+	if user.Status == "" {
+		user.Status = model.UserStatusActive
 	}
 	created, err := s.repo.Create(ctx, user)
 	if err != nil {
 		return nil, fmt.Errorf("create user: %w", err)
 	}
-	return created, nil
+	return &model.CreateUserResponse{User: *created, InitialPassword: initialPassword}, nil
 }
 
 // GetUser 根据 ID 查询。
@@ -147,6 +191,22 @@ func (s *Service) UpdateUser(ctx context.Context, id uint, req model.UpdateUserR
 		if err := validateEmail(*req.Email); err != nil {
 			return nil, err
 		}
+	}
+
+	if req.Phone != nil {
+		updates["phone"] = *req.Phone
+	}
+	for column, value := range map[string]*string{
+		"type":   req.Type,
+		"role":   req.Role,
+		"status": req.Status,
+	} {
+		if value != nil {
+			updates[column] = *value
+		}
+	}
+	if req.MerchantID != nil {
+		updates["merchant_id"] = *req.MerchantID
 	}
 
 	if s.repo == nil {
@@ -219,4 +279,18 @@ func validateName(name string) error {
 		return ErrInvalidName
 	}
 	return nil
+}
+
+// randomPassword 用 crypto/rand 生成 n 位初始密码（字符集已排除易混淆字符）。
+func randomPassword(n int) (string, error) {
+	max := big.NewInt(int64(len(passwordCharset)))
+	out := make([]byte, n)
+	for i := range out {
+		idx, err := rand.Int(rand.Reader, max)
+		if err != nil {
+			return "", err
+		}
+		out[i] = passwordCharset[idx.Int64()]
+	}
+	return string(out), nil
 }

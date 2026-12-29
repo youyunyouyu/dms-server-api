@@ -61,8 +61,8 @@ func TestHealthEndpoint(t *testing.T) {
 	if body.Code != 200 {
 		t.Errorf("code = %d, want 200", body.Code)
 	}
-	if body.Message != "ok" {
-		t.Errorf("message = %q, want 'ok'", body.Message)
+	if body.Message != "success" {
+		t.Errorf("message = %q, want 'success'", body.Message)
 	}
 }
 

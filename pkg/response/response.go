@@ -16,7 +16,7 @@ import (
 //
 //	{
 //	  "code":    0,          // 业务状态码，默认与 HTTP 状态码一致
-//	  "message": "ok",       // 人类可读描述
+//	  "message": "success",  // 人类可读描述
 //	  "data":    {...}       // 业务载荷，可为 null
 //	}
 type Response struct {
@@ -25,11 +25,11 @@ type Response struct {
 	Data    any    `json:"data,omitempty"`
 }
 
-// OK 返回 200 + 成功响应，data 可以为 nil。
+// OK 返回 200 + 成功响应（message 固定为 "success"），data 可以为 nil。
 func OK(c *gin.Context, data any) {
 	c.JSON(http.StatusOK, Response{
 		Code:    http.StatusOK,
-		Message: "ok",
+		Message: "success",
 		Data:    data,
 	})
 }

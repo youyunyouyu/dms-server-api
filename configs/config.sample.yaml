@@ -87,6 +87,21 @@ device_auth:
   # 设备 Access Token 有效期，默认 1h
   token_ttl: "1h"
 
+# 第三方设备接入（彩云卷）
+# 说明：sync_enabled=true 时 base_url 必填，否则启动校验失败。
+integration:
+  # AppSecret 的 AES-256-GCM 加密密钥，生产必须替换默认开发值
+  secret_key: "dev-integration-secret-change-me"
+  caiyunjuan:
+    # 厂商 Open API 地址，例如 https://open-api.example.com
+    base_url: "https://open-api.example.com"
+    # 出货回调地址，必须公网可达；留空则出货操作报「回调地址未配置」
+    callback_url: ""
+    # 单次 HTTP 调用超时
+    timeout: "10s"
+    # worker 模式下是否启用后台数据同步调度
+    sync_enabled: true
+
 # Phase 5: 可观测性
 # 三组件（Prometheus / Swagger / Tracing）独立开关，互不依赖。
 observability:

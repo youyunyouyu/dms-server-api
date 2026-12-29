@@ -11,7 +11,7 @@ import (
 	"github.com/gin-gonic/gin"
 
 	"dms-server-api/modules/system/service"
-	"dms-server-api/pkg/response"
+	"dms-server-api/pkg/ginx"
 )
 
 // Handler 封装 system 模块的所有 HTTP Handler。
@@ -30,13 +30,15 @@ func New(svc *service.Service) *Handler {
 //	@Description	返回版本、Go 版本、运行时间、goroutine 数量、DB 状态、Redis 状态
 //	@Tags			system
 //	@Produce		json
-//	@Success		200	{object}	response.Response{data=map[string]interface{}}
+//	@Success		200	{object}	ginx.Response{data=map[string]interface{}}
 //	@Router			/api/platform/v1/system/info [get]
 func (h *Handler) Info(c *gin.Context) {
-	info, err := h.svc.GetInfo(c.Request.Context())
+	ctx := ginx.Wrap(c)
+
+	info, err := h.svc.GetInfo(ctx.Request.Context())
 	if err != nil {
-		response.Error(c, http.StatusInternalServerError, http.StatusInternalServerError, err.Error())
+		ctx.FailWith(http.StatusInternalServerError, err.Error())
 		return
 	}
-	response.OK(c, info)
+	ctx.Success(info)
 }

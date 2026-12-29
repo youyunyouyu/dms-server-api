@@ -9,6 +9,7 @@ package repository
 import (
 	"context"
 	"errors"
+	"time"
 
 	"gorm.io/gorm"
 
@@ -17,6 +18,9 @@ import (
 
 // ErrUserNotFound Repository 层返回的哨兵错误，Service / Handler 层用 `errors.Is` 判断。
 var ErrUserNotFound = errors.New("user not found")
+
+// notDeleted 是软删过滤条件：deleted_at 为 0 表示有效行。
+const notDeleted = "deleted_at = 0"
 
 // Repository 封装 User 表的数据访问。
 type Repository struct {
@@ -40,7 +44,7 @@ func (r *Repository) Create(ctx context.Context, user *model.User) (*model.User,
 // FindByID 根据主键查询，不存在时返回 ErrUserNotFound。
 func (r *Repository) FindByID(ctx context.Context, id uint) (*model.User, error) {
 	var u model.User
-	err := r.db.WithContext(ctx).Where("id = ?", id).First(&u).Error
+	err := r.db.WithContext(ctx).Where("id = ? AND "+notDeleted, id).First(&u).Error
 	if err != nil {
 		if errors.Is(err, gorm.ErrRecordNotFound) {
 			return nil, ErrUserNotFound
@@ -54,7 +58,7 @@ func (r *Repository) FindByID(ctx context.Context, id uint) (*model.User, error)
 // 因为 Service 层需要区分"不存在用于唯一检查"与"查询一个明确要求存在的用户"两种场景）。
 func (r *Repository) FindByEmail(ctx context.Context, email string) (*model.User, error) {
 	var u model.User
-	err := r.db.WithContext(ctx).Where("email = ?", email).First(&u).Error
+	err := r.db.WithContext(ctx).Where("email = ? AND "+notDeleted, email).First(&u).Error
 	if err != nil {
 		if errors.Is(err, gorm.ErrRecordNotFound) {
 			return nil, nil
@@ -71,11 +75,12 @@ func (r *Repository) FindPage(ctx context.Context, page, size int) ([]model.User
 	var total int64
 
 	// 先 count 再分页查询；GORM 两个独立查询避免 join 歧义
-	if err := r.db.WithContext(ctx).Model(&model.User{}).Count(&total).Error; err != nil {
+	if err := r.db.WithContext(ctx).Model(&model.User{}).Where(notDeleted).Count(&total).Error; err != nil {
 		return nil, 0, err
 	}
 
 	if err := r.db.WithContext(ctx).
+		Where(notDeleted).
 		Order("id DESC").
 		Offset((page - 1) * size).
 		Limit(size).
@@ -88,7 +93,7 @@ func (r *Repository) FindPage(ctx context.Context, page, size int) ([]model.User
 // Update 按 ID 选择性更新（只更新非 nil 字段）。
 // 不存在时返回 ErrUserNotFound。
 func (r *Repository) Update(ctx context.Context, id uint, updates map[string]any) (*model.User, error) {
-	result := r.db.WithContext(ctx).Model(&model.User{}).Where("id = ?", id).Updates(updates)
+	result := r.db.WithContext(ctx).Model(&model.User{}).Where("id = ? AND "+notDeleted, id).Updates(updates)
 	if result.Error != nil {
 		return nil, result.Error
 	}
@@ -98,9 +103,13 @@ func (r *Repository) Update(ctx context.Context, id uint, updates map[string]any
 	return r.FindByID(ctx, id)
 }
 
-// Delete 按 ID 删除，不存在时返回 ErrUserNotFound。
+// Delete 按 ID 软删除（写 deleted_at 时间戳），不存在时返回 ErrUserNotFound。
+// 表结构没有 gorm.DeletedAt，所以这里手工更新；唯一索引 uk_email(email, deleted_at)
+// 允许删除后同邮箱重新创建。
 func (r *Repository) Delete(ctx context.Context, id uint) error {
-	result := r.db.WithContext(ctx).Delete(&model.User{}, id)
+	result := r.db.WithContext(ctx).Model(&model.User{}).
+		Where("id = ? AND "+notDeleted, id).
+		Update("deleted_at", time.Now().Unix())
 	if result.Error != nil {
 		return result.Error
 	}

@@ -1,27 +1,27 @@
 // Package model 定义 merchant 模块的 GORM Model 和 DTO。
 //
-// 当前为 scaffold 阶段，实际表结构应以 golang-migrate 为准（migrations/ 目录）。
-// WIP：Phase 4 完成后应补 migrations 创建 sys_merchants / sys_merchant_members 表。
+// 表结构以 golang-migrate 为准（migrations/ 目录）：商家主档为 wm_merchant。
 package model
 
 import "time"
 
-// Merchant 是 GORM 对应的 sys_merchants 表。
+// Merchant 是 GORM 对应的 wm_merchant 表。
 type Merchant struct {
-	ID          uint64    `gorm:"primarykey;column:id" json:"id"`
-	Name        string    `gorm:"column:name;not null;size:200" json:"name"`
-	Code        string    `gorm:"column:code;not null;uniqueIndex;size:64" json:"code"`
-	ContactName string    `gorm:"column:contact_name;size:100" json:"contact_name"`
-	ContactPhone string   `gorm:"column:contact_phone;size:50" json:"contact_phone"`
-	ContactEmail string   `gorm:"column:contact_email;size:200" json:"contact_email"`
-	Address     string    `gorm:"column:address;size:500" json:"address"`
-	Status      string    `gorm:"column:status;not null;size:20;default:'active'" json:"status"`
-	CreatedAt   time.Time `gorm:"column:created_at" json:"created_at"`
-	UpdatedAt   time.Time `gorm:"column:updated_at" json:"updated_at"`
+	ID           uint64    `gorm:"primarykey;column:id" json:"id"`
+	Name         string    `gorm:"column:name;not null;size:200" json:"name"`
+	Code         string    `gorm:"column:code;size:64" json:"code"`
+	ContactName  string    `gorm:"column:contact_name;size:100" json:"contact_name"`
+	ContactPhone string    `gorm:"column:contact_phone;size:50" json:"contact_phone"`
+	ContactEmail string    `gorm:"column:contact_email;size:200" json:"contact_email"`
+	Address      string    `gorm:"column:address;size:500" json:"address"`
+	Status       string    `gorm:"column:status;not null;size:20;default:'active'" json:"status"`
+	CreatedAt    time.Time `gorm:"column:created_at" json:"created_at"`
+	UpdatedAt    time.Time `gorm:"column:updated_at" json:"updated_at"`
+	DeletedAt    int64     `gorm:"column:deleted_at;not null" json:"deleted_at"`
 }
 
-// TableName 强制表名为 sys_merchants。
-func (Merchant) TableName() string { return "sys_merchants" }
+// TableName 强制表名为 wm_merchant。
+func (Merchant) TableName() string { return "wm_merchant" }
 
 // MerchantMember 是 GORM 对应的 sys_merchant_members 表。
 // 关联商家 + 平台用户（modules/user 的 User 表）。

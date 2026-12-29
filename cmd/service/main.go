@@ -11,9 +11,17 @@
 //	@version		v0.5.0
 //	@description	Modular Monolith scaffold — 示例业务模块包含 system 和 user。
 //	@BasePath		/
+
+//	@securityDefinitions.apikey	BearerAuth
+//	@in							header
+//	@name						Authorization
+//	@description				JWT / OAuth2 access token，格式：Bearer {token}
+
+//	@security	BearerAuth
 package main
 
 import (
+	"fmt"
 	"os"
 
 	"dms-server-api/internal/command"
@@ -29,7 +37,8 @@ var (
 func main() {
 	root := command.NewRootCmd(Version, Commit, BuildTime)
 	if err := root.Execute(); err != nil {
-		// cobra 已负责打印错误并设置 ExitCode，这里直接以 1 退出
+		// root 设置了 SilenceErrors，错误必须在这里打印，否则失败时无任何输出
+		fmt.Fprintln(os.Stderr, err)
 		os.Exit(1)
 	}
 }

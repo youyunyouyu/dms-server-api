@@ -36,16 +36,37 @@ var wantMerchantRoutes = []string{
 	"GET /api/merchant/v1/shops/:id",
 	"PUT /api/merchant/v1/shops/:id",
 	"DELETE /api/merchant/v1/shops/:id",
+
+	// 第三方设备接入 —— 账号绑定
+	"POST /api/merchant/v1/integration-accounts",
+	"GET /api/merchant/v1/integration-accounts/:id",
+	"DELETE /api/merchant/v1/integration-accounts/:id",
+
+	// 第三方设备接入 —— 设备查询与操作
+	"GET /api/merchant/v1/devices",
+	"GET /api/merchant/v1/devices/:mid",
+	"GET /api/merchant/v1/devices/:mid/boxes",
+	"GET /api/merchant/v1/devices/:mid/args",
+	"GET /api/merchant/v1/devices/:mid/products",
+	"GET /api/merchant/v1/devices/:mid/orders",
+	"GET /api/merchant/v1/devices/:mid/incomes",
+	"GET /api/merchant/v1/devices/:mid/faults",
+	"GET /api/merchant/v1/devices/:mid/commands",
+	"POST /api/merchant/v1/devices/:mid/boxes/batch-update",
+	"POST /api/merchant/v1/devices/:mid/boxes/fill-full",
+	"POST /api/merchant/v1/devices/:mid/boxes/power-test",
+	"POST /api/merchant/v1/devices/:mid/args/batch-update",
+	"POST /api/merchant/v1/devices/:mid/output",
 }
 
 // TestRegisterRoutesMatchesLegacyMerchantRouteSet 断言 Merchant API 的路由集合
-// 与重构前完全一致（15 条，不多不少）。
+// 与基线完全一致（基线包含第三方设备接入新增路由）。
 func TestRegisterRoutesMatchesLegacyMerchantRouteSet(t *testing.T) {
 	gin.SetMode(gin.TestMode)
 	engine := gin.New()
 	jwtMgr := auth.NewManager("test-secret", "test", time.Hour, time.Hour)
 
-	RegisterRoutes(engine, nil, jwtMgr)
+	RegisterRoutes(engine, nil, jwtMgr, nil)
 
 	assertRouteSet(t, engine, wantMerchantRoutes)
 }

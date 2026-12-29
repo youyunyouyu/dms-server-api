@@ -33,7 +33,7 @@
             "schema": {
               "allOf": [
                 {
-                  "$ref": "#/definitions/dms-server-api_pkg_response.Response"
+                  "$ref": "#/definitions/dms-server-api_pkg_ginx.Response"
                 },
                 {
                   "properties": {
@@ -49,19 +49,19 @@
           "400": {
             "description": "Bad Request",
             "schema": {
-              "$ref": "#/definitions/dms-server-api_pkg_response.Response"
+              "$ref": "#/definitions/dms-server-api_pkg_ginx.Response"
             }
           },
           "401": {
             "description": "Unauthorized",
             "schema": {
-              "$ref": "#/definitions/dms-server-api_pkg_response.Response"
+              "$ref": "#/definitions/dms-server-api_pkg_ginx.Response"
             }
           },
           "403": {
             "description": "Forbidden",
             "schema": {
-              "$ref": "#/definitions/dms-server-api_pkg_response.Response"
+              "$ref": "#/definitions/dms-server-api_pkg_ginx.Response"
             }
           }
         },
@@ -81,13 +81,13 @@
           "200": {
             "description": "OK",
             "schema": {
-              "$ref": "#/definitions/dms-server-api_pkg_response.Response"
+              "$ref": "#/definitions/dms-server-api_pkg_ginx.Response"
             }
           },
           "401": {
             "description": "Unauthorized",
             "schema": {
-              "$ref": "#/definitions/dms-server-api_pkg_response.Response"
+              "$ref": "#/definitions/dms-server-api_pkg_ginx.Response"
             }
           }
         },
@@ -109,7 +109,7 @@
             "schema": {
               "allOf": [
                 {
-                  "$ref": "#/definitions/dms-server-api_pkg_response.Response"
+                  "$ref": "#/definitions/dms-server-api_pkg_ginx.Response"
                 },
                 {
                   "properties": {
@@ -125,7 +125,7 @@
           "401": {
             "description": "Unauthorized",
             "schema": {
-              "$ref": "#/definitions/dms-server-api_pkg_response.Response"
+              "$ref": "#/definitions/dms-server-api_pkg_ginx.Response"
             }
           }
         },
@@ -161,7 +161,7 @@
             "schema": {
               "allOf": [
                 {
-                  "$ref": "#/definitions/dms-server-api_pkg_response.Response"
+                  "$ref": "#/definitions/dms-server-api_pkg_ginx.Response"
                 },
                 {
                   "properties": {
@@ -177,13 +177,13 @@
           "400": {
             "description": "Bad Request",
             "schema": {
-              "$ref": "#/definitions/dms-server-api_pkg_response.Response"
+              "$ref": "#/definitions/dms-server-api_pkg_ginx.Response"
             }
           },
           "401": {
             "description": "Unauthorized",
             "schema": {
-              "$ref": "#/definitions/dms-server-api_pkg_response.Response"
+              "$ref": "#/definitions/dms-server-api_pkg_ginx.Response"
             }
           }
         },
@@ -230,7 +230,7 @@
             "schema": {
               "allOf": [
                 {
-                  "$ref": "#/definitions/dms-server-api_pkg_response.Response"
+                  "$ref": "#/definitions/dms-server-api_pkg_ginx.Response"
                 },
                 {
                   "properties": {
@@ -269,12 +269,12 @@
           "application/json"
         ],
         "responses": {
-          "201": {
-            "description": "Created",
+          "200": {
+            "description": "OK",
             "schema": {
               "allOf": [
                 {
-                  "$ref": "#/definitions/dms-server-api_pkg_response.Response"
+                  "$ref": "#/definitions/dms-server-api_pkg_ginx.Response"
                 },
                 {
                   "properties": {
@@ -290,7 +290,7 @@
           "400": {
             "description": "Bad Request",
             "schema": {
-              "$ref": "#/definitions/dms-server-api_pkg_response.Response"
+              "$ref": "#/definitions/dms-server-api_pkg_ginx.Response"
             }
           }
         },
@@ -320,7 +320,7 @@
             "schema": {
               "allOf": [
                 {
-                  "$ref": "#/definitions/dms-server-api_pkg_response.Response"
+                  "$ref": "#/definitions/dms-server-api_pkg_ginx.Response"
                 },
                 {
                   "properties": {
@@ -336,7 +336,7 @@
           "404": {
             "description": "Not Found",
             "schema": {
-              "$ref": "#/definitions/dms-server-api_pkg_response.Response"
+              "$ref": "#/definitions/dms-server-api_pkg_ginx.Response"
             }
           }
         },
@@ -366,7 +366,7 @@
             "schema": {
               "allOf": [
                 {
-                  "$ref": "#/definitions/dms-server-api_pkg_response.Response"
+                  "$ref": "#/definitions/dms-server-api_pkg_ginx.Response"
                 },
                 {
                   "properties": {
@@ -382,13 +382,13 @@
           "404": {
             "description": "Not Found",
             "schema": {
-              "$ref": "#/definitions/dms-server-api_pkg_response.Response"
+              "$ref": "#/definitions/dms-server-api_pkg_ginx.Response"
             }
           },
           "409": {
             "description": "Conflict",
             "schema": {
-              "$ref": "#/definitions/dms-server-api_pkg_response.Response"
+              "$ref": "#/definitions/dms-server-api_pkg_ginx.Response"
             }
           }
         },
@@ -424,7 +424,7 @@
             "schema": {
               "allOf": [
                 {
-                  "$ref": "#/definitions/dms-server-api_pkg_response.Response"
+                  "$ref": "#/definitions/dms-server-api_pkg_ginx.Response"
                 },
                 {
                   "properties": {
@@ -463,12 +463,12 @@
           "application/json"
         ],
         "responses": {
-          "201": {
-            "description": "Created",
+          "200": {
+            "description": "OK",
             "schema": {
               "allOf": [
                 {
-                  "$ref": "#/definitions/dms-server-api_pkg_response.Response"
+                  "$ref": "#/definitions/dms-server-api_pkg_ginx.Response"
                 },
                 {
                   "properties": {
@@ -484,13 +484,13 @@
           "400": {
             "description": "Bad Request",
             "schema": {
-              "$ref": "#/definitions/dms-server-api_pkg_response.Response"
+              "$ref": "#/definitions/dms-server-api_pkg_ginx.Response"
             }
           },
           "409": {
             "description": "Conflict",
             "schema": {
-              "$ref": "#/definitions/dms-server-api_pkg_response.Response"
+              "$ref": "#/definitions/dms-server-api_pkg_ginx.Response"
             }
           }
         },
@@ -519,13 +519,13 @@
           "200": {
             "description": "OK",
             "schema": {
-              "$ref": "#/definitions/dms-server-api_pkg_response.Response"
+              "$ref": "#/definitions/dms-server-api_pkg_ginx.Response"
             }
           },
           "404": {
             "description": "Not Found",
             "schema": {
-              "$ref": "#/definitions/dms-server-api_pkg_response.Response"
+              "$ref": "#/definitions/dms-server-api_pkg_ginx.Response"
             }
           }
         },
@@ -554,7 +554,7 @@
             "schema": {
               "allOf": [
                 {
-                  "$ref": "#/definitions/dms-server-api_pkg_response.Response"
+                  "$ref": "#/definitions/dms-server-api_pkg_ginx.Response"
                 },
                 {
                   "properties": {
@@ -570,7 +570,7 @@
           "404": {
             "description": "Not Found",
             "schema": {
-              "$ref": "#/definitions/dms-server-api_pkg_response.Response"
+              "$ref": "#/definitions/dms-server-api_pkg_ginx.Response"
             }
           }
         },
@@ -611,7 +611,7 @@
             "schema": {
               "allOf": [
                 {
-                  "$ref": "#/definitions/dms-server-api_pkg_response.Response"
+                  "$ref": "#/definitions/dms-server-api_pkg_ginx.Response"
                 },
                 {
                   "properties": {
@@ -627,7 +627,7 @@
           "404": {
             "description": "Not Found",
             "schema": {
-              "$ref": "#/definitions/dms-server-api_pkg_response.Response"
+              "$ref": "#/definitions/dms-server-api_pkg_ginx.Response"
             }
           }
         },
@@ -658,7 +658,7 @@
             "schema": {
               "allOf": [
                 {
-                  "$ref": "#/definitions/dms-server-api_pkg_response.Response"
+                  "$ref": "#/definitions/dms-server-api_pkg_ginx.Response"
                 },
                 {
                   "properties": {
@@ -677,7 +677,7 @@
           "404": {
             "description": "Not Found",
             "schema": {
-              "$ref": "#/definitions/dms-server-api_pkg_response.Response"
+              "$ref": "#/definitions/dms-server-api_pkg_ginx.Response"
             }
           }
         },
@@ -712,13 +712,13 @@
           "200": {
             "description": "OK",
             "schema": {
-              "$ref": "#/definitions/dms-server-api_pkg_response.Response"
+              "$ref": "#/definitions/dms-server-api_pkg_ginx.Response"
             }
           },
           "404": {
             "description": "Not Found",
             "schema": {
-              "$ref": "#/definitions/dms-server-api_pkg_response.Response"
+              "$ref": "#/definitions/dms-server-api_pkg_ginx.Response"
             }
           }
         },
@@ -747,13 +747,13 @@
           "200": {
             "description": "OK",
             "schema": {
-              "$ref": "#/definitions/dms-server-api_pkg_response.Response"
+              "$ref": "#/definitions/dms-server-api_pkg_ginx.Response"
             }
           },
           "404": {
             "description": "Not Found",
             "schema": {
-              "$ref": "#/definitions/dms-server-api_pkg_response.Response"
+              "$ref": "#/definitions/dms-server-api_pkg_ginx.Response"
             }
           }
         },
@@ -781,13 +781,13 @@
           "200": {
             "description": "OK",
             "schema": {
-              "$ref": "#/definitions/dms-server-api_pkg_response.Response"
+              "$ref": "#/definitions/dms-server-api_pkg_ginx.Response"
             }
           },
           "404": {
             "description": "Not Found",
             "schema": {
-              "$ref": "#/definitions/dms-server-api_pkg_response.Response"
+              "$ref": "#/definitions/dms-server-api_pkg_ginx.Response"
             }
           }
         },
@@ -817,7 +817,7 @@
             "schema": {
               "allOf": [
                 {
-                  "$ref": "#/definitions/dms-server-api_pkg_response.Response"
+                  "$ref": "#/definitions/dms-server-api_pkg_ginx.Response"
                 },
                 {
                   "properties": {
@@ -836,7 +836,7 @@
           "404": {
             "description": "Not Found",
             "schema": {
-              "$ref": "#/definitions/dms-server-api_pkg_response.Response"
+              "$ref": "#/definitions/dms-server-api_pkg_ginx.Response"
             }
           }
         },
@@ -858,7 +858,7 @@
             "schema": {
               "allOf": [
                 {
-                  "$ref": "#/definitions/dms-server-api_pkg_response.Response"
+                  "$ref": "#/definitions/dms-server-api_pkg_ginx.Response"
                 },
                 {
                   "properties": {
@@ -905,7 +905,7 @@
             "schema": {
               "allOf": [
                 {
-                  "$ref": "#/definitions/dms-server-api_pkg_response.Response"
+                  "$ref": "#/definitions/dms-server-api_pkg_ginx.Response"
                 },
                 {
                   "properties": {
@@ -928,7 +928,7 @@
         "consumes": [
           "application/json"
         ],
-        "description": "创建新用户，邮箱必须唯一",
+        "description": "创建新用户，邮箱必须唯一；password 可选，缺省时返回一次性初始密码",
         "parameters": [
           {
             "description": "用户信息",
@@ -944,17 +944,17 @@
           "application/json"
         ],
         "responses": {
-          "201": {
-            "description": "Created",
+          "200": {
+            "description": "OK",
             "schema": {
               "allOf": [
                 {
-                  "$ref": "#/definitions/dms-server-api_pkg_response.Response"
+                  "$ref": "#/definitions/dms-server-api_pkg_ginx.Response"
                 },
                 {
                   "properties": {
                     "data": {
-                      "$ref": "#/definitions/dms-server-api_modules_user_model.User"
+                      "$ref": "#/definitions/dms-server-api_modules_user_model.CreateUserResponse"
                     }
                   },
                   "type": "object"
@@ -965,13 +965,13 @@
           "400": {
             "description": "Bad Request",
             "schema": {
-              "$ref": "#/definitions/dms-server-api_pkg_response.Response"
+              "$ref": "#/definitions/dms-server-api_pkg_ginx.Response"
             }
           },
           "409": {
             "description": "Conflict",
             "schema": {
-              "$ref": "#/definitions/dms-server-api_pkg_response.Response"
+              "$ref": "#/definitions/dms-server-api_pkg_ginx.Response"
             }
           }
         },
@@ -1000,13 +1000,13 @@
           "200": {
             "description": "OK",
             "schema": {
-              "$ref": "#/definitions/dms-server-api_pkg_response.Response"
+              "$ref": "#/definitions/dms-server-api_pkg_ginx.Response"
             }
           },
           "404": {
             "description": "Not Found",
             "schema": {
-              "$ref": "#/definitions/dms-server-api_pkg_response.Response"
+              "$ref": "#/definitions/dms-server-api_pkg_ginx.Response"
             }
           }
         },
@@ -1035,7 +1035,7 @@
             "schema": {
               "allOf": [
                 {
-                  "$ref": "#/definitions/dms-server-api_pkg_response.Response"
+                  "$ref": "#/definitions/dms-server-api_pkg_ginx.Response"
                 },
                 {
                   "properties": {
@@ -1051,7 +1051,7 @@
           "404": {
             "description": "Not Found",
             "schema": {
-              "$ref": "#/definitions/dms-server-api_pkg_response.Response"
+              "$ref": "#/definitions/dms-server-api_pkg_ginx.Response"
             }
           }
         },
@@ -1092,7 +1092,7 @@
             "schema": {
               "allOf": [
                 {
-                  "$ref": "#/definitions/dms-server-api_pkg_response.Response"
+                  "$ref": "#/definitions/dms-server-api_pkg_ginx.Response"
                 },
                 {
                   "properties": {
@@ -1108,7 +1108,7 @@
           "404": {
             "description": "Not Found",
             "schema": {
-              "$ref": "#/definitions/dms-server-api_pkg_response.Response"
+              "$ref": "#/definitions/dms-server-api_pkg_ginx.Response"
             }
           }
         },
@@ -1579,6 +1579,18 @@
             "type": "string"
           },
           "type": "array"
+        },
+        "phone": {
+          "type": "string"
+        },
+        "role": {
+          "type": "string"
+        },
+        "status": {
+          "type": "string"
+        },
+        "type": {
+          "type": "string"
         }
       },
       "type": "object"
@@ -1599,14 +1611,81 @@
         "email": {
           "type": "string"
         },
+        "merchant_id": {
+          "description": "平台用户传 0",
+          "type": "integer"
+        },
         "name": {
+          "type": "string"
+        },
+        "password": {
+          "description": "可选，缺省时服务端生成",
+          "type": "string"
+        },
+        "phone": {
+          "type": "string"
+        },
+        "role": {
+          "type": "string"
+        },
+        "status": {
+          "description": "缺省 active",
+          "type": "string"
+        },
+        "type": {
+          "description": "缺省 platform",
           "type": "string"
         }
       },
       "required": [
         "email",
-        "name"
+        "name",
+        "role"
       ],
+      "type": "object"
+    },
+    "dms-server-api_modules_user_model.CreateUserResponse": {
+      "properties": {
+        "created_at": {
+          "type": "string"
+        },
+        "email": {
+          "type": "string"
+        },
+        "id": {
+          "type": "integer"
+        },
+        "initial_password": {
+          "type": "string"
+        },
+        "last_login_at": {
+          "type": "string"
+        },
+        "merchant_id": {
+          "description": "平台用户为 0",
+          "type": "integer"
+        },
+        "name": {
+          "type": "string"
+        },
+        "phone": {
+          "type": "string"
+        },
+        "role": {
+          "type": "string"
+        },
+        "status": {
+          "description": "active / disabled",
+          "type": "string"
+        },
+        "type": {
+          "description": "platform / merchant",
+          "type": "string"
+        },
+        "updated_at": {
+          "type": "string"
+        }
+      },
       "type": "object"
     },
     "dms-server-api_modules_user_model.ListUserResponse": {
@@ -1634,7 +1713,25 @@
         "email": {
           "type": "string"
         },
+        "merchant_id": {
+          "type": "integer"
+        },
         "name": {
+          "type": "string"
+        },
+        "phone": {
+          "type": "string"
+        },
+        "role": {
+          "minLength": 1,
+          "type": "string"
+        },
+        "status": {
+          "minLength": 1,
+          "type": "string"
+        },
+        "type": {
+          "minLength": 1,
           "type": "string"
         }
       },
@@ -1651,7 +1748,28 @@
         "id": {
           "type": "integer"
         },
+        "last_login_at": {
+          "type": "string"
+        },
+        "merchant_id": {
+          "description": "平台用户为 0",
+          "type": "integer"
+        },
         "name": {
+          "type": "string"
+        },
+        "phone": {
+          "type": "string"
+        },
+        "role": {
+          "type": "string"
+        },
+        "status": {
+          "description": "active / disabled",
+          "type": "string"
+        },
+        "type": {
+          "description": "platform / merchant",
           "type": "string"
         },
         "updated_at": {
@@ -1660,7 +1778,7 @@
       },
       "type": "object"
     },
-    "dms-server-api_pkg_response.Response": {
+    "dms-server-api_pkg_ginx.Response": {
       "properties": {
         "code": {
           "type": "integer"
@@ -1672,5 +1790,18 @@
       },
       "type": "object"
     }
-  }
+  },
+  "securityDefinitions": {
+    "BearerAuth": {
+      "description": "JWT / OAuth2 access token，格式：Bearer {token}",
+      "in": "header",
+      "name": "Authorization",
+      "type": "apiKey"
+    }
+  },
+  "security": [
+    {
+      "BearerAuth": []
+    }
+  ]
 }

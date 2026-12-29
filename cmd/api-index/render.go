@@ -17,6 +17,7 @@ var endSections = []endSection{
 	{endMerchant, "Merchant API", "/api/merchant/v1"},
 	{endDevice, "Device API", "/api/device/v1"},
 	{endOpenAPI, "Open API", "/open/v1"},
+	{endCallback, "Callback API", "/api/callback/v1"},
 	{endInfra, "基础设施端点", "-"},
 }
 

@@ -545,6 +545,14 @@ definitions:
         items:
           type: string
         type: array
+      phone:
+        type: string
+      role:
+        type: string
+      status:
+        type: string
+      type:
+        type: string
     type: object
   dms-server-api_modules_identity_model.RefreshRequest:
     properties:
@@ -552,6 +560,224 @@ definitions:
         type: string
     required:
     - refresh_token
+    type: object
+  dms-server-api_modules_integration_model.AccountResponse:
+    properties:
+      account_id:
+        type: integer
+      account_name:
+        type: string
+      app_id:
+        type: string
+      bound_at:
+        type: string
+      email:
+        type: string
+      id:
+        type: integer
+      mobile:
+        type: string
+      provider_code:
+        type: string
+      status:
+        type: string
+      timezone:
+        type: integer
+    type: object
+  dms-server-api_modules_integration_model.ArgGroupItem:
+    properties:
+      args:
+        items:
+          $ref: '#/definitions/dms-server-api_modules_integration_model.ArgItem'
+        type: array
+      type_code:
+        type: string
+      type_name:
+        type: string
+      type_sort:
+        type: integer
+    type: object
+  dms-server-api_modules_integration_model.ArgItem:
+    properties:
+      arg_id:
+        type: integer
+      fieldname:
+        type: string
+      fieldtext:
+        type: string
+      fieldvalue:
+        type: string
+    type: object
+  dms-server-api_modules_integration_model.ArgValue:
+    properties:
+      arg_id:
+        type: integer
+      fieldvalue:
+        maxLength: 512
+        type: string
+    required:
+    - arg_id
+    - fieldvalue
+    type: object
+  dms-server-api_modules_integration_model.BatchUpdateBoxesRequest:
+    properties:
+      box_nums:
+        items:
+          type: string
+        maxItems: 100
+        minItems: 1
+        type: array
+      cost:
+        maximum: 99999999
+        minimum: 0
+        type: number
+      max_size:
+        maximum: 32767
+        minimum: 1
+        type: integer
+      price:
+        maximum: 99999999
+        minimum: 0
+        type: number
+      remainder:
+        maximum: 32767
+        minimum: 0
+        type: integer
+      title:
+        maxLength: 64
+        type: string
+    required:
+    - box_nums
+    - cost
+    - max_size
+    - price
+    - remainder
+    - title
+    type: object
+  dms-server-api_modules_integration_model.BindAccountRequest:
+    properties:
+      app_id:
+        maxLength: 64
+        type: string
+      app_secret:
+        maxLength: 128
+        type: string
+      timezone:
+        maximum: 14
+        minimum: -12
+        type: integer
+    required:
+    - app_id
+    - app_secret
+    type: object
+  dms-server-api_modules_integration_model.BoxItem:
+    properties:
+      box_number:
+        type: string
+      cost:
+        type: number
+      img_url:
+        type: string
+      is_bad:
+        type: integer
+      max_size:
+        type: integer
+      price:
+        type: number
+      remainder:
+        type: integer
+      sort:
+        type: integer
+      status:
+        type: integer
+      title:
+        type: string
+    type: object
+  dms-server-api_modules_integration_model.DeviceItem:
+    properties:
+      address:
+        type: string
+      address_id:
+        type: integer
+      address_name:
+        type: string
+      device_id:
+        type: integer
+      device_name:
+        type: string
+      last_synced_at:
+        type: string
+      mid:
+        type: string
+      online_status:
+        type: string
+    type: object
+  dms-server-api_modules_integration_model.DevicePage:
+    properties:
+      items:
+        items:
+          $ref: '#/definitions/dms-server-api_modules_integration_model.DeviceItem'
+        type: array
+      page:
+        type: integer
+      size:
+        type: integer
+      total:
+        type: integer
+    type: object
+  dms-server-api_modules_integration_model.OperationResult:
+    properties:
+      action:
+        type: string
+      command_id:
+        type: integer
+      status:
+        type: string
+    type: object
+  dms-server-api_modules_integration_model.OutputItemView:
+    properties:
+      box_num:
+        maxLength: 4
+        type: string
+      count:
+        minimum: 1
+        type: integer
+    required:
+    - box_num
+    - count
+    type: object
+  dms-server-api_modules_integration_model.OutputRequest:
+    properties:
+      items:
+        items:
+          $ref: '#/definitions/dms-server-api_modules_integration_model.OutputItemView'
+        maxItems: 5
+        minItems: 1
+        type: array
+    required:
+    - items
+    type: object
+  dms-server-api_modules_integration_model.PowerTestRequest:
+    properties:
+      box_nums:
+        items:
+          type: string
+        maxItems: 100
+        minItems: 1
+        type: array
+    required:
+    - box_nums
+    type: object
+  dms-server-api_modules_integration_model.UpdateArgsRequest:
+    properties:
+      args:
+        items:
+          $ref: '#/definitions/dms-server-api_modules_integration_model.ArgValue'
+        maxItems: 100
+        minItems: 1
+        type: array
+    required:
+    - args
     type: object
   dms-server-api_modules_merchant_model.AddMemberRequest:
     properties:
@@ -590,6 +816,8 @@ definitions:
         type: string
       created_at:
         type: string
+      deleted_at:
+        type: integer
       id:
         type: integer
       name:
@@ -748,11 +976,58 @@ definitions:
     properties:
       email:
         type: string
+      merchant_id:
+        description: 平台用户传 0
+        type: integer
       name:
+        type: string
+      password:
+        description: 可选，缺省时服务端生成
+        type: string
+      phone:
+        type: string
+      role:
+        type: string
+      status:
+        description: 缺省 active
+        type: string
+      type:
+        description: 缺省 platform
         type: string
     required:
     - email
     - name
+    - role
+    type: object
+  dms-server-api_modules_user_model.CreateUserResponse:
+    properties:
+      created_at:
+        type: string
+      email:
+        type: string
+      id:
+        type: integer
+      initial_password:
+        type: string
+      last_login_at:
+        type: string
+      merchant_id:
+        description: 平台用户为 0
+        type: integer
+      name:
+        type: string
+      phone:
+        type: string
+      role:
+        type: string
+      status:
+        description: active / disabled
+        type: string
+      type:
+        description: platform / merchant
+        type: string
+      updated_at:
+        type: string
     type: object
   dms-server-api_modules_user_model.ListUserResponse:
     properties:
@@ -771,7 +1046,20 @@ definitions:
     properties:
       email:
         type: string
+      merchant_id:
+        type: integer
       name:
+        type: string
+      phone:
+        type: string
+      role:
+        minLength: 1
+        type: string
+      status:
+        minLength: 1
+        type: string
+      type:
+        minLength: 1
         type: string
     type: object
   dms-server-api_modules_user_model.User:
@@ -782,12 +1070,27 @@ definitions:
         type: string
       id:
         type: integer
+      last_login_at:
+        type: string
+      merchant_id:
+        description: 平台用户为 0
+        type: integer
       name:
+        type: string
+      phone:
+        type: string
+      role:
+        type: string
+      status:
+        description: active / disabled
+        type: string
+      type:
+        description: platform / merchant
         type: string
       updated_at:
         type: string
     type: object
-  dms-server-api_pkg_response.Response:
+  dms-server-api_pkg_ginx.Response:
     properties:
       code:
         type: integer
@@ -801,6 +1104,25 @@ info:
   title: dms-server-api API
   version: v0.5.0
 paths:
+  /api/callback/v1/output:
+    post:
+      consumes:
+      - application/json
+      description: 处理 putout_r 回调，更新命令状态；幂等，重复回调返回 200。
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/dms-server-api_pkg_ginx.Response'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/dms-server-api_pkg_ginx.Response'
+      summary: 彩云卷出货回调
+      tags:
+      - integration-callback
   /api/device/v1/auth/challenge:
     post:
       consumes:
@@ -820,7 +1142,7 @@ paths:
           description: OK
           schema:
             allOf:
-            - $ref: '#/definitions/dms-server-api_pkg_response.Response'
+            - $ref: '#/definitions/dms-server-api_pkg_ginx.Response'
             - properties:
                 data:
                   $ref: '#/definitions/dms-server-api_modules_deviceidentity_model.ChallengeResponse'
@@ -828,15 +1150,15 @@ paths:
         "400":
           description: Bad Request
           schema:
-            $ref: '#/definitions/dms-server-api_pkg_response.Response'
+            $ref: '#/definitions/dms-server-api_pkg_ginx.Response'
         "401":
           description: Unauthorized
           schema:
-            $ref: '#/definitions/dms-server-api_pkg_response.Response'
+            $ref: '#/definitions/dms-server-api_pkg_ginx.Response'
         "503":
           description: Service Unavailable
           schema:
-            $ref: '#/definitions/dms-server-api_pkg_response.Response'
+            $ref: '#/definitions/dms-server-api_pkg_ginx.Response'
       summary: 获取设备认证 Challenge
       tags:
       - device-identity
@@ -859,7 +1181,7 @@ paths:
           description: OK
           schema:
             allOf:
-            - $ref: '#/definitions/dms-server-api_pkg_response.Response'
+            - $ref: '#/definitions/dms-server-api_pkg_ginx.Response'
             - properties:
                 data:
                   $ref: '#/definitions/dms-server-api_internal_auth.TokenPair'
@@ -867,19 +1189,19 @@ paths:
         "400":
           description: Bad Request
           schema:
-            $ref: '#/definitions/dms-server-api_pkg_response.Response'
+            $ref: '#/definitions/dms-server-api_pkg_ginx.Response'
         "401":
           description: Unauthorized
           schema:
-            $ref: '#/definitions/dms-server-api_pkg_response.Response'
+            $ref: '#/definitions/dms-server-api_pkg_ginx.Response'
         "403":
           description: Forbidden
           schema:
-            $ref: '#/definitions/dms-server-api_pkg_response.Response'
+            $ref: '#/definitions/dms-server-api_pkg_ginx.Response'
         "503":
           description: Service Unavailable
           schema:
-            $ref: '#/definitions/dms-server-api_pkg_response.Response'
+            $ref: '#/definitions/dms-server-api_pkg_ginx.Response'
       summary: 设备登录
       tags:
       - device-auth
@@ -892,11 +1214,11 @@ paths:
         "200":
           description: OK
           schema:
-            $ref: '#/definitions/dms-server-api_pkg_response.Response'
+            $ref: '#/definitions/dms-server-api_pkg_ginx.Response'
         "401":
           description: Unauthorized
           schema:
-            $ref: '#/definitions/dms-server-api_pkg_response.Response'
+            $ref: '#/definitions/dms-server-api_pkg_ginx.Response'
       summary: 设备登出
       tags:
       - device-auth
@@ -919,7 +1241,7 @@ paths:
           description: OK
           schema:
             allOf:
-            - $ref: '#/definitions/dms-server-api_pkg_response.Response'
+            - $ref: '#/definitions/dms-server-api_pkg_ginx.Response'
             - properties:
                 data:
                   $ref: '#/definitions/dms-server-api_internal_auth.TokenPair'
@@ -927,11 +1249,11 @@ paths:
         "400":
           description: Bad Request
           schema:
-            $ref: '#/definitions/dms-server-api_pkg_response.Response'
+            $ref: '#/definitions/dms-server-api_pkg_ginx.Response'
         "401":
           description: Unauthorized
           schema:
-            $ref: '#/definitions/dms-server-api_pkg_response.Response'
+            $ref: '#/definitions/dms-server-api_pkg_ginx.Response'
       summary: 设备刷新 Token
       tags:
       - device-auth
@@ -954,7 +1276,7 @@ paths:
           description: OK
           schema:
             allOf:
-            - $ref: '#/definitions/dms-server-api_pkg_response.Response'
+            - $ref: '#/definitions/dms-server-api_pkg_ginx.Response'
             - properties:
                 data:
                   $ref: '#/definitions/dms-server-api_modules_deviceidentity_model.SignResponse'
@@ -962,7 +1284,7 @@ paths:
         "400":
           description: Bad Request
           schema:
-            $ref: '#/definitions/dms-server-api_pkg_response.Response'
+            $ref: '#/definitions/dms-server-api_pkg_ginx.Response'
       summary: 生成 /auth/verify 所需签名（测试用）
       tags:
       - device-identity
@@ -985,7 +1307,7 @@ paths:
           description: OK
           schema:
             allOf:
-            - $ref: '#/definitions/dms-server-api_pkg_response.Response'
+            - $ref: '#/definitions/dms-server-api_pkg_ginx.Response'
             - properties:
                 data:
                   $ref: '#/definitions/dms-server-api_modules_deviceidentity_model.VerifyResponse'
@@ -993,15 +1315,15 @@ paths:
         "400":
           description: Bad Request
           schema:
-            $ref: '#/definitions/dms-server-api_pkg_response.Response'
+            $ref: '#/definitions/dms-server-api_pkg_ginx.Response'
         "401":
           description: Unauthorized
           schema:
-            $ref: '#/definitions/dms-server-api_pkg_response.Response'
+            $ref: '#/definitions/dms-server-api_pkg_ginx.Response'
         "503":
           description: Service Unavailable
           schema:
-            $ref: '#/definitions/dms-server-api_pkg_response.Response'
+            $ref: '#/definitions/dms-server-api_pkg_ginx.Response'
       summary: 提交签名换取设备 JWT
       tags:
       - device-identity
@@ -1015,7 +1337,7 @@ paths:
           description: OK
           schema:
             allOf:
-            - $ref: '#/definitions/dms-server-api_pkg_response.Response'
+            - $ref: '#/definitions/dms-server-api_pkg_ginx.Response'
             - properties:
                 data:
                   $ref: '#/definitions/dms-server-api_modules_devicecomm_model.ConfigResponse'
@@ -1023,7 +1345,7 @@ paths:
         "401":
           description: Unauthorized
           schema:
-            $ref: '#/definitions/dms-server-api_pkg_response.Response'
+            $ref: '#/definitions/dms-server-api_pkg_ginx.Response'
       summary: 拉取设备配置
       tags:
       - device-comm
@@ -1045,15 +1367,15 @@ paths:
         "200":
           description: OK
           schema:
-            $ref: '#/definitions/dms-server-api_pkg_response.Response'
+            $ref: '#/definitions/dms-server-api_pkg_ginx.Response'
         "400":
           description: Bad Request
           schema:
-            $ref: '#/definitions/dms-server-api_pkg_response.Response'
+            $ref: '#/definitions/dms-server-api_pkg_ginx.Response'
         "401":
           description: Unauthorized
           schema:
-            $ref: '#/definitions/dms-server-api_pkg_response.Response'
+            $ref: '#/definitions/dms-server-api_pkg_ginx.Response'
       summary: 配置确认
       tags:
       - device-comm
@@ -1072,11 +1394,11 @@ paths:
       produces:
       - application/json
       responses:
-        "201":
-          description: Created
+        "200":
+          description: OK
           schema:
             allOf:
-            - $ref: '#/definitions/dms-server-api_pkg_response.Response'
+            - $ref: '#/definitions/dms-server-api_pkg_ginx.Response'
             - properties:
                 data:
                   $ref: '#/definitions/dms-server-api_modules_deviceidentity_model.EnrollResponse'
@@ -1084,15 +1406,15 @@ paths:
         "400":
           description: Bad Request
           schema:
-            $ref: '#/definitions/dms-server-api_pkg_response.Response'
+            $ref: '#/definitions/dms-server-api_pkg_ginx.Response'
         "409":
           description: Conflict
           schema:
-            $ref: '#/definitions/dms-server-api_pkg_response.Response'
+            $ref: '#/definitions/dms-server-api_pkg_ginx.Response'
         "503":
           description: Service Unavailable
           schema:
-            $ref: '#/definitions/dms-server-api_pkg_response.Response'
+            $ref: '#/definitions/dms-server-api_pkg_ginx.Response'
       summary: 设备激活码注册
       tags:
       - device-identity
@@ -1114,15 +1436,15 @@ paths:
         "200":
           description: OK
           schema:
-            $ref: '#/definitions/dms-server-api_pkg_response.Response'
+            $ref: '#/definitions/dms-server-api_pkg_ginx.Response'
         "400":
           description: Bad Request
           schema:
-            $ref: '#/definitions/dms-server-api_pkg_response.Response'
+            $ref: '#/definitions/dms-server-api_pkg_ginx.Response'
         "401":
           description: Unauthorized
           schema:
-            $ref: '#/definitions/dms-server-api_pkg_response.Response'
+            $ref: '#/definitions/dms-server-api_pkg_ginx.Response'
       summary: 上报设备事件
       tags:
       - device-comm
@@ -1145,7 +1467,7 @@ paths:
           description: OK
           schema:
             allOf:
-            - $ref: '#/definitions/dms-server-api_pkg_response.Response'
+            - $ref: '#/definitions/dms-server-api_pkg_ginx.Response'
             - properties:
                 data:
                   $ref: '#/definitions/dms-server-api_modules_devicecomm_model.HeartbeatResponse'
@@ -1153,19 +1475,19 @@ paths:
         "400":
           description: Bad Request
           schema:
-            $ref: '#/definitions/dms-server-api_pkg_response.Response'
+            $ref: '#/definitions/dms-server-api_pkg_ginx.Response'
         "401":
           description: Unauthorized
           schema:
-            $ref: '#/definitions/dms-server-api_pkg_response.Response'
+            $ref: '#/definitions/dms-server-api_pkg_ginx.Response'
         "404":
           description: Not Found
           schema:
-            $ref: '#/definitions/dms-server-api_pkg_response.Response'
+            $ref: '#/definitions/dms-server-api_pkg_ginx.Response'
         "503":
           description: Service Unavailable
           schema:
-            $ref: '#/definitions/dms-server-api_pkg_response.Response'
+            $ref: '#/definitions/dms-server-api_pkg_ginx.Response'
       summary: 设备心跳
       tags:
       - device-comm
@@ -1179,7 +1501,7 @@ paths:
           description: OK
           schema:
             allOf:
-            - $ref: '#/definitions/dms-server-api_pkg_response.Response'
+            - $ref: '#/definitions/dms-server-api_pkg_ginx.Response'
             - properties:
                 data:
                   $ref: '#/definitions/dms-server-api_modules_deviceidentity_model.GenerateKeyPairResponse'
@@ -1205,15 +1527,15 @@ paths:
         "200":
           description: OK
           schema:
-            $ref: '#/definitions/dms-server-api_pkg_response.Response'
+            $ref: '#/definitions/dms-server-api_pkg_ginx.Response'
         "400":
           description: Bad Request
           schema:
-            $ref: '#/definitions/dms-server-api_pkg_response.Response'
+            $ref: '#/definitions/dms-server-api_pkg_ginx.Response'
         "401":
           description: Unauthorized
           schema:
-            $ref: '#/definitions/dms-server-api_pkg_response.Response'
+            $ref: '#/definitions/dms-server-api_pkg_ginx.Response'
       summary: 上报设备日志
       tags:
       - device-comm
@@ -1235,15 +1557,15 @@ paths:
         "200":
           description: OK
           schema:
-            $ref: '#/definitions/dms-server-api_pkg_response.Response'
+            $ref: '#/definitions/dms-server-api_pkg_ginx.Response'
         "400":
           description: Bad Request
           schema:
-            $ref: '#/definitions/dms-server-api_pkg_response.Response'
+            $ref: '#/definitions/dms-server-api_pkg_ginx.Response'
         "401":
           description: Unauthorized
           schema:
-            $ref: '#/definitions/dms-server-api_pkg_response.Response'
+            $ref: '#/definitions/dms-server-api_pkg_ginx.Response'
       summary: 上报设备状态
       tags:
       - device-comm
@@ -1266,7 +1588,7 @@ paths:
           description: OK
           schema:
             allOf:
-            - $ref: '#/definitions/dms-server-api_pkg_response.Response'
+            - $ref: '#/definitions/dms-server-api_pkg_ginx.Response'
             - properties:
                 data:
                   $ref: '#/definitions/dms-server-api_internal_auth.TokenPair'
@@ -1274,15 +1596,15 @@ paths:
         "400":
           description: Bad Request
           schema:
-            $ref: '#/definitions/dms-server-api_pkg_response.Response'
+            $ref: '#/definitions/dms-server-api_pkg_ginx.Response'
         "401":
           description: Unauthorized
           schema:
-            $ref: '#/definitions/dms-server-api_pkg_response.Response'
+            $ref: '#/definitions/dms-server-api_pkg_ginx.Response'
         "403":
           description: Forbidden
           schema:
-            $ref: '#/definitions/dms-server-api_pkg_response.Response'
+            $ref: '#/definitions/dms-server-api_pkg_ginx.Response'
       summary: 用户登录（平台端 / 商家端）
       tags:
       - identity
@@ -1295,11 +1617,11 @@ paths:
         "200":
           description: OK
           schema:
-            $ref: '#/definitions/dms-server-api_pkg_response.Response'
+            $ref: '#/definitions/dms-server-api_pkg_ginx.Response'
         "401":
           description: Unauthorized
           schema:
-            $ref: '#/definitions/dms-server-api_pkg_response.Response'
+            $ref: '#/definitions/dms-server-api_pkg_ginx.Response'
       summary: 登出
       tags:
       - identity
@@ -1313,7 +1635,7 @@ paths:
           description: OK
           schema:
             allOf:
-            - $ref: '#/definitions/dms-server-api_pkg_response.Response'
+            - $ref: '#/definitions/dms-server-api_pkg_ginx.Response'
             - properties:
                 data:
                   $ref: '#/definitions/dms-server-api_modules_identity_model.MeResponse'
@@ -1321,7 +1643,7 @@ paths:
         "401":
           description: Unauthorized
           schema:
-            $ref: '#/definitions/dms-server-api_pkg_response.Response'
+            $ref: '#/definitions/dms-server-api_pkg_ginx.Response'
       summary: 获取当前登录用户信息
       tags:
       - identity
@@ -1344,7 +1666,7 @@ paths:
           description: OK
           schema:
             allOf:
-            - $ref: '#/definitions/dms-server-api_pkg_response.Response'
+            - $ref: '#/definitions/dms-server-api_pkg_ginx.Response'
             - properties:
                 data:
                   $ref: '#/definitions/dms-server-api_internal_auth.TokenPair'
@@ -1352,14 +1674,483 @@ paths:
         "400":
           description: Bad Request
           schema:
-            $ref: '#/definitions/dms-server-api_pkg_response.Response'
+            $ref: '#/definitions/dms-server-api_pkg_ginx.Response'
         "401":
           description: Unauthorized
           schema:
-            $ref: '#/definitions/dms-server-api_pkg_response.Response'
+            $ref: '#/definitions/dms-server-api_pkg_ginx.Response'
       summary: 刷新 Token
       tags:
       - identity
+  /api/merchant/v1/devices:
+    get:
+      parameters:
+      - description: 页码
+        in: query
+        name: page
+        type: integer
+      - description: 每页数量
+        in: query
+        name: size
+        type: integer
+      - description: 名称/地址/MID 关键字
+        in: query
+        name: keyword
+        type: string
+      - description: online/offline/unknown
+        in: query
+        name: online_status
+        type: string
+      - description: 绑定账号 ID，缺省取当前商家唯一绑定
+        in: query
+        name: account_id
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/dms-server-api_pkg_ginx.Response'
+            - properties:
+                data:
+                  $ref: '#/definitions/dms-server-api_modules_integration_model.DevicePage'
+              type: object
+      summary: 第三方设备列表
+      tags:
+      - integration-device
+  /api/merchant/v1/devices/{mid}:
+    get:
+      parameters:
+      - description: 设备 MID
+        in: path
+        name: mid
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/dms-server-api_pkg_ginx.Response'
+            - properties:
+                data:
+                  $ref: '#/definitions/dms-server-api_modules_integration_model.DeviceItem'
+              type: object
+      summary: 第三方设备详情
+      tags:
+      - integration-device
+  /api/merchant/v1/devices/{mid}/args:
+    get:
+      parameters:
+      - description: 设备 MID
+        in: path
+        name: mid
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/dms-server-api_pkg_ginx.Response'
+            - properties:
+                data:
+                  items:
+                    $ref: '#/definitions/dms-server-api_modules_integration_model.ArgGroupItem'
+                  type: array
+              type: object
+      summary: 设备参数
+      tags:
+      - integration-device
+  /api/merchant/v1/devices/{mid}/args/batch-update:
+    post:
+      consumes:
+      - application/json
+      parameters:
+      - description: 设备 MID
+        in: path
+        name: mid
+        required: true
+        type: string
+      - description: 参数批量修改请求
+        in: body
+        name: req
+        required: true
+        schema:
+          $ref: '#/definitions/dms-server-api_modules_integration_model.UpdateArgsRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/dms-server-api_pkg_ginx.Response'
+            - properties:
+                data:
+                  $ref: '#/definitions/dms-server-api_modules_integration_model.OperationResult'
+              type: object
+      summary: 批量修改参数
+      tags:
+      - integration-device
+  /api/merchant/v1/devices/{mid}/boxes:
+    get:
+      parameters:
+      - description: 设备 MID
+        in: path
+        name: mid
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/dms-server-api_pkg_ginx.Response'
+            - properties:
+                data:
+                  items:
+                    $ref: '#/definitions/dms-server-api_modules_integration_model.BoxItem'
+                  type: array
+              type: object
+      summary: 设备货道
+      tags:
+      - integration-device
+  /api/merchant/v1/devices/{mid}/boxes/batch-update:
+    post:
+      consumes:
+      - application/json
+      parameters:
+      - description: 设备 MID
+        in: path
+        name: mid
+        required: true
+        type: string
+      - description: 批量修改请求
+        in: body
+        name: req
+        required: true
+        schema:
+          $ref: '#/definitions/dms-server-api_modules_integration_model.BatchUpdateBoxesRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/dms-server-api_pkg_ginx.Response'
+            - properties:
+                data:
+                  $ref: '#/definitions/dms-server-api_modules_integration_model.OperationResult'
+              type: object
+      summary: 批量修改货道
+      tags:
+      - integration-device
+  /api/merchant/v1/devices/{mid}/boxes/fill-full:
+    post:
+      parameters:
+      - description: 设备 MID
+        in: path
+        name: mid
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/dms-server-api_pkg_ginx.Response'
+            - properties:
+                data:
+                  $ref: '#/definitions/dms-server-api_modules_integration_model.OperationResult'
+              type: object
+      summary: 一键补满
+      tags:
+      - integration-device
+  /api/merchant/v1/devices/{mid}/boxes/power-test:
+    post:
+      consumes:
+      - application/json
+      parameters:
+      - description: 设备 MID
+        in: path
+        name: mid
+        required: true
+        type: string
+      - description: 通电测试请求
+        in: body
+        name: req
+        required: true
+        schema:
+          $ref: '#/definitions/dms-server-api_modules_integration_model.PowerTestRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/dms-server-api_pkg_ginx.Response'
+            - properties:
+                data:
+                  $ref: '#/definitions/dms-server-api_modules_integration_model.OperationResult'
+              type: object
+      summary: 货道通电测试
+      tags:
+      - integration-device
+  /api/merchant/v1/devices/{mid}/commands:
+    get:
+      parameters:
+      - description: 设备 MID
+        in: path
+        name: mid
+        required: true
+        type: string
+      - description: 返回条数，默认 20
+        in: query
+        name: limit
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/dms-server-api_pkg_ginx.Response'
+      summary: 设备命令流水
+      tags:
+      - integration-device
+  /api/merchant/v1/devices/{mid}/faults:
+    get:
+      parameters:
+      - description: 设备 MID
+        in: path
+        name: mid
+        required: true
+        type: string
+      - description: 开始时间（默认 7 天前）
+        in: query
+        name: begin_time
+        type: string
+      - description: 结束时间（默认当前）
+        in: query
+        name: end_time
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/dms-server-api_pkg_ginx.Response'
+      summary: 设备故障
+      tags:
+      - integration-device
+  /api/merchant/v1/devices/{mid}/incomes:
+    get:
+      parameters:
+      - description: 设备 MID
+        in: path
+        name: mid
+        required: true
+        type: string
+      - description: 开始时间（RFC3339 或 2006-01-02 15:04:05，默认 24 小时前）
+        in: query
+        name: begin_time
+        type: string
+      - description: 结束时间（默认当前）
+        in: query
+        name: end_time
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/dms-server-api_pkg_ginx.Response'
+      summary: 设备分时收益
+      tags:
+      - integration-device
+  /api/merchant/v1/devices/{mid}/orders:
+    get:
+      parameters:
+      - description: 设备 MID
+        in: path
+        name: mid
+        required: true
+        type: string
+      - description: 页码
+        in: query
+        name: page
+        type: integer
+      - description: 每页数量
+        in: query
+        name: size
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/dms-server-api_pkg_ginx.Response'
+      summary: 设备订单
+      tags:
+      - integration-device
+  /api/merchant/v1/devices/{mid}/output:
+    post:
+      consumes:
+      - application/json
+      description: 返回命令处于 dispatched，最终结果通过厂商回调更新。
+      parameters:
+      - description: 设备 MID
+        in: path
+        name: mid
+        required: true
+        type: string
+      - description: 出货请求
+        in: body
+        name: req
+        required: true
+        schema:
+          $ref: '#/definitions/dms-server-api_modules_integration_model.OutputRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/dms-server-api_pkg_ginx.Response'
+            - properties:
+                data:
+                  $ref: '#/definitions/dms-server-api_modules_integration_model.OperationResult'
+              type: object
+      summary: 驱动出货
+      tags:
+      - integration-device
+  /api/merchant/v1/devices/{mid}/products:
+    get:
+      parameters:
+      - description: 设备 MID
+        in: path
+        name: mid
+        required: true
+        type: string
+      - description: 页码
+        in: query
+        name: page
+        type: integer
+      - description: 每页数量
+        in: query
+        name: size
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/dms-server-api_pkg_ginx.Response'
+      summary: 商品列表（厂商商品为账号级）
+      tags:
+      - integration-device
+  /api/merchant/v1/integration-accounts:
+    post:
+      consumes:
+      - application/json
+      description: 用 appId/appSecret 验证并绑定彩云卷账号，成功后可同步设备。
+      parameters:
+      - description: 绑定请求
+        in: body
+        name: req
+        required: true
+        schema:
+          $ref: '#/definitions/dms-server-api_modules_integration_model.BindAccountRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/dms-server-api_pkg_ginx.Response'
+            - properties:
+                data:
+                  $ref: '#/definitions/dms-server-api_modules_integration_model.AccountResponse'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/dms-server-api_pkg_ginx.Response'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/dms-server-api_pkg_ginx.Response'
+      summary: 绑定第三方账号
+      tags:
+      - integration
+  /api/merchant/v1/integration-accounts/{id}:
+    delete:
+      description: 解绑后停止同步；历史订单/收益数据保留。
+      parameters:
+      - description: 绑定 ID
+        in: path
+        name: id
+        required: true
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/dms-server-api_pkg_ginx.Response'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/dms-server-api_pkg_ginx.Response'
+      summary: 解绑第三方账号
+      tags:
+      - integration
+    get:
+      parameters:
+      - description: 绑定 ID
+        in: path
+        name: id
+        required: true
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/dms-server-api_pkg_ginx.Response'
+            - properties:
+                data:
+                  $ref: '#/definitions/dms-server-api_modules_integration_model.AccountResponse'
+              type: object
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/dms-server-api_pkg_ginx.Response'
+      summary: 查询账号绑定
+      tags:
+      - integration
   /api/merchant/v1/members:
     get:
       description: 分页返回当前商家下的所有成员。
@@ -1379,7 +2170,7 @@ paths:
           description: OK
           schema:
             allOf:
-            - $ref: '#/definitions/dms-server-api_pkg_response.Response'
+            - $ref: '#/definitions/dms-server-api_pkg_ginx.Response'
             - properties:
                 data:
                   $ref: '#/definitions/dms-server-api_modules_merchant_model.ListMerchantMembersResponse'
@@ -1387,7 +2178,7 @@ paths:
         "401":
           description: Unauthorized
           schema:
-            $ref: '#/definitions/dms-server-api_pkg_response.Response'
+            $ref: '#/definitions/dms-server-api_pkg_ginx.Response'
       summary: 查询商家成员列表
       tags:
       - merchant
@@ -1405,11 +2196,11 @@ paths:
       produces:
       - application/json
       responses:
-        "201":
-          description: Created
+        "200":
+          description: OK
           schema:
             allOf:
-            - $ref: '#/definitions/dms-server-api_pkg_response.Response'
+            - $ref: '#/definitions/dms-server-api_pkg_ginx.Response'
             - properties:
                 data:
                   $ref: '#/definitions/dms-server-api_modules_merchant_model.MerchantMember'
@@ -1417,15 +2208,15 @@ paths:
         "400":
           description: Bad Request
           schema:
-            $ref: '#/definitions/dms-server-api_pkg_response.Response'
+            $ref: '#/definitions/dms-server-api_pkg_ginx.Response'
         "401":
           description: Unauthorized
           schema:
-            $ref: '#/definitions/dms-server-api_pkg_response.Response'
+            $ref: '#/definitions/dms-server-api_pkg_ginx.Response'
         "409":
           description: Conflict
           schema:
-            $ref: '#/definitions/dms-server-api_pkg_response.Response'
+            $ref: '#/definitions/dms-server-api_pkg_ginx.Response'
       summary: 添加商家成员
       tags:
       - merchant
@@ -1444,15 +2235,15 @@ paths:
         "200":
           description: OK
           schema:
-            $ref: '#/definitions/dms-server-api_pkg_response.Response'
+            $ref: '#/definitions/dms-server-api_pkg_ginx.Response'
         "401":
           description: Unauthorized
           schema:
-            $ref: '#/definitions/dms-server-api_pkg_response.Response'
+            $ref: '#/definitions/dms-server-api_pkg_ginx.Response'
         "404":
           description: Not Found
           schema:
-            $ref: '#/definitions/dms-server-api_pkg_response.Response'
+            $ref: '#/definitions/dms-server-api_pkg_ginx.Response'
       summary: 移除商家成员
       tags:
       - merchant
@@ -1478,19 +2269,19 @@ paths:
         "200":
           description: OK
           schema:
-            $ref: '#/definitions/dms-server-api_pkg_response.Response'
+            $ref: '#/definitions/dms-server-api_pkg_ginx.Response'
         "400":
           description: Bad Request
           schema:
-            $ref: '#/definitions/dms-server-api_pkg_response.Response'
+            $ref: '#/definitions/dms-server-api_pkg_ginx.Response'
         "401":
           description: Unauthorized
           schema:
-            $ref: '#/definitions/dms-server-api_pkg_response.Response'
+            $ref: '#/definitions/dms-server-api_pkg_ginx.Response'
         "404":
           description: Not Found
           schema:
-            $ref: '#/definitions/dms-server-api_pkg_response.Response'
+            $ref: '#/definitions/dms-server-api_pkg_ginx.Response'
       summary: 更新商家成员角色
       tags:
       - merchant
@@ -1504,7 +2295,7 @@ paths:
           description: OK
           schema:
             allOf:
-            - $ref: '#/definitions/dms-server-api_pkg_response.Response'
+            - $ref: '#/definitions/dms-server-api_pkg_ginx.Response'
             - properties:
                 data:
                   $ref: '#/definitions/dms-server-api_modules_merchant_model.Merchant'
@@ -1512,7 +2303,7 @@ paths:
         "401":
           description: Unauthorized
           schema:
-            $ref: '#/definitions/dms-server-api_pkg_response.Response'
+            $ref: '#/definitions/dms-server-api_pkg_ginx.Response'
       summary: 获取商家资料
       tags:
       - merchant
@@ -1534,7 +2325,7 @@ paths:
           description: OK
           schema:
             allOf:
-            - $ref: '#/definitions/dms-server-api_pkg_response.Response'
+            - $ref: '#/definitions/dms-server-api_pkg_ginx.Response'
             - properties:
                 data:
                   $ref: '#/definitions/dms-server-api_modules_merchant_model.Merchant'
@@ -1542,11 +2333,11 @@ paths:
         "400":
           description: Bad Request
           schema:
-            $ref: '#/definitions/dms-server-api_pkg_response.Response'
+            $ref: '#/definitions/dms-server-api_pkg_ginx.Response'
         "401":
           description: Unauthorized
           schema:
-            $ref: '#/definitions/dms-server-api_pkg_response.Response'
+            $ref: '#/definitions/dms-server-api_pkg_ginx.Response'
       summary: 更新商家资料
       tags:
       - merchant
@@ -1569,7 +2360,7 @@ paths:
           description: OK
           schema:
             allOf:
-            - $ref: '#/definitions/dms-server-api_pkg_response.Response'
+            - $ref: '#/definitions/dms-server-api_pkg_ginx.Response'
             - properties:
                 data:
                   $ref: '#/definitions/dms-server-api_modules_shop_model.ListShopsResponse'
@@ -1577,7 +2368,7 @@ paths:
         "401":
           description: Unauthorized
           schema:
-            $ref: '#/definitions/dms-server-api_pkg_response.Response'
+            $ref: '#/definitions/dms-server-api_pkg_ginx.Response'
       summary: 查询门店列表
       tags:
       - shop
@@ -1595,11 +2386,11 @@ paths:
       produces:
       - application/json
       responses:
-        "201":
-          description: Created
+        "200":
+          description: OK
           schema:
             allOf:
-            - $ref: '#/definitions/dms-server-api_pkg_response.Response'
+            - $ref: '#/definitions/dms-server-api_pkg_ginx.Response'
             - properties:
                 data:
                   $ref: '#/definitions/dms-server-api_modules_shop_model.Shop'
@@ -1607,11 +2398,11 @@ paths:
         "400":
           description: Bad Request
           schema:
-            $ref: '#/definitions/dms-server-api_pkg_response.Response'
+            $ref: '#/definitions/dms-server-api_pkg_ginx.Response'
         "401":
           description: Unauthorized
           schema:
-            $ref: '#/definitions/dms-server-api_pkg_response.Response'
+            $ref: '#/definitions/dms-server-api_pkg_ginx.Response'
       summary: 创建门店
       tags:
       - shop
@@ -1630,15 +2421,15 @@ paths:
         "200":
           description: OK
           schema:
-            $ref: '#/definitions/dms-server-api_pkg_response.Response'
+            $ref: '#/definitions/dms-server-api_pkg_ginx.Response'
         "401":
           description: Unauthorized
           schema:
-            $ref: '#/definitions/dms-server-api_pkg_response.Response'
+            $ref: '#/definitions/dms-server-api_pkg_ginx.Response'
         "404":
           description: Not Found
           schema:
-            $ref: '#/definitions/dms-server-api_pkg_response.Response'
+            $ref: '#/definitions/dms-server-api_pkg_ginx.Response'
       summary: 删除门店
       tags:
       - shop
@@ -1657,7 +2448,7 @@ paths:
           description: OK
           schema:
             allOf:
-            - $ref: '#/definitions/dms-server-api_pkg_response.Response'
+            - $ref: '#/definitions/dms-server-api_pkg_ginx.Response'
             - properties:
                 data:
                   $ref: '#/definitions/dms-server-api_modules_shop_model.Shop'
@@ -1665,11 +2456,11 @@ paths:
         "401":
           description: Unauthorized
           schema:
-            $ref: '#/definitions/dms-server-api_pkg_response.Response'
+            $ref: '#/definitions/dms-server-api_pkg_ginx.Response'
         "404":
           description: Not Found
           schema:
-            $ref: '#/definitions/dms-server-api_pkg_response.Response'
+            $ref: '#/definitions/dms-server-api_pkg_ginx.Response'
       summary: 获取门店详情
       tags:
       - shop
@@ -1696,7 +2487,7 @@ paths:
           description: OK
           schema:
             allOf:
-            - $ref: '#/definitions/dms-server-api_pkg_response.Response'
+            - $ref: '#/definitions/dms-server-api_pkg_ginx.Response'
             - properties:
                 data:
                   $ref: '#/definitions/dms-server-api_modules_shop_model.Shop'
@@ -1704,15 +2495,15 @@ paths:
         "400":
           description: Bad Request
           schema:
-            $ref: '#/definitions/dms-server-api_pkg_response.Response'
+            $ref: '#/definitions/dms-server-api_pkg_ginx.Response'
         "401":
           description: Unauthorized
           schema:
-            $ref: '#/definitions/dms-server-api_pkg_response.Response'
+            $ref: '#/definitions/dms-server-api_pkg_ginx.Response'
         "404":
           description: Not Found
           schema:
-            $ref: '#/definitions/dms-server-api_pkg_response.Response'
+            $ref: '#/definitions/dms-server-api_pkg_ginx.Response'
       summary: 更新门店
       tags:
       - shop
@@ -1735,7 +2526,7 @@ paths:
           description: OK
           schema:
             allOf:
-            - $ref: '#/definitions/dms-server-api_pkg_response.Response'
+            - $ref: '#/definitions/dms-server-api_pkg_ginx.Response'
             - properties:
                 data:
                   $ref: '#/definitions/dms-server-api_internal_auth.TokenPair'
@@ -1743,15 +2534,15 @@ paths:
         "400":
           description: Bad Request
           schema:
-            $ref: '#/definitions/dms-server-api_pkg_response.Response'
+            $ref: '#/definitions/dms-server-api_pkg_ginx.Response'
         "401":
           description: Unauthorized
           schema:
-            $ref: '#/definitions/dms-server-api_pkg_response.Response'
+            $ref: '#/definitions/dms-server-api_pkg_ginx.Response'
         "403":
           description: Forbidden
           schema:
-            $ref: '#/definitions/dms-server-api_pkg_response.Response'
+            $ref: '#/definitions/dms-server-api_pkg_ginx.Response'
       summary: 用户登录（平台端 / 商家端）
       tags:
       - identity
@@ -1764,11 +2555,11 @@ paths:
         "200":
           description: OK
           schema:
-            $ref: '#/definitions/dms-server-api_pkg_response.Response'
+            $ref: '#/definitions/dms-server-api_pkg_ginx.Response'
         "401":
           description: Unauthorized
           schema:
-            $ref: '#/definitions/dms-server-api_pkg_response.Response'
+            $ref: '#/definitions/dms-server-api_pkg_ginx.Response'
       summary: 登出
       tags:
       - identity
@@ -1782,7 +2573,7 @@ paths:
           description: OK
           schema:
             allOf:
-            - $ref: '#/definitions/dms-server-api_pkg_response.Response'
+            - $ref: '#/definitions/dms-server-api_pkg_ginx.Response'
             - properties:
                 data:
                   $ref: '#/definitions/dms-server-api_modules_identity_model.MeResponse'
@@ -1790,7 +2581,7 @@ paths:
         "401":
           description: Unauthorized
           schema:
-            $ref: '#/definitions/dms-server-api_pkg_response.Response'
+            $ref: '#/definitions/dms-server-api_pkg_ginx.Response'
       summary: 获取当前登录用户信息
       tags:
       - identity
@@ -1813,7 +2604,7 @@ paths:
           description: OK
           schema:
             allOf:
-            - $ref: '#/definitions/dms-server-api_pkg_response.Response'
+            - $ref: '#/definitions/dms-server-api_pkg_ginx.Response'
             - properties:
                 data:
                   $ref: '#/definitions/dms-server-api_internal_auth.TokenPair'
@@ -1821,11 +2612,11 @@ paths:
         "400":
           description: Bad Request
           schema:
-            $ref: '#/definitions/dms-server-api_pkg_response.Response'
+            $ref: '#/definitions/dms-server-api_pkg_ginx.Response'
         "401":
           description: Unauthorized
           schema:
-            $ref: '#/definitions/dms-server-api_pkg_response.Response'
+            $ref: '#/definitions/dms-server-api_pkg_ginx.Response'
       summary: 刷新 Token
       tags:
       - identity
@@ -1855,7 +2646,7 @@ paths:
           description: OK
           schema:
             allOf:
-            - $ref: '#/definitions/dms-server-api_pkg_response.Response'
+            - $ref: '#/definitions/dms-server-api_pkg_ginx.Response'
             - properties:
                 data:
                   $ref: '#/definitions/dms-server-api_modules_deviceidentity_model.ListActivationCodesResponse'
@@ -1877,11 +2668,11 @@ paths:
       produces:
       - application/json
       responses:
-        "201":
-          description: Created
+        "200":
+          description: OK
           schema:
             allOf:
-            - $ref: '#/definitions/dms-server-api_pkg_response.Response'
+            - $ref: '#/definitions/dms-server-api_pkg_ginx.Response'
             - properties:
                 data:
                   $ref: '#/definitions/dms-server-api_modules_deviceidentity_model.GeneratedActivationCodesResponse'
@@ -1889,7 +2680,7 @@ paths:
         "400":
           description: Bad Request
           schema:
-            $ref: '#/definitions/dms-server-api_pkg_response.Response'
+            $ref: '#/definitions/dms-server-api_pkg_ginx.Response'
       summary: 批量生成设备激活码
       tags:
       - device-identity
@@ -1908,7 +2699,7 @@ paths:
           description: OK
           schema:
             allOf:
-            - $ref: '#/definitions/dms-server-api_pkg_response.Response'
+            - $ref: '#/definitions/dms-server-api_pkg_ginx.Response'
             - properties:
                 data:
                   $ref: '#/definitions/dms-server-api_modules_deviceidentity_model.ActivationCodeListItem'
@@ -1916,7 +2707,7 @@ paths:
         "404":
           description: Not Found
           schema:
-            $ref: '#/definitions/dms-server-api_pkg_response.Response'
+            $ref: '#/definitions/dms-server-api_pkg_ginx.Response'
       summary: 激活码详情（含明文）
       tags:
       - device-identity
@@ -1935,7 +2726,7 @@ paths:
           description: OK
           schema:
             allOf:
-            - $ref: '#/definitions/dms-server-api_pkg_response.Response'
+            - $ref: '#/definitions/dms-server-api_pkg_ginx.Response'
             - properties:
                 data:
                   $ref: '#/definitions/dms-server-api_modules_deviceidentity_model.ActivationCodeListItem'
@@ -1943,11 +2734,11 @@ paths:
         "404":
           description: Not Found
           schema:
-            $ref: '#/definitions/dms-server-api_pkg_response.Response'
+            $ref: '#/definitions/dms-server-api_pkg_ginx.Response'
         "409":
           description: Conflict
           schema:
-            $ref: '#/definitions/dms-server-api_pkg_response.Response'
+            $ref: '#/definitions/dms-server-api_pkg_ginx.Response'
       summary: 撤销激活码
       tags:
       - device-identity
@@ -1970,7 +2761,7 @@ paths:
           description: OK
           schema:
             allOf:
-            - $ref: '#/definitions/dms-server-api_pkg_response.Response'
+            - $ref: '#/definitions/dms-server-api_pkg_ginx.Response'
             - properties:
                 data:
                   $ref: '#/definitions/dms-server-api_modules_device_model.ListDeviceResponse'
@@ -1992,11 +2783,11 @@ paths:
       produces:
       - application/json
       responses:
-        "201":
-          description: Created
+        "200":
+          description: OK
           schema:
             allOf:
-            - $ref: '#/definitions/dms-server-api_pkg_response.Response'
+            - $ref: '#/definitions/dms-server-api_pkg_ginx.Response'
             - properties:
                 data:
                   $ref: '#/definitions/dms-server-api_modules_device_model.Device'
@@ -2004,11 +2795,11 @@ paths:
         "400":
           description: Bad Request
           schema:
-            $ref: '#/definitions/dms-server-api_pkg_response.Response'
+            $ref: '#/definitions/dms-server-api_pkg_ginx.Response'
         "409":
           description: Conflict
           schema:
-            $ref: '#/definitions/dms-server-api_pkg_response.Response'
+            $ref: '#/definitions/dms-server-api_pkg_ginx.Response'
       summary: 创建 device
       tags:
       - device
@@ -2027,11 +2818,11 @@ paths:
         "200":
           description: OK
           schema:
-            $ref: '#/definitions/dms-server-api_pkg_response.Response'
+            $ref: '#/definitions/dms-server-api_pkg_ginx.Response'
         "404":
           description: Not Found
           schema:
-            $ref: '#/definitions/dms-server-api_pkg_response.Response'
+            $ref: '#/definitions/dms-server-api_pkg_ginx.Response'
       summary: 删除 device
       tags:
       - device
@@ -2050,7 +2841,7 @@ paths:
           description: OK
           schema:
             allOf:
-            - $ref: '#/definitions/dms-server-api_pkg_response.Response'
+            - $ref: '#/definitions/dms-server-api_pkg_ginx.Response'
             - properties:
                 data:
                   $ref: '#/definitions/dms-server-api_modules_device_model.Device'
@@ -2058,7 +2849,7 @@ paths:
         "404":
           description: Not Found
           schema:
-            $ref: '#/definitions/dms-server-api_pkg_response.Response'
+            $ref: '#/definitions/dms-server-api_pkg_ginx.Response'
       summary: 获取单个 device
       tags:
       - device
@@ -2085,7 +2876,7 @@ paths:
           description: OK
           schema:
             allOf:
-            - $ref: '#/definitions/dms-server-api_pkg_response.Response'
+            - $ref: '#/definitions/dms-server-api_pkg_ginx.Response'
             - properties:
                 data:
                   $ref: '#/definitions/dms-server-api_modules_device_model.Device'
@@ -2093,7 +2884,7 @@ paths:
         "404":
           description: Not Found
           schema:
-            $ref: '#/definitions/dms-server-api_pkg_response.Response'
+            $ref: '#/definitions/dms-server-api_pkg_ginx.Response'
       summary: 更新 device
       tags:
       - device
@@ -2113,7 +2904,7 @@ paths:
           description: OK
           schema:
             allOf:
-            - $ref: '#/definitions/dms-server-api_pkg_response.Response'
+            - $ref: '#/definitions/dms-server-api_pkg_ginx.Response'
             - properties:
                 data:
                   items:
@@ -2123,7 +2914,7 @@ paths:
         "404":
           description: Not Found
           schema:
-            $ref: '#/definitions/dms-server-api_pkg_response.Response'
+            $ref: '#/definitions/dms-server-api_pkg_ginx.Response'
       summary: 查询设备凭证
       tags:
       - device-identity
@@ -2146,11 +2937,11 @@ paths:
         "200":
           description: OK
           schema:
-            $ref: '#/definitions/dms-server-api_pkg_response.Response'
+            $ref: '#/definitions/dms-server-api_pkg_ginx.Response'
         "404":
           description: Not Found
           schema:
-            $ref: '#/definitions/dms-server-api_pkg_response.Response'
+            $ref: '#/definitions/dms-server-api_pkg_ginx.Response'
       summary: 吊销设备凭证
       tags:
       - device-identity
@@ -2169,11 +2960,11 @@ paths:
         "200":
           description: OK
           schema:
-            $ref: '#/definitions/dms-server-api_pkg_response.Response'
+            $ref: '#/definitions/dms-server-api_pkg_ginx.Response'
         "404":
           description: Not Found
           schema:
-            $ref: '#/definitions/dms-server-api_pkg_response.Response'
+            $ref: '#/definitions/dms-server-api_pkg_ginx.Response'
       summary: 禁用设备
       tags:
       - device-identity
@@ -2191,11 +2982,11 @@ paths:
         "200":
           description: OK
           schema:
-            $ref: '#/definitions/dms-server-api_pkg_response.Response'
+            $ref: '#/definitions/dms-server-api_pkg_ginx.Response'
         "404":
           description: Not Found
           schema:
-            $ref: '#/definitions/dms-server-api_pkg_response.Response'
+            $ref: '#/definitions/dms-server-api_pkg_ginx.Response'
       summary: 启用设备
       tags:
       - device-identity
@@ -2214,7 +3005,7 @@ paths:
           description: OK
           schema:
             allOf:
-            - $ref: '#/definitions/dms-server-api_pkg_response.Response'
+            - $ref: '#/definitions/dms-server-api_pkg_ginx.Response'
             - properties:
                 data:
                   items:
@@ -2224,7 +3015,7 @@ paths:
         "404":
           description: Not Found
           schema:
-            $ref: '#/definitions/dms-server-api_pkg_response.Response'
+            $ref: '#/definitions/dms-server-api_pkg_ginx.Response'
       summary: 查询设备指纹历史
       tags:
       - device-identity
@@ -2238,7 +3029,7 @@ paths:
           description: OK
           schema:
             allOf:
-            - $ref: '#/definitions/dms-server-api_pkg_response.Response'
+            - $ref: '#/definitions/dms-server-api_pkg_ginx.Response'
             - properties:
                 data:
                   additionalProperties: true
@@ -2266,7 +3057,7 @@ paths:
           description: OK
           schema:
             allOf:
-            - $ref: '#/definitions/dms-server-api_pkg_response.Response'
+            - $ref: '#/definitions/dms-server-api_pkg_ginx.Response'
             - properties:
                 data:
                   $ref: '#/definitions/dms-server-api_modules_user_model.ListUserResponse'
@@ -2277,7 +3068,7 @@ paths:
     post:
       consumes:
       - application/json
-      description: 创建新用户，邮箱必须唯一
+      description: 创建新用户，邮箱必须唯一；password 可选，缺省时返回一次性初始密码
       parameters:
       - description: 用户信息
         in: body
@@ -2288,23 +3079,23 @@ paths:
       produces:
       - application/json
       responses:
-        "201":
-          description: Created
+        "200":
+          description: OK
           schema:
             allOf:
-            - $ref: '#/definitions/dms-server-api_pkg_response.Response'
+            - $ref: '#/definitions/dms-server-api_pkg_ginx.Response'
             - properties:
                 data:
-                  $ref: '#/definitions/dms-server-api_modules_user_model.User'
+                  $ref: '#/definitions/dms-server-api_modules_user_model.CreateUserResponse'
               type: object
         "400":
           description: Bad Request
           schema:
-            $ref: '#/definitions/dms-server-api_pkg_response.Response'
+            $ref: '#/definitions/dms-server-api_pkg_ginx.Response'
         "409":
           description: Conflict
           schema:
-            $ref: '#/definitions/dms-server-api_pkg_response.Response'
+            $ref: '#/definitions/dms-server-api_pkg_ginx.Response'
       summary: 创建用户
       tags:
       - user
@@ -2323,11 +3114,11 @@ paths:
         "200":
           description: OK
           schema:
-            $ref: '#/definitions/dms-server-api_pkg_response.Response'
+            $ref: '#/definitions/dms-server-api_pkg_ginx.Response'
         "404":
           description: Not Found
           schema:
-            $ref: '#/definitions/dms-server-api_pkg_response.Response'
+            $ref: '#/definitions/dms-server-api_pkg_ginx.Response'
       summary: 删除用户
       tags:
       - user
@@ -2346,7 +3137,7 @@ paths:
           description: OK
           schema:
             allOf:
-            - $ref: '#/definitions/dms-server-api_pkg_response.Response'
+            - $ref: '#/definitions/dms-server-api_pkg_ginx.Response'
             - properties:
                 data:
                   $ref: '#/definitions/dms-server-api_modules_user_model.User'
@@ -2354,7 +3145,7 @@ paths:
         "404":
           description: Not Found
           schema:
-            $ref: '#/definitions/dms-server-api_pkg_response.Response'
+            $ref: '#/definitions/dms-server-api_pkg_ginx.Response'
       summary: 获取单个用户
       tags:
       - user
@@ -2381,7 +3172,7 @@ paths:
           description: OK
           schema:
             allOf:
-            - $ref: '#/definitions/dms-server-api_pkg_response.Response'
+            - $ref: '#/definitions/dms-server-api_pkg_ginx.Response'
             - properties:
                 data:
                   $ref: '#/definitions/dms-server-api_modules_user_model.User'
@@ -2389,7 +3180,7 @@ paths:
         "404":
           description: Not Found
           schema:
-            $ref: '#/definitions/dms-server-api_pkg_response.Response'
+            $ref: '#/definitions/dms-server-api_pkg_ginx.Response'
       summary: 更新用户
       tags:
       - user
@@ -2413,7 +3204,7 @@ paths:
           description: OK
           schema:
             allOf:
-            - $ref: '#/definitions/dms-server-api_pkg_response.Response'
+            - $ref: '#/definitions/dms-server-api_pkg_ginx.Response'
             - properties:
                 data:
                   $ref: '#/definitions/dms-server-api_modules_openauth_model.TokenResponse'
@@ -2421,15 +3212,15 @@ paths:
         "400":
           description: Bad Request
           schema:
-            $ref: '#/definitions/dms-server-api_pkg_response.Response'
+            $ref: '#/definitions/dms-server-api_pkg_ginx.Response'
         "401":
           description: Unauthorized
           schema:
-            $ref: '#/definitions/dms-server-api_pkg_response.Response'
+            $ref: '#/definitions/dms-server-api_pkg_ginx.Response'
         "403":
           description: Forbidden
           schema:
-            $ref: '#/definitions/dms-server-api_pkg_response.Response'
+            $ref: '#/definitions/dms-server-api_pkg_ginx.Response'
       summary: OAuth2 令牌端点
       tags:
       - open-auth
@@ -2443,7 +3234,7 @@ paths:
           description: OK
           schema:
             allOf:
-            - $ref: '#/definitions/dms-server-api_pkg_response.Response'
+            - $ref: '#/definitions/dms-server-api_pkg_ginx.Response'
             - properties:
                 data:
                   items: {}
@@ -2452,11 +3243,11 @@ paths:
         "401":
           description: Unauthorized
           schema:
-            $ref: '#/definitions/dms-server-api_pkg_response.Response'
+            $ref: '#/definitions/dms-server-api_pkg_ginx.Response'
         "403":
           description: Forbidden
           schema:
-            $ref: '#/definitions/dms-server-api_pkg_response.Response'
+            $ref: '#/definitions/dms-server-api_pkg_ginx.Response'
       summary: 查询设备列表
       tags:
       - open-devices
@@ -2476,22 +3267,22 @@ paths:
           description: OK
           schema:
             allOf:
-            - $ref: '#/definitions/dms-server-api_pkg_response.Response'
+            - $ref: '#/definitions/dms-server-api_pkg_ginx.Response'
             - properties:
                 data: {}
               type: object
         "401":
           description: Unauthorized
           schema:
-            $ref: '#/definitions/dms-server-api_pkg_response.Response'
+            $ref: '#/definitions/dms-server-api_pkg_ginx.Response'
         "403":
           description: Forbidden
           schema:
-            $ref: '#/definitions/dms-server-api_pkg_response.Response'
+            $ref: '#/definitions/dms-server-api_pkg_ginx.Response'
         "404":
           description: Not Found
           schema:
-            $ref: '#/definitions/dms-server-api_pkg_response.Response'
+            $ref: '#/definitions/dms-server-api_pkg_ginx.Response'
       summary: 查询设备详情
       tags:
       - open-devices
@@ -2513,22 +3304,22 @@ paths:
           description: OK
           schema:
             allOf:
-            - $ref: '#/definitions/dms-server-api_pkg_response.Response'
+            - $ref: '#/definitions/dms-server-api_pkg_ginx.Response'
             - properties:
                 data: {}
               type: object
         "400":
           description: Bad Request
           schema:
-            $ref: '#/definitions/dms-server-api_pkg_response.Response'
+            $ref: '#/definitions/dms-server-api_pkg_ginx.Response'
         "401":
           description: Unauthorized
           schema:
-            $ref: '#/definitions/dms-server-api_pkg_response.Response'
+            $ref: '#/definitions/dms-server-api_pkg_ginx.Response'
         "403":
           description: Forbidden
           schema:
-            $ref: '#/definitions/dms-server-api_pkg_response.Response'
+            $ref: '#/definitions/dms-server-api_pkg_ginx.Response'
       summary: 下发设备指令
       tags:
       - open-devices
@@ -2548,18 +3339,18 @@ paths:
           description: OK
           schema:
             allOf:
-            - $ref: '#/definitions/dms-server-api_pkg_response.Response'
+            - $ref: '#/definitions/dms-server-api_pkg_ginx.Response'
             - properties:
                 data: {}
               type: object
         "401":
           description: Unauthorized
           schema:
-            $ref: '#/definitions/dms-server-api_pkg_response.Response'
+            $ref: '#/definitions/dms-server-api_pkg_ginx.Response'
         "403":
           description: Forbidden
           schema:
-            $ref: '#/definitions/dms-server-api_pkg_response.Response'
+            $ref: '#/definitions/dms-server-api_pkg_ginx.Response'
       summary: 查询设备状态
       tags:
       - open-devices
@@ -2573,7 +3364,7 @@ paths:
           description: OK
           schema:
             allOf:
-            - $ref: '#/definitions/dms-server-api_pkg_response.Response'
+            - $ref: '#/definitions/dms-server-api_pkg_ginx.Response'
             - properties:
                 data:
                   items: {}
@@ -2582,11 +3373,11 @@ paths:
         "401":
           description: Unauthorized
           schema:
-            $ref: '#/definitions/dms-server-api_pkg_response.Response'
+            $ref: '#/definitions/dms-server-api_pkg_ginx.Response'
         "403":
           description: Forbidden
           schema:
-            $ref: '#/definitions/dms-server-api_pkg_response.Response'
+            $ref: '#/definitions/dms-server-api_pkg_ginx.Response'
       summary: 查询订单列表
       tags:
       - open-orders
@@ -2606,23 +3397,31 @@ paths:
           description: OK
           schema:
             allOf:
-            - $ref: '#/definitions/dms-server-api_pkg_response.Response'
+            - $ref: '#/definitions/dms-server-api_pkg_ginx.Response'
             - properties:
                 data: {}
               type: object
         "401":
           description: Unauthorized
           schema:
-            $ref: '#/definitions/dms-server-api_pkg_response.Response'
+            $ref: '#/definitions/dms-server-api_pkg_ginx.Response'
         "403":
           description: Forbidden
           schema:
-            $ref: '#/definitions/dms-server-api_pkg_response.Response'
+            $ref: '#/definitions/dms-server-api_pkg_ginx.Response'
         "404":
           description: Not Found
           schema:
-            $ref: '#/definitions/dms-server-api_pkg_response.Response'
+            $ref: '#/definitions/dms-server-api_pkg_ginx.Response'
       summary: 查询订单详情
       tags:
       - open-orders
+security:
+- BearerAuth: []
+securityDefinitions:
+  BearerAuth:
+    description: JWT / OAuth2 access token，格式：Bearer {token}
+    in: header
+    name: Authorization
+    type: apiKey
 swagger: "2.0"

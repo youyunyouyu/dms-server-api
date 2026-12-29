@@ -11,7 +11,7 @@ import (
 
 	"dms-server-api/modules/deviceidentity/model"
 	"dms-server-api/modules/deviceidentity/service"
-	"dms-server-api/pkg/response"
+	"dms-server-api/pkg/ginx"
 )
 
 // Handler 封装设备密钥对生成接口。
@@ -30,14 +30,16 @@ func New(svc *service.KeyPairService) *Handler {
 //	@Description	生成一对 Ed25519 密钥并直接返回，服务端不存储。公钥可直接用于 /enroll。
 //	@Tags			device-identity
 //	@Produce		json
-//	@Success		200	{object}	response.Response{data=model.GenerateKeyPairResponse}
+//	@Success		200	{object}	ginx.Response{data=model.GenerateKeyPairResponse}
 //	@Router			/api/device/v1/keypair [post]
 func (h *Handler) Generate(c *gin.Context) {
+	ctx := ginx.Wrap(c)
+
 	var resp *model.GenerateKeyPairResponse
 	resp, err := h.svc.Generate()
 	if err != nil {
-		response.Fail(c, err)
+		ctx.Fail(err)
 		return
 	}
-	response.OK(c, resp)
+	ctx.Success(resp)
 }

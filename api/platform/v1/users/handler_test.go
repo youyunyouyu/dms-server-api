@@ -30,7 +30,8 @@ func TestCreateUser_IntegrationDBDisabled(t *testing.T) {
 	r, h := setupHandlerTest(t, nil)
 	r.POST("/api/v1/users", h.Create)
 
-	body := `{"name":"Alice","email":"alice@example.com"}`
+	// wm_users.role 为 NOT NULL 且无默认值，CreateUserRequest 要求必填
+	body := `{"name":"Alice","email":"alice@example.com","role":"admin"}`
 	req, _ := http.NewRequest("POST", "/api/v1/users", bytes.NewBufferString(body))
 	req.Header.Set("Content-Type", "application/json")
 	w := httptest.NewRecorder()

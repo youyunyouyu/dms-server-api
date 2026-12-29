@@ -23,7 +23,7 @@ import (
 	deviceauthservice "dms-server-api/modules/deviceauth/service"
 	"dms-server-api/modules/deviceidentity/model"
 	identityservice "dms-server-api/modules/deviceidentity/service"
-	"dms-server-api/pkg/response"
+	"dms-server-api/pkg/ginx"
 
 	devhttpx "dms-server-api/api/device/v1/internal/httpx"
 )
@@ -52,33 +52,34 @@ func New(
 //	@Accept			json
 //	@Produce		json
 //	@Param			req	body		deviceauthmodel.DeviceLoginRequest	true	"设备登录请求"
-//	@Success		200	{object} response.Response{data=auth.TokenPair}
-//	@Failure		400	{object}	response.Response
-//	@Failure		401	{object}	response.Response
-//	@Failure		403	{object}	response.Response
-//	@Failure		503	{object}	response.Response
+//	@Success		200	{object} ginx.Response{data=internalauth.TokenPair}
+//	@Failure		400	{object}	ginx.Response
+//	@Failure		401	{object}	ginx.Response
+//	@Failure		403	{object}	ginx.Response
+//	@Failure		503	{object}	ginx.Response
 //	@Router			/api/device/v1/auth/login [post]
 func (h *Handler) Login(c *gin.Context) {
+	ctx := ginx.Wrap(c)
+
 	var req deviceauthmodel.DeviceLoginRequest
-	if err := c.ShouldBindJSON(&req); err != nil {
-		response.Error(c, http.StatusBadRequest, http.StatusBadRequest, err.Error())
+	if !ctx.DecodeJSON(&req) {
 		return
 	}
-	tokens, err := h.login.Login(c.Request.Context(), req)
+	tokens, err := h.login.Login(ctx.Request.Context(), req)
 	if err != nil {
 		switch {
 		case errors.Is(err, deviceauthservice.ErrInvalidCredential):
-			response.Error(c, http.StatusUnauthorized, http.StatusUnauthorized, err.Error())
+			ctx.FailWith(http.StatusUnauthorized, err.Error())
 		case errors.Is(err, deviceauthservice.ErrDeviceDisabled):
-			response.Error(c, http.StatusForbidden, http.StatusForbidden, err.Error())
+			ctx.FailWith(http.StatusForbidden, err.Error())
 		case errors.Is(err, deviceauthservice.ErrServiceUnavailable):
-			response.Error(c, http.StatusServiceUnavailable, http.StatusServiceUnavailable, err.Error())
+			ctx.FailWith(http.StatusServiceUnavailable, err.Error())
 		default:
-			response.Fail(c, err)
+			ctx.Fail(err)
 		}
 		return
 	}
-	response.OK(c, tokens)
+	ctx.Success(tokens)
 }
 
 // Refresh POST /api/device/v1/auth/refresh
@@ -89,26 +90,27 @@ func (h *Handler) Login(c *gin.Context) {
 //	@Accept			json
 //	@Produce		json
 //	@Param			req	body		deviceauthmodel.DeviceRefreshRequest	true	"刷新请求"
-//	@Success		200	{object} response.Response{data=auth.TokenPair}
-//	@Failure		400	{object}	response.Response
-//	@Failure		401	{object}	response.Response
+//	@Success		200	{object} ginx.Response{data=internalauth.TokenPair}
+//	@Failure		400	{object}	ginx.Response
+//	@Failure		401	{object}	ginx.Response
 //	@Router			/api/device/v1/auth/refresh [post]
 func (h *Handler) Refresh(c *gin.Context) {
+	ctx := ginx.Wrap(c)
+
 	var req deviceauthmodel.DeviceRefreshRequest
-	if err := c.ShouldBindJSON(&req); err != nil {
-		response.Error(c, http.StatusBadRequest, http.StatusBadRequest, err.Error())
+	if !ctx.DecodeJSON(&req) {
 		return
 	}
 	tokens, err := h.login.Refresh(req.RefreshToken)
 	if err != nil {
 		if errors.Is(err, deviceauthservice.ErrRefreshInvalid) {
-			response.Error(c, http.StatusUnauthorized, http.StatusUnauthorized, err.Error())
+			ctx.FailWith(http.StatusUnauthorized, err.Error())
 			return
 		}
-		response.Fail(c, err)
+		ctx.Fail(err)
 		return
 	}
-	response.OK(c, tokens)
+	ctx.Success(tokens)
 }
 
 // Logout POST /api/device/v1/auth/logout（需 device-api 认证）
@@ -117,20 +119,22 @@ func (h *Handler) Refresh(c *gin.Context) {
 //	@Description	使当前设备 Token 失效。
 //	@Tags			device-auth
 //	@Produce		json
-//	@Success		200	{object}	response.Response
-//	@Failure		401	{object}	response.Response
+//	@Success		200	{object}	ginx.Response
+//	@Failure		401	{object}	ginx.Response
 //	@Router			/api/device/v1/auth/logout [post]
 func (h *Handler) Logout(c *gin.Context) {
-	claims, ok := internalauth.GetDeviceClaims(c)
+	ctx := ginx.Wrap(c)
+
+	claims, ok := internalauth.GetDeviceClaims(ctx.Context)
 	if !ok {
-		response.Error(c, http.StatusUnauthorized, http.StatusUnauthorized, "unauthenticated")
+		ctx.FailWith(http.StatusUnauthorized, "unauthenticated")
 		return
 	}
 	if err := h.login.Logout(claims); err != nil {
-		response.Fail(c, err)
+		ctx.Fail(err)
 		return
 	}
-	response.OK(c, nil)
+	ctx.Success(nil)
 }
 
 // Challenge POST /api/device/v1/auth/challenge（免认证）
@@ -141,24 +145,25 @@ func (h *Handler) Logout(c *gin.Context) {
 //	@Accept			json
 //	@Produce		json
 //	@Param			req	body		model.ChallengeRequest	true	"Challenge 请求"
-//	@Success		200	{object}	response.Response{data=model.ChallengeResponse}
-//	@Failure		400	{object}	response.Response
-//	@Failure		401	{object}	response.Response
-//	@Failure		503	{object}	response.Response
+//	@Success		200	{object}	ginx.Response{data=model.ChallengeResponse}
+//	@Failure		400	{object}	ginx.Response
+//	@Failure		401	{object}	ginx.Response
+//	@Failure		503	{object}	ginx.Response
 //	@Router			/api/device/v1/auth/challenge [post]
 func (h *Handler) Challenge(c *gin.Context) {
+	ctx := ginx.Wrap(c)
+
 	var req model.ChallengeRequest
-	if err := c.ShouldBindJSON(&req); err != nil {
-		response.Error(c, http.StatusBadRequest, http.StatusBadRequest, err.Error())
+	if !ctx.DecodeJSON(&req) {
 		return
 	}
 
-	resp, err := h.challenge.CreateChallenge(c.Request.Context(), req)
+	resp, err := h.challenge.CreateChallenge(ctx.Request.Context(), req)
 	if err != nil {
-		devhttpx.MapIdentityError(c, err)
+		devhttpx.MapIdentityError(ctx, err)
 		return
 	}
-	response.OK(c, resp)
+	ctx.Success(resp)
 }
 
 // Verify POST /api/device/v1/auth/verify（免认证）
@@ -169,24 +174,25 @@ func (h *Handler) Challenge(c *gin.Context) {
 //	@Accept			json
 //	@Produce		json
 //	@Param			req	body		model.VerifyRequest	true	"验签请求"
-//	@Success		200	{object}	response.Response{data=model.VerifyResponse}
-//	@Failure		400	{object}	response.Response
-//	@Failure		401	{object}	response.Response
-//	@Failure		503	{object}	response.Response
+//	@Success		200	{object}	ginx.Response{data=model.VerifyResponse}
+//	@Failure		400	{object}	ginx.Response
+//	@Failure		401	{object}	ginx.Response
+//	@Failure		503	{object}	ginx.Response
 //	@Router			/api/device/v1/auth/verify [post]
 func (h *Handler) Verify(c *gin.Context) {
+	ctx := ginx.Wrap(c)
+
 	var req model.VerifyRequest
-	if err := c.ShouldBindJSON(&req); err != nil {
-		response.Error(c, http.StatusBadRequest, http.StatusBadRequest, err.Error())
+	if !ctx.DecodeJSON(&req) {
 		return
 	}
 
-	tokens, err := h.challenge.VerifyChallenge(c.Request.Context(), req)
+	tokens, err := h.challenge.VerifyChallenge(ctx.Request.Context(), req)
 	if err != nil {
-		devhttpx.MapIdentityError(c, err)
+		devhttpx.MapIdentityError(ctx, err)
 		return
 	}
-	response.OK(c, model.VerifyResponse{
+	ctx.Success(model.VerifyResponse{
 		AccessToken: tokens.AccessToken,
 		TokenType:   tokens.TokenType,
 		ExpiresIn:   tokens.ExpiresIn,
@@ -201,20 +207,21 @@ func (h *Handler) Verify(c *gin.Context) {
 //	@Accept			json
 //	@Produce		json
 //	@Param			req	body		model.SignRequest	true	"签名请求"
-//	@Success		200	{object}	response.Response{data=model.SignResponse}
-//	@Failure		400	{object}	response.Response
+//	@Success		200	{object}	ginx.Response{data=model.SignResponse}
+//	@Failure		400	{object}	ginx.Response
 //	@Router			/api/device/v1/auth/sign [post]
 func (h *Handler) Sign(c *gin.Context) {
+	ctx := ginx.Wrap(c)
+
 	var req model.SignRequest
-	if err := c.ShouldBindJSON(&req); err != nil {
-		response.Error(c, http.StatusBadRequest, http.StatusBadRequest, err.Error())
+	if !ctx.DecodeJSON(&req) {
 		return
 	}
 
 	resp, err := h.keyPair.Sign(req)
 	if err != nil {
-		devhttpx.MapIdentityError(c, err)
+		devhttpx.MapIdentityError(ctx, err)
 		return
 	}
-	response.OK(c, resp)
+	ctx.Success(resp)
 }

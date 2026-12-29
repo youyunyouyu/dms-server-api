@@ -54,6 +54,9 @@ build:
 start:
 	$(BUILD_DIR)/$(BINARY_NAME) serve --config="configs/config.yaml"
 
+worker:
+	$(BUILD_DIR)/$(BINARY_NAME) worker --config="configs/config.yaml"
+
 migrate:
 	$(BUILD_DIR)/$(BINARY_NAME) migrate up --config="configs/config.yaml"	
 

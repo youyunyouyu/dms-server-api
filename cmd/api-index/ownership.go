@@ -386,7 +386,7 @@ func expectedBusinessDir(urlPath string) (string, bool) {
 
 func isKnownEnd(end string) bool {
 	switch end {
-	case endPlatform, endMerchant, endDevice:
+	case endPlatform, endMerchant, endDevice, endCallback:
 		return true
 	default:
 		return false

@@ -220,7 +220,8 @@ func writeDoc(full SwaggerDoc, spec *docSpec, paths map[string]any, outputDir st
 		newDoc.Responses = filterMap(full.Responses, refs.responses)
 	}
 	if full.SecurityDefinitions != nil {
-		newDoc.SecurityDefinitions = filterMap(full.SecurityDefinitions, refs.securityDefs)
+		// 安全定义是通过 security 里的名称引用的，不会出现在 $ref 中，只能整体保留
+		newDoc.SecurityDefinitions = full.SecurityDefinitions
 	}
 	// security / tags / externalDocs 原样保留（浅拷贝）
 	if full.Security != nil {
@@ -293,16 +294,14 @@ type refs struct {
 	definitions map[string]struct{}
 	parameters  map[string]struct{}
 	responses   map[string]struct{}
-	securityDefs map[string]struct{}
 }
 
 // collectRefs 遍历 paths 中的所有字段，递归提取 $ref 引用的全局 key。
 func collectRefs(paths map[string]any, full SwaggerDoc) refs {
 	r := refs{
-		definitions:  make(map[string]struct{}),
-		parameters:   make(map[string]struct{}),
-		responses:    make(map[string]struct{}),
-		securityDefs: make(map[string]struct{}),
+		definitions: make(map[string]struct{}),
+		parameters:  make(map[string]struct{}),
+		responses:   make(map[string]struct{}),
 	}
 
 	for _, pathVal := range paths {
@@ -332,7 +331,6 @@ func walkRefs(v any, r *refs) {
 //   #/definitions/Foo    → definitions
 //   #/parameters/Foo     → parameters
 //   #/responses/Foo      → responses
-//   #/securityDefinitions/Foo → securityDefs
 func classifyRef(ref string, r *refs) {
 	switch {
 	case strings.HasPrefix(ref, "#/definitions/"):
@@ -341,8 +339,6 @@ func classifyRef(ref string, r *refs) {
 		r.parameters[strings.TrimPrefix(ref, "#/parameters/")] = struct{}{}
 	case strings.HasPrefix(ref, "#/responses/"):
 		r.responses[strings.TrimPrefix(ref, "#/responses/")] = struct{}{}
-	case strings.HasPrefix(ref, "#/securityDefinitions/"):
-		r.securityDefs[strings.TrimPrefix(ref, "#/securityDefinitions/")] = struct{}{}
 	}
 }
 

@@ -14,6 +14,9 @@
 //	profile  /profile
 //	members  /members
 //	shops    /shops
+//
+//	integration-accounts  /integration-accounts
+//	devices               /devices（第三方设备查询与操作）
 package v1
 
 import (
@@ -21,6 +24,8 @@ import (
 	"gorm.io/gorm"
 
 	authapi "dms-server-api/api/merchant/v1/auth"
+	"dms-server-api/api/merchant/v1/devices"
+	"dms-server-api/api/merchant/v1/integration-accounts"
 	"dms-server-api/api/merchant/v1/members"
 	"dms-server-api/api/merchant/v1/profile"
 	"dms-server-api/api/merchant/v1/shops"
@@ -28,6 +33,7 @@ import (
 	"dms-server-api/internal/db"
 	"dms-server-api/internal/middleware"
 	authmw "dms-server-api/internal/middleware/auth"
+	integrationsvc "dms-server-api/modules/integration/service"
 )
 
 // RegisterRoutes 将 Merchant API v1 的所有路由注册到 engine 上。
@@ -41,12 +47,14 @@ import (
 //	/api/merchant/v1/profile         ← merchant-api 认证 + MerchantContext
 //	/api/merchant/v1/members         ← merchant-api 认证 + MerchantContext
 //	/api/merchant/v1/shops           ← merchant-api 认证 + MerchantContext
+//	/api/merchant/v1/integration-accounts ← merchant-api 认证 + MerchantContext
+//	/api/merchant/v1/devices        ← merchant-api 认证 + MerchantContext
 //
 // 数据隔离机制：
 //  1. Authenticate 检查 Token Audience = "merchant-api"（四端隔离）
 //  2. MerchantContext 从 Token.MerchantID 提取写入 context
 //  3. Repository 层强制 WHERE merchant_id = ?（数据隔离双保险）
-func RegisterRoutes(engine *gin.Engine, database *db.DB, jwt *auth.Manager) {
+func RegisterRoutes(engine *gin.Engine, database *db.DB, jwt *auth.Manager, integrationSvc *integrationsvc.Service) {
 	gormDB := safeGormDB(database)
 
 	// Merchant API 顶层 group
@@ -64,6 +72,8 @@ func RegisterRoutes(engine *gin.Engine, database *db.DB, jwt *auth.Manager) {
 	profile.RegisterRoutes(protected, gormDB)
 	members.RegisterRoutes(protected, gormDB)
 	shops.RegisterRoutes(protected, gormDB)
+	integrationaccounts.RegisterRoutes(protected, integrationSvc)
+	devices.RegisterRoutes(protected, integrationSvc)
 }
 
 // safeGormDB 从 *db.DB 中提取 *gorm.DB，nil 安全。

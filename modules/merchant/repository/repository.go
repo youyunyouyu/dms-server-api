@@ -52,13 +52,13 @@ func (r *Repository) UpdateMerchant(ctx context.Context, merchantID uint64, upda
 }
 
 // FindMemberByUserEmail 通过 user.email 查 member（用于邀请时检查用户是否存在）。
-// 内部 join users 表。
+// 内部 join wm_users 表（deleted_at = 0 才是有效用户）。
 func (r *Repository) FindMemberByUserEmail(ctx context.Context, merchantID uint64, email string) (*model.MerchantMember, error) {
 	var member model.MerchantMember
 	err := r.db.WithContext(ctx).
 		Table("sys_merchant_members AS mm").
-		Joins("JOIN users AS u ON u.id = mm.user_id").
-		Where("mm.merchant_id = ? AND u.email = ?", merchantID, email).
+		Joins("JOIN wm_users AS u ON u.id = mm.user_id").
+		Where("mm.merchant_id = ? AND u.email = ? AND u.deleted_at = 0", merchantID, email).
 		First(&member).Error
 	if err != nil {
 		if errors.Is(err, gorm.ErrRecordNotFound) {
@@ -69,14 +69,14 @@ func (r *Repository) FindMemberByUserEmail(ctx context.Context, merchantID uint6
 	return &member, nil
 }
 
-// FindUserByEmail 查 users 表（邀请时校验用户是否存在）。
+// FindUserByEmail 查 wm_users 表（邀请时校验用户是否存在）。
 func (r *Repository) FindUserByEmail(ctx context.Context, email string) (uint, string, error) {
 	var user struct {
 		ID    uint   `gorm:"column:id"`
 		Name  string `gorm:"column:name"`
 		Email string `gorm:"column:email"`
 	}
-	err := r.db.WithContext(ctx).Table("users").Select("id, name, email").Where("email = ?", email).First(&user).Error
+	err := r.db.WithContext(ctx).Table("wm_users").Select("id, name, email").Where("email = ? AND deleted_at = 0", email).First(&user).Error
 	if err != nil {
 		if errors.Is(err, gorm.ErrRecordNotFound) {
 			return 0, "", nil
@@ -142,7 +142,7 @@ func (r *Repository) ListMembers(ctx context.Context, merchantID uint64, page, s
 
 	q := r.db.WithContext(ctx).
 		Table("sys_merchant_members AS mm").
-		Joins("LEFT JOIN users AS u ON u.id = mm.user_id").
+		Joins("LEFT JOIN wm_users AS u ON u.id = mm.user_id AND u.deleted_at = 0").
 		Where("mm.merchant_id = ?", merchantID)
 
 	if err := q.Count(&total).Error; err != nil {

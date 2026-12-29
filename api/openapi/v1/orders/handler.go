@@ -12,7 +12,7 @@ import (
 
 	"github.com/gin-gonic/gin"
 
-	"dms-server-api/pkg/response"
+	"dms-server-api/pkg/ginx"
 )
 
 // Handler 封装开放 API 订单相关 HTTP Handler。
@@ -28,12 +28,13 @@ func New() *Handler { return &Handler{} }
 //	@Description	第三方应用查询自己授权范围内的订单列表（需 scope: orders:read）。
 //	@Tags			open-orders
 //	@Produce		json
-//	@Success		200	{object}	response.Response{data=[]any}
-//	@Failure		401	{object}	response.Response
-//	@Failure		403	{object}	response.Response
+//	@Success		200	{object}	ginx.Response{data=[]any}
+//	@Failure		401	{object}	ginx.Response
+//	@Failure		403	{object}	ginx.Response
 //	@Router			/open/v1/orders [get]
 func (h *Handler) List(c *gin.Context) {
-	response.OK(c, []any{})
+	ctx := ginx.Wrap(c)
+	ctx.Success([]any{})
 }
 
 // Get 处理 GET /open/v1/orders/:id。
@@ -43,11 +44,12 @@ func (h *Handler) List(c *gin.Context) {
 //	@Tags			open-orders
 //	@Produce		json
 //	@Param			id	path		int	true	"订单 ID"
-//	@Success		200	{object}	response.Response{data=any}
-//	@Failure		401	{object}	response.Response
-//	@Failure		403	{object}	response.Response
-//	@Failure		404	{object}	response.Response
+//	@Success		200	{object}	ginx.Response{data=any}
+//	@Failure		401	{object}	ginx.Response
+//	@Failure		403	{object}	ginx.Response
+//	@Failure		404	{object}	ginx.Response
 //	@Router			/open/v1/orders/{id} [get]
 func (h *Handler) Get(c *gin.Context) {
-	response.Error(c, http.StatusNotImplemented, http.StatusNotImplemented, "order detail not implemented")
+	ctx := ginx.Wrap(c)
+	ctx.FailWith(http.StatusNotImplemented, "order detail not implemented")
 }

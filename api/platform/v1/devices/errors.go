@@ -4,42 +4,69 @@ import (
 	"errors"
 	"net/http"
 
-	"github.com/gin-gonic/gin"
-
-	"dms-server-api/modules/deviceidentity/service"
-	"dms-server-api/pkg/response"
+	devicesvc "dms-server-api/modules/device/service"
+	identitysvc "dms-server-api/modules/deviceidentity/service"
+	"dms-server-api/pkg/ginx"
 )
 
-// mapError 将 modules/deviceidentity/service 的哨兵错误映射为 HTTP 状态码 + 统一响应。
-func mapError(c *gin.Context, err error) {
+// respond 统一处理 Service 调用结果：出错走 mapError，成功输出 data。
+func (h *Handler) respond(ctx *ginx.Context, data any, err error) {
+	if err != nil {
+		h.mapError(ctx, err)
+		return
+	}
+	ctx.Success(data)
+}
+
+// mapError 将 modules/device/service 的哨兵错误映射为 HTTP 状态码 + 统一响应。
+// 未识别的错误一律按 500 处理。
+func (h *Handler) mapError(c *ginx.Context, err error) {
 	switch {
-	case errors.Is(err, service.ErrInvalidPublicKey),
-		errors.Is(err, service.ErrActivationCodeInvalid),
-		errors.Is(err, service.ErrPreboundDeviceUnavailable),
-		errors.Is(err, service.ErrDeviceTypeNotFound),
-		errors.Is(err, service.ErrInvalidQuantity),
-		errors.Is(err, service.ErrInvalidExpiresAt),
-		errors.Is(err, service.ErrInvalidPaginationPage),
-		errors.Is(err, service.ErrInvalidPaginationSize):
-		response.Error(c, http.StatusBadRequest, http.StatusBadRequest, err.Error())
+	case errors.Is(err, devicesvc.ErrDeviceNotFound):
+		c.FailWith(http.StatusNotFound, err.Error())
+	case errors.Is(err, devicesvc.ErrMidConflict):
+		c.FailWith(http.StatusConflict, err.Error())
+	case errors.Is(err, devicesvc.ErrServiceUnavailable):
+		c.FailWith(http.StatusServiceUnavailable, err.Error())
+	case errors.Is(err, devicesvc.ErrInvalidPaginationPage),
+		errors.Is(err, devicesvc.ErrInvalidPaginationSize):
+		c.FailWith(http.StatusBadRequest, err.Error())
+	default:
+		c.Fail(err)
+	}
+}
 
-	case errors.Is(err, service.ErrAuthFailed):
-		response.Error(c, http.StatusUnauthorized, http.StatusUnauthorized, err.Error())
+// mapIdentityError 将 modules/deviceidentity/service 的哨兵错误映射为 HTTP 状态码 + 统一响应。
+// 未识别的错误一律按 500 处理。
+func mapIdentityError(c *ginx.Context, err error) {
+	switch {
+	case errors.Is(err, identitysvc.ErrInvalidPublicKey),
+		errors.Is(err, identitysvc.ErrActivationCodeInvalid),
+		errors.Is(err, identitysvc.ErrPreboundDeviceUnavailable),
+		errors.Is(err, identitysvc.ErrDeviceTypeNotFound),
+		errors.Is(err, identitysvc.ErrInvalidQuantity),
+		errors.Is(err, identitysvc.ErrInvalidExpiresAt),
+		errors.Is(err, identitysvc.ErrInvalidPaginationPage),
+		errors.Is(err, identitysvc.ErrInvalidPaginationSize):
+		c.FailWith(http.StatusBadRequest, err.Error())
 
-	case errors.Is(err, service.ErrActivationCodeNotFound),
-		errors.Is(err, service.ErrCredentialNotFound),
-		errors.Is(err, service.ErrDeviceNotFound):
-		response.Error(c, http.StatusNotFound, http.StatusNotFound, err.Error())
+	case errors.Is(err, identitysvc.ErrAuthFailed):
+		c.FailWith(http.StatusUnauthorized, err.Error())
 
-	case errors.Is(err, service.ErrActivationCodeNotRevocable),
-		errors.Is(err, service.ErrMIDSequenceExhausted):
-		response.Error(c, http.StatusConflict, http.StatusConflict, err.Error())
+	case errors.Is(err, identitysvc.ErrActivationCodeNotFound),
+		errors.Is(err, identitysvc.ErrCredentialNotFound),
+		errors.Is(err, identitysvc.ErrDeviceNotFound):
+		c.FailWith(http.StatusNotFound, err.Error())
 
-	case errors.Is(err, service.ErrServiceUnavailable),
-		errors.Is(err, service.ErrChallengeStoreUnavailable):
-		response.Error(c, http.StatusServiceUnavailable, http.StatusServiceUnavailable, err.Error())
+	case errors.Is(err, identitysvc.ErrActivationCodeNotRevocable),
+		errors.Is(err, identitysvc.ErrMIDSequenceExhausted):
+		c.FailWith(http.StatusConflict, err.Error())
+
+	case errors.Is(err, identitysvc.ErrServiceUnavailable),
+		errors.Is(err, identitysvc.ErrChallengeStoreUnavailable):
+		c.FailWith(http.StatusServiceUnavailable, err.Error())
 
 	default:
-		response.Fail(c, err)
+		c.Fail(err)
 	}
 }

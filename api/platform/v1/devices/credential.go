@@ -5,7 +5,7 @@ import (
 
 	_ "dms-server-api/modules/deviceidentity/model"
 	"dms-server-api/modules/deviceidentity/service"
-	"dms-server-api/pkg/response"
+	"dms-server-api/pkg/ginx"
 )
 
 // CredentialHandler 处理平台端设备治理接口（凭证 / 指纹 / 启停）。
@@ -28,16 +28,18 @@ func NewCredentialHandler(svc *service.CredentialService) *CredentialHandler {
 //	@Tags			device-identity
 //	@Produce		json
 //	@Param			id	path		string	true	"设备 MID"
-//	@Success		200	{object}	response.Response{data=[]model.CredentialItem}
-//	@Failure		404	{object}	response.Response
+//	@Success		200	{object}	ginx.Response{data=[]model.CredentialItem}
+//	@Failure		404	{object}	ginx.Response
 //	@Router			/api/platform/v1/devices/{id}/credentials [get]
 func (h *CredentialHandler) ListCredentials(c *gin.Context) {
-	items, err := h.svc.ListCredentials(c.Request.Context(), c.Param("id"))
+	ctx := ginx.Wrap(c)
+
+	items, err := h.svc.ListCredentials(ctx.Request.Context(), ctx.Param("id"))
 	if err != nil {
-		mapError(c, err)
+		mapIdentityError(ctx, err)
 		return
 	}
-	response.OK(c, items)
+	ctx.Success(items)
 }
 
 // RevokeCredential POST /api/platform/v1/devices/:id/credentials/:key_id/revoke
@@ -47,15 +49,17 @@ func (h *CredentialHandler) ListCredentials(c *gin.Context) {
 //	@Produce		json
 //	@Param			id		path		string	true	"设备 MID"
 //	@Param			key_id	path		string	true	"凭证 key_id"
-//	@Success		200		{object}	response.Response
-//	@Failure		404		{object}	response.Response
+//	@Success		200		{object}	ginx.Response
+//	@Failure		404		{object}	ginx.Response
 //	@Router			/api/platform/v1/devices/{id}/credentials/{key_id}/revoke [post]
 func (h *CredentialHandler) RevokeCredential(c *gin.Context) {
-	if err := h.svc.RevokeCredential(c.Request.Context(), c.Param("id"), c.Param("key_id")); err != nil {
-		mapError(c, err)
+	ctx := ginx.Wrap(c)
+
+	if err := h.svc.RevokeCredential(ctx.Request.Context(), ctx.Param("id"), ctx.Param("key_id")); err != nil {
+		mapIdentityError(ctx, err)
 		return
 	}
-	response.OK(c, nil)
+	ctx.Success(nil)
 }
 
 // ListFingerprints GET /api/platform/v1/devices/:id/fingerprints
@@ -64,16 +68,18 @@ func (h *CredentialHandler) RevokeCredential(c *gin.Context) {
 //	@Tags			device-identity
 //	@Produce		json
 //	@Param			id	path		string	true	"设备 MID"
-//	@Success		200	{object}	response.Response{data=[]model.FingerprintItem}
-//	@Failure		404	{object}	response.Response
+//	@Success		200	{object}	ginx.Response{data=[]model.FingerprintItem}
+//	@Failure		404	{object}	ginx.Response
 //	@Router			/api/platform/v1/devices/{id}/fingerprints [get]
 func (h *CredentialHandler) ListFingerprints(c *gin.Context) {
-	items, err := h.svc.ListFingerprints(c.Request.Context(), c.Param("id"))
+	ctx := ginx.Wrap(c)
+
+	items, err := h.svc.ListFingerprints(ctx.Request.Context(), ctx.Param("id"))
 	if err != nil {
-		mapError(c, err)
+		mapIdentityError(ctx, err)
 		return
 	}
-	response.OK(c, items)
+	ctx.Success(items)
 }
 
 // DisableDevice POST /api/platform/v1/devices/:id/disable
@@ -83,15 +89,17 @@ func (h *CredentialHandler) ListFingerprints(c *gin.Context) {
 //	@Tags			device-identity
 //	@Produce		json
 //	@Param			id	path		string	true	"设备 MID"
-//	@Success		200	{object}	response.Response
-//	@Failure		404	{object}	response.Response
+//	@Success		200	{object}	ginx.Response
+//	@Failure		404	{object}	ginx.Response
 //	@Router			/api/platform/v1/devices/{id}/disable [post]
 func (h *CredentialHandler) DisableDevice(c *gin.Context) {
-	if err := h.svc.DisableDevice(c.Request.Context(), c.Param("id")); err != nil {
-		mapError(c, err)
+	ctx := ginx.Wrap(c)
+
+	if err := h.svc.DisableDevice(ctx.Request.Context(), ctx.Param("id")); err != nil {
+		mapIdentityError(ctx, err)
 		return
 	}
-	response.OK(c, nil)
+	ctx.Success(nil)
 }
 
 // EnableDevice POST /api/platform/v1/devices/:id/enable
@@ -100,13 +108,15 @@ func (h *CredentialHandler) DisableDevice(c *gin.Context) {
 //	@Tags			device-identity
 //	@Produce		json
 //	@Param			id	path		string	true	"设备 MID"
-//	@Success		200	{object}	response.Response
-//	@Failure		404	{object}	response.Response
+//	@Success		200	{object}	ginx.Response
+//	@Failure		404	{object}	ginx.Response
 //	@Router			/api/platform/v1/devices/{id}/enable [post]
 func (h *CredentialHandler) EnableDevice(c *gin.Context) {
-	if err := h.svc.EnableDevice(c.Request.Context(), c.Param("id")); err != nil {
-		mapError(c, err)
+	ctx := ginx.Wrap(c)
+
+	if err := h.svc.EnableDevice(ctx.Request.Context(), ctx.Param("id")); err != nil {
+		mapIdentityError(ctx, err)
 		return
 	}
-	response.OK(c, nil)
+	ctx.Success(nil)
 }

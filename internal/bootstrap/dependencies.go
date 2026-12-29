@@ -27,13 +27,13 @@ import (
 // Dependencies 聚合启动阶段构造的所有基础设施组件。
 // command 层通过 NewDependencies 构造，通过 CloseAll 按反向顺序关闭。
 type Dependencies struct {
-	Cfg     *config.Config
-	Logger  *zap.Logger
-	DB      *db.DB      // nil 表示 DB disabled
-	Redis   *goredis.Client // nil 表示 Redis disabled
-	Server  *http.Server
-	TP      *sdktrace.TracerProvider // nil 表示 Tracing disabled
-	JWT     *auth.Manager            // JWT 签发/验证，四端共享同一 Manager，Audience 隔离
+	Cfg    *config.Config
+	Logger *zap.Logger
+	DB     *db.DB          // nil 表示 DB disabled
+	Redis  *goredis.Client // nil 表示 Redis disabled
+	Server *http.Server
+	TP     *sdktrace.TracerProvider // nil 表示 Tracing disabled
+	JWT    *auth.Manager            // JWT 签发/验证，四端共享同一 Manager，Audience 隔离
 }
 
 // NewDependencies 按顺序初始化所有基础设施组件。

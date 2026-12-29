@@ -40,6 +40,9 @@ type Config struct {
 	// 设备认证配置（设备身份注册与认证系统新增）
 	DeviceAuth DeviceAuthOptions `mapstructure:"device_auth"`
 
+	// 第三方设备接入配置（彩云卷）
+	Integration IntegrationOptions `mapstructure:"integration"`
+
 	// Observability 配置（Phase 5 新增）
 	Observability ObservabilityConfig `mapstructure:"observability"`
 }
@@ -139,6 +142,27 @@ type DeviceAuthOptions struct {
 	ChallengeTTL time.Duration `mapstructure:"challenge_ttl"`
 	// TokenTTL 设备 Token 有效期，默认 1h。
 	TokenTTL time.Duration `mapstructure:"token_ttl"`
+}
+
+// IntegrationOptions 第三方设备接入配置。
+//
+// SecretKey 用于 AppSecret 的 AES-256-GCM 加密（派生 32 字节密钥），
+// 生产环境必须替换默认开发值。
+type IntegrationOptions struct {
+	SecretKey  string             `mapstructure:"secret_key"`
+	Caiyunjuan CaiyunjuanOptions  `mapstructure:"caiyunjuan"`
+}
+
+// CaiyunjuanOptions 彩云卷厂商配置。
+type CaiyunjuanOptions struct {
+	// BaseURL 厂商 Open API 地址，例如 https://open-api.example.com
+	BaseURL string `mapstructure:"base_url"`
+	// CallbackURL 出货回调配到厂商的地址，必须公网可达
+	CallbackURL string `mapstructure:"callback_url"`
+	// Timeout 单次 HTTP 调用超时
+	Timeout time.Duration `mapstructure:"timeout"`
+	// SyncEnabled 是否启动后台同步调度
+	SyncEnabled bool `mapstructure:"sync_enabled"`
 }
 
 // ObservabilityConfig 可观测性配置（Phase 5 新增）。
@@ -264,6 +288,13 @@ func setDefaults(v *viper.Viper) {
 	v.SetDefault("device_auth.challenge_ttl", "60s")
 	v.SetDefault("device_auth.token_ttl", "1h")
 
+	// 第三方设备接入默认值（开发值，生产必须覆盖 secret_key / base_url / callback_url）
+	v.SetDefault("integration.secret_key", "dev-integration-secret-change-me")
+	v.SetDefault("integration.caiyunjuan.base_url", "https://open-api.example.com")
+	v.SetDefault("integration.caiyunjuan.callback_url", "")
+	v.SetDefault("integration.caiyunjuan.timeout", "10s")
+	v.SetDefault("integration.caiyunjuan.sync_enabled", true)
+
 	// Phase 5: Observability 三组件默认全部关闭
 	v.SetDefault("observability.prometheus.enabled", false)
 	v.SetDefault("observability.swagger.enabled", false)
@@ -306,6 +337,17 @@ func (c *Config) Validate() error {
 	}
 	if c.DeviceAuth.TokenTTL <= 0 {
 		return fmt.Errorf("device_auth.token_ttl must be positive")
+	}
+
+	// 第三方接入：启用同步时必须有厂商地址；密钥不能为空（AppSecret 加密依赖）
+	if c.Integration.Caiyunjuan.SyncEnabled && c.Integration.Caiyunjuan.BaseURL == "" {
+		return fmt.Errorf("integration.caiyunjuan.base_url is required when sync_enabled=true")
+	}
+	if c.Integration.SecretKey == "" {
+		return fmt.Errorf("integration.secret_key is required")
+	}
+	if c.Integration.Caiyunjuan.Timeout <= 0 {
+		return fmt.Errorf("integration.caiyunjuan.timeout must be positive")
 	}
 	return nil
 }

@@ -157,6 +157,13 @@ func TestRepositoryDelete(t *testing.T) {
 		t.Errorf("expected ErrUserNotFound after delete, got %v", err)
 	}
 
+	// 软删：物理行仍在，只是 deleted_at 被写成时间戳
+	var alive int64
+	db.Model(&model.User{}).Where("id = ? AND deleted_at > 0", user.ID).Count(&alive)
+	if alive != 1 {
+		t.Errorf("soft-deleted row should remain, count = %d", alive)
+	}
+
 	// Delete 不存在 → ErrUserNotFound
 	if err := repo.Delete(ctx, 999); !errors.Is(err, ErrUserNotFound) {
 		t.Errorf("expected ErrUserNotFound, got %v", err)

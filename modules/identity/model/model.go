@@ -12,11 +12,15 @@ type RefreshRequest struct {
 	RefreshToken string `json:"refresh_token" binding:"required"`
 }
 
-// MeResponse 当前登录用户信息。
+// MeResponse 当前登录用户信息（字段来自 wm_users）。
 type MeResponse struct {
 	ID          string   `json:"id"`
 	Name        string   `json:"name"`
 	Email       string   `json:"email"`
+	Phone       string   `json:"phone,omitempty"`
+	Type        string   `json:"type,omitempty"`
+	Role        string   `json:"role,omitempty"`
+	Status      string   `json:"status,omitempty"`
 	Audience    string   `json:"audience"`
 	MerchantID  string   `json:"merchant_id,omitempty"`
 	Permissions []string `json:"permissions,omitempty"`

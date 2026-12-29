@@ -17,7 +17,7 @@ import (
 	internalauth "dms-server-api/internal/auth"
 	identitymodel "dms-server-api/modules/identity/model"
 	"dms-server-api/modules/identity/service"
-	"dms-server-api/pkg/response"
+	"dms-server-api/pkg/ginx"
 )
 
 // Handler 封装商家端身份认证的 HTTP Handler。
@@ -39,31 +39,32 @@ func New(svc *service.Service, audience string) *Handler {
 //	@Accept			json
 //	@Produce		json
 //	@Param			req	body		identitymodel.LoginRequest	true	"登录请求"
-//	@Success		200	{object} response.Response{data=auth.TokenPair}
-//	@Failure		400	{object} response.Response
-//	@Failure		401	{object} response.Response
-//	@Failure		403	{object} response.Response
+//	@Success		200	{object} ginx.Response{data=internalauth.TokenPair}
+//	@Failure		400	{object} ginx.Response
+//	@Failure		401	{object} ginx.Response
+//	@Failure		403	{object} ginx.Response
 //	@Router			/api/merchant/v1/auth/login [post]
 func (h *Handler) Login(c *gin.Context) {
+	ctx := ginx.Wrap(c)
+
 	var req identitymodel.LoginRequest
-	if err := c.ShouldBindJSON(&req); err != nil {
-		response.Error(c, http.StatusBadRequest, http.StatusBadRequest, err.Error())
+	if !ctx.DecodeJSON(&req) {
 		return
 	}
 
-	tokens, err := h.svc.Login(c.Request.Context(), req.Email, req.Password)
+	tokens, err := h.svc.Login(ctx.Request.Context(), req.Email, req.Password)
 	if err != nil {
 		switch {
 		case errors.Is(err, service.ErrInvalidCredential):
-			response.Error(c, http.StatusUnauthorized, http.StatusUnauthorized, err.Error())
+			ctx.FailWith(http.StatusUnauthorized, err.Error())
 		case errors.Is(err, service.ErrUserNotBound):
-			response.Error(c, http.StatusForbidden, http.StatusForbidden, err.Error())
+			ctx.FailWith(http.StatusForbidden, err.Error())
 		default:
-			response.Fail(c, err)
+			ctx.Fail(err)
 		}
 		return
 	}
-	response.OK(c, tokens)
+	ctx.Success(tokens)
 }
 
 // Refresh 处理 POST /auth/refresh。
@@ -74,27 +75,28 @@ func (h *Handler) Login(c *gin.Context) {
 //	@Accept			json
 //	@Produce		json
 //	@Param			req	body		identitymodel.RefreshRequest	true	"刷新请求"
-//	@Success		200	{object} response.Response{data=auth.TokenPair}
-//	@Failure		400	{object} response.Response
-//	@Failure		401	{object} response.Response
+//	@Success		200	{object} ginx.Response{data=internalauth.TokenPair}
+//	@Failure		400	{object} ginx.Response
+//	@Failure		401	{object} ginx.Response
 //	@Router			/api/merchant/v1/auth/refresh [post]
 func (h *Handler) Refresh(c *gin.Context) {
+	ctx := ginx.Wrap(c)
+
 	var req identitymodel.RefreshRequest
-	if err := c.ShouldBindJSON(&req); err != nil {
-		response.Error(c, http.StatusBadRequest, http.StatusBadRequest, err.Error())
+	if !ctx.DecodeJSON(&req) {
 		return
 	}
 
 	tokens, err := h.svc.Refresh(req.RefreshToken)
 	if err != nil {
 		if errors.Is(err, service.ErrRefreshInvalid) {
-			response.Error(c, http.StatusUnauthorized, http.StatusUnauthorized, err.Error())
+			ctx.FailWith(http.StatusUnauthorized, err.Error())
 			return
 		}
-		response.Fail(c, err)
+		ctx.Fail(err)
 		return
 	}
-	response.OK(c, tokens)
+	ctx.Success(tokens)
 }
 
 // Logout 处理 POST /auth/logout（需认证）。
@@ -103,20 +105,22 @@ func (h *Handler) Refresh(c *gin.Context) {
 //	@Description	使当前 Token 失效。
 //	@Tags			identity
 //	@Produce		json
-//	@Success		200	{object}	response.Response
-//	@Failure		401	{object}	response.Response
+//	@Success		200	{object}	ginx.Response
+//	@Failure		401	{object}	ginx.Response
 //	@Router			/api/merchant/v1/auth/logout [post]
 func (h *Handler) Logout(c *gin.Context) {
+	ctx := ginx.Wrap(c)
+
 	claims, ok := internalauth.GetMerchantClaims(c)
 	if !ok {
-		response.Error(c, http.StatusUnauthorized, http.StatusUnauthorized, "unauthenticated")
+		ctx.FailWith(http.StatusUnauthorized, "unauthenticated")
 		return
 	}
-	if err := h.svc.Logout(c.Request.Context(), claims.Subject); err != nil {
-		response.Fail(c, err)
+	if err := h.svc.Logout(ctx.Request.Context(), claims.Subject); err != nil {
+		ctx.Fail(err)
 		return
 	}
-	response.OK(c, nil)
+	ctx.Success(nil)
 }
 
 // Me 处理 GET /auth/me（需认证）。
@@ -125,19 +129,21 @@ func (h *Handler) Logout(c *gin.Context) {
 //	@Description	返回当前 Token 对应的用户基本信息。
 //	@Tags			identity
 //	@Produce		json
-//	@Success		200	{object}	response.Response{data=identitymodel.MeResponse}
-//	@Failure		401	{object}	response.Response
+//	@Success		200	{object}	ginx.Response{data=identitymodel.MeResponse}
+//	@Failure		401	{object}	ginx.Response
 //	@Router			/api/merchant/v1/auth/me [get]
 func (h *Handler) Me(c *gin.Context) {
+	ctx := ginx.Wrap(c)
+
 	claims, ok := internalauth.GetMerchantClaims(c)
 	if !ok {
-		response.Error(c, http.StatusUnauthorized, http.StatusUnauthorized, "unauthenticated")
+		ctx.FailWith(http.StatusUnauthorized, "unauthenticated")
 		return
 	}
-	me, err := h.svc.MeMerchant(c.Request.Context(), claims)
+	me, err := h.svc.MeMerchant(ctx.Request.Context(), claims)
 	if err != nil {
-		response.Fail(c, err)
+		ctx.Fail(err)
 		return
 	}
-	response.OK(c, me)
+	ctx.Success(me)
 }

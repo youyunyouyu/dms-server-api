@@ -9,6 +9,7 @@ import (
 	"github.com/gin-gonic/gin"
 	"go.uber.org/zap"
 
+	callbackv1 "dms-server-api/api/callback/v1"
 	devicev1 "dms-server-api/api/device/v1"
 	merchantv1 "dms-server-api/api/merchant/v1"
 	openapiv1 "dms-server-api/api/openapi/v1"
@@ -18,12 +19,13 @@ import (
 	internalhttp "dms-server-api/internal/http"
 )
 
-// 端标识（四端 + 基础设施端点）。
+// 端标识（四端 + 第三方回调 + 基础设施端点）。
 const (
 	endPlatform = "platform"
 	endMerchant = "merchant"
 	endDevice   = "device"
 	endOpenAPI  = "openapi"
+	endCallback = "callback"
 	endInfra    = "infra"
 )
 
@@ -33,7 +35,8 @@ var endOrder = map[string]int{
 	endMerchant: 1,
 	endDevice:   2,
 	endOpenAPI:  3,
-	endInfra:    4,
+	endCallback: 4,
+	endInfra:    5,
 }
 
 // Endpoint 是接口索引中的一行，字段全部来自路由注册结果与源码声明。
@@ -56,7 +59,6 @@ type Endpoint struct {
 
 	Resolved bool // Handler 是否成功定位到源码声明
 }
-
 
 // collectEndpoints 执行真实路由注册并汇总为接口索引条目。
 func collectEndpoints(root, modulePath string) ([]Endpoint, error) {
@@ -100,7 +102,8 @@ func buildEngine() *gin.Engine {
 	deviceAuth := config.DeviceAuthOptions{ChallengeTTL: time.Minute, TokenTTL: time.Hour}
 
 	platformv1.RegisterRoutes(engine, nil, jwtMgr, nil, nil, deviceAuth)
-	merchantv1.RegisterRoutes(engine, nil, jwtMgr)
+	merchantv1.RegisterRoutes(engine, nil, jwtMgr, nil)
+	callbackv1.RegisterRoutes(engine, nil, nil)
 	devicev1.RegisterRoutes(engine, nil, jwtMgr, nil, nil, deviceAuth)
 	openapiv1.RegisterRoutes(engine, jwtMgr)
 
@@ -172,6 +175,8 @@ func classifyEnd(path string) string {
 		return endMerchant
 	case strings.HasPrefix(path, "/api/device/"):
 		return endDevice
+	case strings.HasPrefix(path, "/api/callback/"):
+		return endCallback
 	case strings.HasPrefix(path, "/open/"):
 		return endOpenAPI
 	default:

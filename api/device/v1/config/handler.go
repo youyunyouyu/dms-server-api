@@ -14,7 +14,7 @@ import (
 	devhttpx "dms-server-api/api/device/v1/internal/httpx"
 	devicecommmodel "dms-server-api/modules/devicecomm/model"
 	"dms-server-api/modules/devicecomm/service"
-	"dms-server-api/pkg/response"
+	"dms-server-api/pkg/ginx"
 )
 
 // Handler 封装设备配置接口。
@@ -31,21 +31,23 @@ func New(svc *service.Service) *Handler { return &Handler{svc: svc} }
 //	@Description	设备拉取最新配置（幂等）。
 //	@Tags			device-comm
 //	@Produce		json
-//	@Success		200	{object}	response.Response{data=devicecommmodel.ConfigResponse}
-//	@Failure		401	{object}	response.Response
+//	@Success		200	{object}	ginx.Response{data=devicecommmodel.ConfigResponse}
+//	@Failure		401	{object}	ginx.Response
 //	@Router			/api/device/v1/config [get]
 func (h *Handler) GetConfig(c *gin.Context) {
-	deviceID, ok := devhttpx.DeviceID(c)
+	ctx := ginx.Wrap(c)
+
+	deviceID, ok := devhttpx.DeviceID(ctx)
 	if !ok {
-		response.Error(c, http.StatusUnauthorized, http.StatusUnauthorized, "invalid device principal")
+		ctx.FailWith(http.StatusUnauthorized, "invalid device principal")
 		return
 	}
-	cfg, err := h.svc.GetConfig(c.Request.Context(), deviceID)
+	cfg, err := h.svc.GetConfig(ctx.Request.Context(), deviceID)
 	if err != nil {
-		devhttpx.MapCommError(c, err)
+		devhttpx.MapCommError(ctx, err)
 		return
 	}
-	response.OK(c, cfg)
+	ctx.Success(cfg)
 }
 
 // AckConfig POST /api/device/v1/config/ack
@@ -56,24 +58,25 @@ func (h *Handler) GetConfig(c *gin.Context) {
 //	@Accept			json
 //	@Produce		json
 //	@Param			req	body		devicecommmodel.ConfigAckRequest	true	"确认请求"
-//	@Success		200	{object}	response.Response
-//	@Failure		400	{object}	response.Response
-//	@Failure		401	{object}	response.Response
+//	@Success		200	{object}	ginx.Response
+//	@Failure		400	{object}	ginx.Response
+//	@Failure		401	{object}	ginx.Response
 //	@Router			/api/device/v1/config/ack [post]
 func (h *Handler) AckConfig(c *gin.Context) {
-	deviceID, ok := devhttpx.DeviceID(c)
+	ctx := ginx.Wrap(c)
+
+	deviceID, ok := devhttpx.DeviceID(ctx)
 	if !ok {
-		response.Error(c, http.StatusUnauthorized, http.StatusUnauthorized, "invalid device principal")
+		ctx.FailWith(http.StatusUnauthorized, "invalid device principal")
 		return
 	}
 	var req devicecommmodel.ConfigAckRequest
-	if err := c.ShouldBindJSON(&req); err != nil {
-		response.Error(c, http.StatusBadRequest, http.StatusBadRequest, err.Error())
+	if !ctx.DecodeJSON(&req) {
 		return
 	}
-	if err := h.svc.AckConfig(c.Request.Context(), deviceID, req); err != nil {
-		devhttpx.MapCommError(c, err)
+	if err := h.svc.AckConfig(ctx.Request.Context(), deviceID, req); err != nil {
+		devhttpx.MapCommError(ctx, err)
 		return
 	}
-	response.OK(c, nil)
+	ctx.Success(nil)
 }

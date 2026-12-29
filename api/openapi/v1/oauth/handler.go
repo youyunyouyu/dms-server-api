@@ -16,7 +16,7 @@ import (
 
 	openmodel "dms-server-api/modules/openauth/model"
 	"dms-server-api/modules/openauth/service"
-	"dms-server-api/pkg/response"
+	"dms-server-api/pkg/ginx"
 )
 
 // Handler 封装开放 API OAuth2 令牌端点的 HTTP Handler。
@@ -36,28 +36,29 @@ func New(svc *service.Service) *Handler { return &Handler{svc: svc} }
 //	@Accept			json
 //	@Produce		json
 //	@Param			req	body		openmodel.TokenRequest	true	"令牌请求"
-//	@Success		200	{object}	response.Response{data=openmodel.TokenResponse}
-//	@Failure		400	{object}	response.Response
-//	@Failure		401	{object}	response.Response
-//	@Failure		403	{object}	response.Response
+//	@Success		200	{object}	ginx.Response{data=openmodel.TokenResponse}
+//	@Failure		400	{object}	ginx.Response
+//	@Failure		401	{object}	ginx.Response
+//	@Failure		403	{object}	ginx.Response
 //	@Router			/open/oauth/token [post]
 func (h *Handler) Token(c *gin.Context) {
+	ctx := ginx.Wrap(c)
+
 	var req openmodel.TokenRequest
-	if err := c.ShouldBindJSON(&req); err != nil {
-		response.Error(c, http.StatusBadRequest, http.StatusBadRequest, err.Error())
+	if !ctx.DecodeJSON(&req) {
 		return
 	}
-	resp, err := h.svc.IssueToken(c.Request.Context(), req)
+	resp, err := h.svc.IssueToken(ctx.Request.Context(), req)
 	if err != nil {
 		switch {
 		case errors.Is(err, service.ErrInvalidClient):
-			response.Error(c, http.StatusUnauthorized, http.StatusUnauthorized, err.Error())
+			ctx.FailWith(http.StatusUnauthorized, err.Error())
 		case errors.Is(err, service.ErrScopeNotAllowed):
-			response.Error(c, http.StatusForbidden, http.StatusForbidden, err.Error())
+			ctx.FailWith(http.StatusForbidden, err.Error())
 		default:
-			response.Fail(c, err)
+			ctx.Fail(err)
 		}
 		return
 	}
-	response.OK(c, resp)
+	ctx.Success(resp)
 }

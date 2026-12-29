@@ -10,6 +10,7 @@ import (
 
 	"github.com/spf13/cobra"
 	sdktrace "go.opentelemetry.io/otel/sdk/trace"
+	redisv9 "github.com/redis/go-redis/v9"
 	"go.uber.org/zap"
 
 	"dms-server-api/internal/config"
@@ -18,6 +19,9 @@ import (
 	"dms-server-api/internal/observability"
 	goredis "dms-server-api/internal/redis"
 	"dms-server-api/internal/worker"
+	identityrepo "dms-server-api/modules/deviceidentity/repository"
+	integrationrepo "dms-server-api/modules/integration/repository"
+	integrationsvc "dms-server-api/modules/integration/service"
 )
 
 // newWorkerCmd 返回 worker 子命令实现。
@@ -113,9 +117,36 @@ Press Ctrl+C for graceful shutdown.`,
 			// 5. 初始化 Worker 框架
 			w := worker.New(log)
 
-			// 6. 注册示例 TaskHandler（真实业务会注册自己的 handler）
-			w.AddHandler(worker.TaskEcho(log, "heartbeat", 1*time.Second))
-			log.Info("worker handlers registered", zap.Int("count", 1))
+			// 6. 注册第三方设备接入任务（同步调度 + 命令超时补偿）
+			handlerCount := 0
+			if database != nil {
+				var rdb *redisv9.Client
+				if redisClient != nil {
+					rdb = redisClient.Client
+				}
+				ic := cfg.Integration
+				svc := integrationsvc.New(integrationsvc.Options{
+					Repo:        integrationrepo.New(database.DB),
+					Identity:    identityrepo.New(database.DB),
+					Redis:       rdb,
+					Logger:      log,
+					SecretKey:   ic.SecretKey,
+					BaseURL:     ic.Caiyunjuan.BaseURL,
+					CallbackURL: ic.Caiyunjuan.CallbackURL,
+					Timeout:     ic.Caiyunjuan.Timeout,
+					SyncEnabled: ic.Caiyunjuan.SyncEnabled,
+				})
+				w.AddHandler(worker.TaskPeriodic(log, "integration-sync", 30*time.Second, func(ctx context.Context) error {
+					svc.SyncDue(ctx)
+					return nil
+				}))
+				w.AddHandler(worker.TaskPeriodic(log, "integration-command-timeout", 30*time.Second, func(ctx context.Context) error {
+					_, err := svc.TimeoutCommands(ctx)
+					return err
+				}))
+				handlerCount = 2
+			}
+			log.Info("worker handlers registered", zap.Int("count", handlerCount))
 
 			// 7. 创建可取消 Context + 监听 OS 信号
 			ctx, cancel := context.WithCancel(context.Background())

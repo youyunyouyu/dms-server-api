@@ -33,7 +33,7 @@
             "schema": {
               "allOf": [
                 {
-                  "$ref": "#/definitions/dms-server-api_pkg_response.Response"
+                  "$ref": "#/definitions/dms-server-api_pkg_ginx.Response"
                 },
                 {
                   "properties": {
@@ -49,19 +49,19 @@
           "400": {
             "description": "Bad Request",
             "schema": {
-              "$ref": "#/definitions/dms-server-api_pkg_response.Response"
+              "$ref": "#/definitions/dms-server-api_pkg_ginx.Response"
             }
           },
           "401": {
             "description": "Unauthorized",
             "schema": {
-              "$ref": "#/definitions/dms-server-api_pkg_response.Response"
+              "$ref": "#/definitions/dms-server-api_pkg_ginx.Response"
             }
           },
           "403": {
             "description": "Forbidden",
             "schema": {
-              "$ref": "#/definitions/dms-server-api_pkg_response.Response"
+              "$ref": "#/definitions/dms-server-api_pkg_ginx.Response"
             }
           }
         },
@@ -83,7 +83,7 @@
             "schema": {
               "allOf": [
                 {
-                  "$ref": "#/definitions/dms-server-api_pkg_response.Response"
+                  "$ref": "#/definitions/dms-server-api_pkg_ginx.Response"
                 },
                 {
                   "properties": {
@@ -100,13 +100,13 @@
           "401": {
             "description": "Unauthorized",
             "schema": {
-              "$ref": "#/definitions/dms-server-api_pkg_response.Response"
+              "$ref": "#/definitions/dms-server-api_pkg_ginx.Response"
             }
           },
           "403": {
             "description": "Forbidden",
             "schema": {
-              "$ref": "#/definitions/dms-server-api_pkg_response.Response"
+              "$ref": "#/definitions/dms-server-api_pkg_ginx.Response"
             }
           }
         },
@@ -137,7 +137,7 @@
             "schema": {
               "allOf": [
                 {
-                  "$ref": "#/definitions/dms-server-api_pkg_response.Response"
+                  "$ref": "#/definitions/dms-server-api_pkg_ginx.Response"
                 },
                 {
                   "properties": {
@@ -151,19 +151,19 @@
           "401": {
             "description": "Unauthorized",
             "schema": {
-              "$ref": "#/definitions/dms-server-api_pkg_response.Response"
+              "$ref": "#/definitions/dms-server-api_pkg_ginx.Response"
             }
           },
           "403": {
             "description": "Forbidden",
             "schema": {
-              "$ref": "#/definitions/dms-server-api_pkg_response.Response"
+              "$ref": "#/definitions/dms-server-api_pkg_ginx.Response"
             }
           },
           "404": {
             "description": "Not Found",
             "schema": {
-              "$ref": "#/definitions/dms-server-api_pkg_response.Response"
+              "$ref": "#/definitions/dms-server-api_pkg_ginx.Response"
             }
           }
         },
@@ -197,7 +197,7 @@
             "schema": {
               "allOf": [
                 {
-                  "$ref": "#/definitions/dms-server-api_pkg_response.Response"
+                  "$ref": "#/definitions/dms-server-api_pkg_ginx.Response"
                 },
                 {
                   "properties": {
@@ -211,19 +211,19 @@
           "400": {
             "description": "Bad Request",
             "schema": {
-              "$ref": "#/definitions/dms-server-api_pkg_response.Response"
+              "$ref": "#/definitions/dms-server-api_pkg_ginx.Response"
             }
           },
           "401": {
             "description": "Unauthorized",
             "schema": {
-              "$ref": "#/definitions/dms-server-api_pkg_response.Response"
+              "$ref": "#/definitions/dms-server-api_pkg_ginx.Response"
             }
           },
           "403": {
             "description": "Forbidden",
             "schema": {
-              "$ref": "#/definitions/dms-server-api_pkg_response.Response"
+              "$ref": "#/definitions/dms-server-api_pkg_ginx.Response"
             }
           }
         },
@@ -254,7 +254,7 @@
             "schema": {
               "allOf": [
                 {
-                  "$ref": "#/definitions/dms-server-api_pkg_response.Response"
+                  "$ref": "#/definitions/dms-server-api_pkg_ginx.Response"
                 },
                 {
                   "properties": {
@@ -268,13 +268,13 @@
           "401": {
             "description": "Unauthorized",
             "schema": {
-              "$ref": "#/definitions/dms-server-api_pkg_response.Response"
+              "$ref": "#/definitions/dms-server-api_pkg_ginx.Response"
             }
           },
           "403": {
             "description": "Forbidden",
             "schema": {
-              "$ref": "#/definitions/dms-server-api_pkg_response.Response"
+              "$ref": "#/definitions/dms-server-api_pkg_ginx.Response"
             }
           }
         },
@@ -296,7 +296,7 @@
             "schema": {
               "allOf": [
                 {
-                  "$ref": "#/definitions/dms-server-api_pkg_response.Response"
+                  "$ref": "#/definitions/dms-server-api_pkg_ginx.Response"
                 },
                 {
                   "properties": {
@@ -313,13 +313,13 @@
           "401": {
             "description": "Unauthorized",
             "schema": {
-              "$ref": "#/definitions/dms-server-api_pkg_response.Response"
+              "$ref": "#/definitions/dms-server-api_pkg_ginx.Response"
             }
           },
           "403": {
             "description": "Forbidden",
             "schema": {
-              "$ref": "#/definitions/dms-server-api_pkg_response.Response"
+              "$ref": "#/definitions/dms-server-api_pkg_ginx.Response"
             }
           }
         },
@@ -350,7 +350,7 @@
             "schema": {
               "allOf": [
                 {
-                  "$ref": "#/definitions/dms-server-api_pkg_response.Response"
+                  "$ref": "#/definitions/dms-server-api_pkg_ginx.Response"
                 },
                 {
                   "properties": {
@@ -364,19 +364,19 @@
           "401": {
             "description": "Unauthorized",
             "schema": {
-              "$ref": "#/definitions/dms-server-api_pkg_response.Response"
+              "$ref": "#/definitions/dms-server-api_pkg_ginx.Response"
             }
           },
           "403": {
             "description": "Forbidden",
             "schema": {
-              "$ref": "#/definitions/dms-server-api_pkg_response.Response"
+              "$ref": "#/definitions/dms-server-api_pkg_ginx.Response"
             }
           },
           "404": {
             "description": "Not Found",
             "schema": {
-              "$ref": "#/definitions/dms-server-api_pkg_response.Response"
+              "$ref": "#/definitions/dms-server-api_pkg_ginx.Response"
             }
           }
         },
@@ -431,7 +431,7 @@
       },
       "type": "object"
     },
-    "dms-server-api_pkg_response.Response": {
+    "dms-server-api_pkg_ginx.Response": {
       "properties": {
         "code": {
           "type": "integer"
@@ -443,5 +443,18 @@
       },
       "type": "object"
     }
-  }
+  },
+  "securityDefinitions": {
+    "BearerAuth": {
+      "description": "JWT / OAuth2 access token，格式：Bearer {token}",
+      "in": "header",
+      "name": "Authorization",
+      "type": "apiKey"
+    }
+  },
+  "security": [
+    {
+      "BearerAuth": []
+    }
+  ]
 }

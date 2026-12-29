@@ -8,16 +8,13 @@
 package profile
 
 import (
-	"errors"
-	"fmt"
 	"net/http"
 
 	"github.com/gin-gonic/gin"
 
 	merchantmodel "dms-server-api/modules/merchant/model"
-	"dms-server-api/modules/merchant/repository"
 	"dms-server-api/modules/merchant/service"
-	"dms-server-api/pkg/response"
+	"dms-server-api/pkg/ginx"
 )
 
 // Handler 封装商家资料接口。
@@ -29,7 +26,7 @@ type Handler struct {
 func New(svc *service.Service) *Handler { return &Handler{svc: svc} }
 
 // merchantIDFromContext 取出 MerchantContext 中间件注入的 merchant_id。
-func merchantIDFromContext(c *gin.Context) (uint64, bool) {
+func merchantIDFromContext(c *ginx.Context) (uint64, bool) {
 	v, ok := c.Get("merchant_id")
 	if !ok {
 		return 0, false
@@ -44,21 +41,23 @@ func merchantIDFromContext(c *gin.Context) (uint64, bool) {
 //	@Description	返回当前商家的基本信息。
 //	@Tags			merchant
 //	@Produce		json
-//	@Success		200	{object}	response.Response{data=merchantmodel.Merchant}
-//	@Failure		401	{object}	response.Response
+//	@Success		200	{object}	ginx.Response{data=merchantmodel.Merchant}
+//	@Failure		401	{object}	ginx.Response
 //	@Router			/api/merchant/v1/profile [get]
 func (h *Handler) GetProfile(c *gin.Context) {
-	merchantID, ok := merchantIDFromContext(c)
+	ctx := ginx.Wrap(c)
+
+	merchantID, ok := merchantIDFromContext(ctx)
 	if !ok {
-		response.Error(c, http.StatusInternalServerError, http.StatusInternalServerError, "merchant context missing")
+		ctx.FailWith(http.StatusInternalServerError, "merchant context missing")
 		return
 	}
-	m, err := h.svc.GetProfile(c.Request.Context(), merchantID)
+	m, err := h.svc.GetProfile(ctx.Request.Context(), merchantID)
 	if err != nil {
-		h.mapError(c, err)
+		h.mapError(ctx, err)
 		return
 	}
-	response.OK(c, m)
+	ctx.Success(m)
 }
 
 // UpdateProfile PUT /profile
@@ -69,41 +68,26 @@ func (h *Handler) GetProfile(c *gin.Context) {
 //	@Accept			json
 //	@Produce		json
 //	@Param			req	body		merchantmodel.UpdateProfileRequest	true	"更新请求"
-//	@Success		200	{object}	response.Response{data=merchantmodel.Merchant}
-//	@Failure		400	{object}	response.Response
-//	@Failure		401	{object}	response.Response
+//	@Success		200	{object}	ginx.Response{data=merchantmodel.Merchant}
+//	@Failure		400	{object}	ginx.Response
+//	@Failure		401	{object}	ginx.Response
 //	@Router			/api/merchant/v1/profile [put]
 func (h *Handler) UpdateProfile(c *gin.Context) {
-	merchantID, ok := merchantIDFromContext(c)
+	ctx := ginx.Wrap(c)
+
+	merchantID, ok := merchantIDFromContext(ctx)
 	if !ok {
-		response.Error(c, http.StatusInternalServerError, http.StatusInternalServerError, "merchant context missing")
+		ctx.FailWith(http.StatusInternalServerError, "merchant context missing")
 		return
 	}
 	var req merchantmodel.UpdateProfileRequest
-	if err := c.ShouldBindJSON(&req); err != nil {
-		response.Error(c, http.StatusBadRequest, http.StatusBadRequest, err.Error())
+	if !ctx.DecodeJSON(&req) {
 		return
 	}
-	m, err := h.svc.UpdateProfile(c.Request.Context(), merchantID, req)
+	m, err := h.svc.UpdateProfile(ctx.Request.Context(), merchantID, req)
 	if err != nil {
-		h.mapError(c, err)
+		h.mapError(ctx, err)
 		return
 	}
-	response.OK(c, m)
-}
-
-// mapError 将 Service 层错误映射为 HTTP 状态码。
-func (h *Handler) mapError(c *gin.Context, err error) {
-	switch {
-	case errors.Is(err, service.ErrServiceUnavailable):
-		response.Error(c, http.StatusServiceUnavailable, http.StatusServiceUnavailable, err.Error())
-	case errors.Is(err, repository.ErrMerchantNotFound),
-		errors.Is(err, repository.ErrMemberNotFound):
-		response.Error(c, http.StatusNotFound, http.StatusNotFound, err.Error())
-	case errors.Is(err, repository.ErrMemberExists):
-		response.Error(c, http.StatusConflict, http.StatusConflict, err.Error())
-	default:
-		// "user not found" 等普通错误也返回 400，避免暴露内部细节
-		response.Error(c, http.StatusBadRequest, http.StatusBadRequest, fmt.Sprintf("%v", err))
-	}
+	ctx.Success(m)
 }

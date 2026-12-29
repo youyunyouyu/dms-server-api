@@ -3,9 +3,16 @@ package service
 import (
 	"context"
 	"errors"
+	"fmt"
+	"strings"
 	"testing"
 
+	"github.com/glebarez/sqlite"
+	"golang.org/x/crypto/bcrypt"
+	"gorm.io/gorm"
+
 	"dms-server-api/modules/user/model"
+	"dms-server-api/modules/user/repository"
 )
 
 func TestCreateUserInvalidEmail(t *testing.T) {
@@ -83,3 +90,99 @@ func TestServiceUnavailableWhenRepoNil(t *testing.T) {
 		t.Errorf("UpdateUser: repo nil → ErrServiceUnavailable, got %v", err)
 	}
 }
+
+// newTestService 用内存 sqlite 建出 wm_users 表，供密码相关用例落库验证。
+func newTestService(t *testing.T) *Service {
+	t.Helper()
+	name := strings.NewReplacer("/", "_", " ", "_").Replace(t.Name())
+	db, err := gorm.Open(sqlite.Open(fmt.Sprintf("file:%s?mode=memory&cache=shared", name)), &gorm.Config{})
+	if err != nil {
+		t.Fatalf("open sqlite: %v", err)
+	}
+	sqlDB, err := db.DB()
+	if err != nil {
+		t.Fatalf("get sql db: %v", err)
+	}
+	sqlDB.SetMaxOpenConns(1)
+	t.Cleanup(func() { _ = sqlDB.Close() })
+	if err := db.AutoMigrate(&model.User{}); err != nil {
+		t.Fatalf("auto migrate: %v", err)
+	}
+	return New(repository.New(db))
+}
+
+// TestCreateUserGeneratesPassword 不传 password 时生成随机初始密码并只回传一次明文。
+func TestCreateUserGeneratesPassword(t *testing.T) {
+	svc := newTestService(t)
+	ctx := context.Background()
+
+	resp, err := svc.CreateUser(ctx, model.CreateUserRequest{Name: "Alice", Email: "alice@example.com", Role: "admin"})
+	if err != nil {
+		t.Fatalf("CreateUser: %v", err)
+	}
+	if len(resp.InitialPassword) != initialPasswordLength {
+		t.Errorf("initial_password length = %d, want %d", len(resp.InitialPassword), initialPasswordLength)
+	}
+	if resp.PasswordHash == resp.InitialPassword || resp.PasswordHash == "" {
+		t.Fatal("password_hash 必须是 bcrypt 摘要，不能是明文或空串")
+	}
+	if err := bcrypt.CompareHashAndPassword([]byte(resp.PasswordHash), []byte(resp.InitialPassword)); err != nil {
+		t.Errorf("bcrypt compare: %v", err)
+	}
+
+	// 每次生成的初始密码都不同（随机性）
+	other, err := svc.CreateUser(ctx, model.CreateUserRequest{Name: "Bob", Email: "bob@example.com", Role: "admin"})
+	if err != nil {
+		t.Fatalf("CreateUser: %v", err)
+	}
+	if other.InitialPassword == resp.InitialPassword {
+		t.Error("两次生成的初始密码不应相同")
+	}
+}
+
+// TestCreateUserProvidedPassword 传 password 时按传入值哈希，不回传 initial_password。
+func TestCreateUserProvidedPassword(t *testing.T) {
+	svc := newTestService(t)
+	ctx := context.Background()
+
+	const password = "S3cret-pass"
+	resp, err := svc.CreateUser(ctx, model.CreateUserRequest{Name: "Alice", Email: "alice@example.com", Role: "admin", Password: password})
+	if err != nil {
+		t.Fatalf("CreateUser: %v", err)
+	}
+	if resp.InitialPassword != "" {
+		t.Errorf("initial_password = %q, want empty", resp.InitialPassword)
+	}
+	if err := bcrypt.CompareHashAndPassword([]byte(resp.PasswordHash), []byte(password)); err != nil {
+		t.Errorf("bcrypt compare: %v", err)
+	}
+}
+
+// TestCreateUserPasswordTooLong 超过 bcrypt 72 字节上限时返回 400 语义的哨兵错误。
+func TestCreateUserPasswordTooLong(t *testing.T) {
+	svc := newTestService(t)
+	_, err := svc.CreateUser(context.Background(), model.CreateUserRequest{
+		Name:     "Alice",
+		Email:    "alice@example.com",
+		Role:     "admin",
+		Password: strings.Repeat("a", maxPasswordBytes+1),
+	})
+	if !errors.Is(err, ErrInvalidPassword) {
+		t.Errorf("want ErrInvalidPassword, got %v", err)
+	}
+}
+
+// TestRandomPassword 校验生成结果长度与字符集。
+func TestRandomPassword(t *testing.T) {
+	pwd, err := randomPassword(initialPasswordLength)
+	if err != nil {
+		t.Fatalf("randomPassword: %v", err)
+	}
+	if len(pwd) != initialPasswordLength {
+		t.Errorf("len = %d, want %d", len(pwd), initialPasswordLength)
+	}
+	if strings.ContainsAny(pwd, "0O1lI") {
+		t.Errorf("含易混淆字符: %q", pwd)
+	}
+}
+

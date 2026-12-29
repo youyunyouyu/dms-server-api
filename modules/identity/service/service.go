@@ -14,6 +14,8 @@ import (
 	"errors"
 	"fmt"
 
+	"golang.org/x/crypto/bcrypt"
+
 	"dms-server-api/internal/auth"
 	identitymodel "dms-server-api/modules/identity/model"
 	usermodel "dms-server-api/modules/user/model"
@@ -67,10 +69,13 @@ func (s *Service) Login(ctx context.Context, email, password string) (*auth.Toke
 	if user == nil {
 		return nil, ErrInvalidCredential
 	}
+	// wm_users.status：只有 active 允许登录，disabled 按凭证错误返回（不泄露账号状态）
+	if user.Status != usermodel.UserStatusActive {
+		return nil, ErrInvalidCredential
+	}
 
-	// TODO: 正式密码校验 —— 当前 dev 模式用 email 作为 password（临时）
-	// 接入生产时应替换为 bcrypt(user.PasswordHash) 比对
-	if password != email {
+	// password_hash 存 bcrypt 摘要；空串（无密码账号）无法登录
+	if bcrypt.CompareHashAndPassword([]byte(user.PasswordHash), []byte(password)) != nil {
 		return nil, ErrInvalidCredential
 	}
 
@@ -151,7 +156,7 @@ func (s *Service) MePlatform(ctx context.Context, claims *auth.PlatformClaims) (
 		Audience:    claims.Audience,
 		Permissions: claims.Permissions,
 	}
-	s.fillUserName(ctx, claims.Subject, resp)
+	s.fillUserProfile(ctx, claims.Subject, resp)
 	return resp, nil
 }
 
@@ -163,12 +168,12 @@ func (s *Service) MeMerchant(ctx context.Context, claims *auth.MerchantClaims) (
 		MerchantID:  claims.MerchantID,
 		Permissions: claims.Permissions,
 	}
-	s.fillUserName(ctx, claims.Subject, resp)
+	s.fillUserProfile(ctx, claims.Subject, resp)
 	return resp, nil
 }
 
-// fillUserName 从 userRepo 补充用户名称（DB disabled 时静默跳过）。
-func (s *Service) fillUserName(ctx context.Context, subject string, resp *identitymodel.MeResponse) {
+// fillUserProfile 从 userRepo 补充当前用户资料（DB disabled 时静默跳过）。
+func (s *Service) fillUserProfile(ctx context.Context, subject string, resp *identitymodel.MeResponse) {
 	if s.userRepo == nil {
 		return
 	}
@@ -179,8 +184,12 @@ func (s *Service) fillUserName(ctx context.Context, subject string, resp *identi
 	if user, err := s.userRepo.FindByID(ctx, id); err == nil && user != nil {
 		resp.Name = user.Name
 		resp.Email = user.Email
+		resp.Phone = user.Phone
+		resp.Type = user.Type
+		resp.Role = user.Role
+		resp.Status = user.Status
 	}
 }
 
-// 编译期断言
+// 编译期断言：identity 依赖 user 模块的模型定义
 var _ = usermodel.User{}

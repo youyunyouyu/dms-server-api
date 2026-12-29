@@ -12,7 +12,7 @@ import (
 
 	"github.com/gin-gonic/gin"
 
-	"dms-server-api/pkg/response"
+	"dms-server-api/pkg/ginx"
 )
 
 // Handler 封装开放 API 设备相关 HTTP Handler。
@@ -28,12 +28,13 @@ func New() *Handler { return &Handler{} }
 //	@Description	第三方应用查询自己授权范围内的设备列表（需 scope: devices:read）。
 //	@Tags			open-devices
 //	@Produce		json
-//	@Success		200	{object}	response.Response{data=[]any}
-//	@Failure		401	{object}	response.Response
-//	@Failure		403	{object}	response.Response
+//	@Success		200	{object}	ginx.Response{data=[]any}
+//	@Failure		401	{object}	ginx.Response
+//	@Failure		403	{object}	ginx.Response
 //	@Router			/open/v1/devices [get]
 func (h *Handler) List(c *gin.Context) {
-	response.OK(c, []any{}) // scaffold 返回空列表
+	ctx := ginx.Wrap(c)
+	ctx.Success([]any{}) // scaffold 返回空列表
 }
 
 // Get 处理 GET /open/v1/devices/:id。
@@ -43,13 +44,14 @@ func (h *Handler) List(c *gin.Context) {
 //	@Tags			open-devices
 //	@Produce		json
 //	@Param			id	path		int	true	"设备 ID"
-//	@Success		200	{object}	response.Response{data=any}
-//	@Failure		401	{object}	response.Response
-//	@Failure		403	{object}	response.Response
-//	@Failure		404	{object}	response.Response
+//	@Success		200	{object}	ginx.Response{data=any}
+//	@Failure		401	{object}	ginx.Response
+//	@Failure		403	{object}	ginx.Response
+//	@Failure		404	{object}	ginx.Response
 //	@Router			/open/v1/devices/{id} [get]
 func (h *Handler) Get(c *gin.Context) {
-	response.Error(c, http.StatusNotImplemented, http.StatusNotImplemented, "device detail not implemented")
+	ctx := ginx.Wrap(c)
+	ctx.FailWith(http.StatusNotImplemented, "device detail not implemented")
 }
 
 // Status 处理 GET /open/v1/devices/:id/status。
@@ -59,12 +61,13 @@ func (h *Handler) Get(c *gin.Context) {
 //	@Tags			open-devices
 //	@Produce		json
 //	@Param			id	path		int	true	"设备 ID"
-//	@Success		200	{object}	response.Response{data=any}
-//	@Failure		401	{object}	response.Response
-//	@Failure		403	{object}	response.Response
+//	@Success		200	{object}	ginx.Response{data=any}
+//	@Failure		401	{object}	ginx.Response
+//	@Failure		403	{object}	ginx.Response
 //	@Router			/open/v1/devices/{id}/status [get]
 func (h *Handler) Status(c *gin.Context) {
-	response.Error(c, http.StatusNotImplemented, http.StatusNotImplemented, "device status not implemented")
+	ctx := ginx.Wrap(c)
+	ctx.FailWith(http.StatusNotImplemented, "device status not implemented")
 }
 
 // SendCommand 处理 POST /open/v1/devices/:id/commands。
@@ -75,11 +78,12 @@ func (h *Handler) Status(c *gin.Context) {
 //	@Accept			json
 //	@Produce		json
 //	@Param			id	path		int	true	"设备 ID"
-//	@Success		200	{object}	response.Response{data=any}
-//	@Failure		400	{object}	response.Response
-//	@Failure		401	{object}	response.Response
-//	@Failure		403	{object}	response.Response
+//	@Success		200	{object}	ginx.Response{data=any}
+//	@Failure		400	{object}	ginx.Response
+//	@Failure		401	{object}	ginx.Response
+//	@Failure		403	{object}	ginx.Response
 //	@Router			/open/v1/devices/{id}/commands [post]
 func (h *Handler) SendCommand(c *gin.Context) {
-	response.Error(c, http.StatusNotImplemented, http.StatusNotImplemented, "device command not implemented")
+	ctx := ginx.Wrap(c)
+	ctx.FailWith(http.StatusNotImplemented, "device command not implemented")
 }

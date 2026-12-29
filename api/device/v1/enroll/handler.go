@@ -7,14 +7,12 @@
 package enroll
 
 import (
-	"net/http"
-
 	"github.com/gin-gonic/gin"
 
 	devhttpx "dms-server-api/api/device/v1/internal/httpx"
 	"dms-server-api/modules/deviceidentity/model"
 	"dms-server-api/modules/deviceidentity/service"
-	"dms-server-api/pkg/response"
+	"dms-server-api/pkg/ginx"
 )
 
 // Handler 封装设备激活码注册接口。
@@ -35,27 +33,24 @@ func New(svc *service.EnrollmentService) *Handler {
 //	@Accept			json
 //	@Produce		json
 //	@Param			req	body		model.EnrollRequest	true	"注册请求"
-//	@Success		201	{object}	response.Response{data=model.EnrollResponse}
-//	@Failure		400	{object}	response.Response
-//	@Failure		409	{object}	response.Response
-//	@Failure		503	{object}	response.Response
+//	@Success		200	{object}	ginx.Response{data=model.EnrollResponse}
+//	@Failure		400	{object}	ginx.Response
+//	@Failure		409	{object}	ginx.Response
+//	@Failure		503	{object}	ginx.Response
 //	@Router			/api/device/v1/enroll [post]
 func (h *Handler) Enroll(c *gin.Context) {
+	ctx := ginx.Wrap(c)
+
 	var req model.EnrollRequest
-	if err := c.ShouldBindJSON(&req); err != nil {
-		response.Error(c, http.StatusBadRequest, http.StatusBadRequest, err.Error())
+	if !ctx.DecodeJSON(&req) {
 		return
 	}
 
-	resp, err := h.svc.Enroll(c.Request.Context(), req)
+	resp, err := h.svc.Enroll(ctx.Request.Context(), req)
 	if err != nil {
-		devhttpx.MapIdentityError(c, err)
+		devhttpx.MapIdentityError(ctx, err)
 		return
 	}
 
-	c.JSON(http.StatusCreated, response.Response{
-		Code:    http.StatusCreated,
-		Message: "registered",
-		Data:    resp,
-	})
+	ctx.Success(resp)
 }
