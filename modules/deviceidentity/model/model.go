@@ -132,10 +132,14 @@ func (DeviceRow) TableName() string { return "wm_device" }
 // 显式覆盖全部 NOT NULL 列，日期列使用 *time.Time 以写入 NULL。
 type DeviceInsert struct {
 	ID                 uint64     `gorm:"column:id;primarykey;autoIncrement"`
+	MerchantID         uint64     `gorm:"column:merchant_id;not null"`
 	ShopID             int64      `gorm:"column:shop_id;not null"`
 	Mid                string     `gorm:"column:mid;not null;size:32"`
 	DeviceName         string     `gorm:"column:device_name;not null;size:100"`
 	DeviceType         string     `gorm:"column:device_type;not null;size:20"`
+	ProviderCode       string     `gorm:"column:provider_code;not null;size:32"`
+	ProviderMID        string     `gorm:"column:provider_mid;not null;size:64"`
+	ProviderDeviceID   string     `gorm:"column:provider_device_id;not null;size:64"`
 	DeviceMAC          string     `gorm:"column:device_mac;not null;size:64"`
 	DevicePasswordHash string     `gorm:"column:device_password_hash;not null;size:255"`
 	ProductionDate     *time.Time `gorm:"column:production_date"`

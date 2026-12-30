@@ -146,10 +146,14 @@ func (c *Client) do(ctx context.Context, method, path string, body, out any, aut
 	}
 	var env envelope
 	if err := json.Unmarshal(raw, &env); err != nil {
+		// 网关/未授权等场景返回非信封体（405、空体、HTML），优先暴露 HTTP 状态与响应片段
+		if resp.StatusCode >= http.StatusBadRequest {
+			return fmt.Errorf("call %s: http %d: %s", path, resp.StatusCode, bodySnippet(raw))
+		}
 		return fmt.Errorf("decode %s (http %d): %w", path, resp.StatusCode, err)
 	}
 	if env.Code != 0 {
-		return &device.APIError{Code: env.Code, Message: env.Message}
+		return fmt.Errorf("call %s: %w", path, &device.APIError{Code: env.Code, Message: env.Message})
 	}
 	if resp.StatusCode >= http.StatusBadRequest {
 		return fmt.Errorf("call %s: http %d", path, resp.StatusCode)
@@ -195,6 +199,18 @@ func (c *Client) fetchToken(ctx context.Context) (*tokenState, error) {
 		AccountID:   data.AccountID,
 		ExpiresAt:   time.Now().Add(time.Duration(expiresIn) * time.Second),
 	}, nil
+}
+
+// bodySnippet 截断响应体，避免错误信息过长。
+func bodySnippet(raw []byte) string {
+	s := strings.TrimSpace(string(raw))
+	if s == "" {
+		return "(empty body)"
+	}
+	if len(s) > 200 {
+		s = s[:200] + "..."
+	}
+	return s
 }
 
 func randomHex(n int) string {
@@ -327,7 +343,7 @@ func (c *Client) Profile(ctx context.Context) (*device.Account, error) {
 // Machines 获取账号下全部设备。
 func (c *Client) Machines(ctx context.Context) ([]device.Machine, error) {
 	var dtos []machineDTO
-	if err := c.call(ctx, http.MethodGet, "/api/v1/machines", nil, &dtos); err != nil {
+	if err := c.call(ctx, http.MethodPost, "/api/v1/machines", nil, &dtos); err != nil {
 		return nil, err
 	}
 	out := make([]device.Machine, 0, len(dtos))

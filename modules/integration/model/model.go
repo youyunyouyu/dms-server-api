@@ -323,7 +323,6 @@ func (CommandEvent) TableName() string { return "wm_device_command_events" }
 // DeviceBox 复用 wm_device_box 承载第三方货道。
 type DeviceBox struct {
 	ID              uint64     `gorm:"primarykey;column:id" json:"id"`
-	ShopID          int64      `gorm:"column:shop_id;not null" json:"shop_id"`
 	DeviceID        uint64     `gorm:"column:device_id;not null" json:"device_id"`
 	TemplateID      int64      `gorm:"column:template_id;not null" json:"template_id"`
 	BoxNumber       string     `gorm:"column:box_number;not null;size:20" json:"box_number"`

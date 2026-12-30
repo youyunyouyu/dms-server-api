@@ -17,6 +17,8 @@ const (
 	syncPageSize  = 200
 	syncMaxPages  = 50
 	syncPageLimit = 1000
+	// faultMaxLookback 厂商故障查询只接受最近 7 天，窗口内缩 1 分钟规避边界判定。
+	faultMaxLookback = 7*24*time.Hour - time.Minute
 )
 
 // SyncDue 执行一轮到期同步，返回执行的任务数。由 worker 周期调用。
@@ -103,7 +105,7 @@ func (s *Service) syncDevices(ctx context.Context, account *model.Account, clien
 			return err
 		}
 		if mapping == nil {
-			deviceID, err := s.createDevice(ctx, machine.MachineNum, machine.AddressName, online)
+			deviceID, err := s.createDevice(ctx, account.MerchantID, machine.ID, machine.MachineNum, machine.AddressName, online)
 			if err != nil {
 				return err
 			}
@@ -128,7 +130,7 @@ func (s *Service) syncDevices(ctx context.Context, account *model.Account, clien
 }
 
 // createDevice 在事务内分配 MID 并写入 wm_device。
-func (s *Service) createDevice(ctx context.Context, machineNum, name, online string) (uint64, error) {
+func (s *Service) createDevice(ctx context.Context, merchantID, providerDeviceID uint64, machineNum, name, online string) (uint64, error) {
 	if name == "" {
 		name = "彩云卷设备"
 	}
@@ -139,12 +141,16 @@ func (s *Service) createDevice(ctx context.Context, machineNum, name, online str
 			return err
 		}
 		dev := &identitymodel.DeviceInsert{
-			ShopID:       0,
-			Mid:          fmt.Sprintf("CYJ6%05d", seq),
-			DeviceName:   name,
-			DeviceType:   model.ProviderCodeCaiyunjuan,
-			OnlineStatus: online,
-			Status:       "active",
+			MerchantID:       merchantID,
+			ShopID:           0,
+			Mid:              fmt.Sprintf("CYJ6%05d", seq),
+			DeviceName:       name,
+			DeviceType:       model.ProviderCodeCaiyunjuan,
+			ProviderCode:     model.ProviderCodeCaiyunjuan,
+			ProviderMID:      machineNum,
+			ProviderDeviceID: fmt.Sprintf("%d", providerDeviceID),
+			OnlineStatus:     online,
+			Status:           "active",
 		}
 		if err := tx.CreateDevice(ctx, dev); err != nil {
 			return err
@@ -175,7 +181,7 @@ func (s *Service) syncBoxes(ctx context.Context, account *model.Account, client 
 			for _, b := range result.Items {
 				boxID := b.ID
 				rows = append(rows, model.DeviceBox{
-					ShopID: 0, DeviceID: m.DeviceID, TemplateID: 0, BoxNumber: b.BoxNum, BoxID: &boxID,
+					DeviceID: m.DeviceID, TemplateID: 0, BoxNumber: b.BoxNum, BoxID: &boxID,
 					Title: b.Title, ImgURL: b.ImgURL, Price: b.Price, Cost: b.Cost,
 					Remainder: b.Remainder, MaxSize: b.MaxSize, Sort: b.Sort,
 					IsBad: boolToInt(b.IsBad), BoxStatus: b.Status, LastSyncedAt: &now,
@@ -318,6 +324,9 @@ func (s *Service) syncIncomes(ctx context.Context, account *model.Account, clien
 // syncFaults 同步故障（厂商仅支持最近 7 天）。
 func (s *Service) syncFaults(ctx context.Context, account *model.Account, client providerClient, lastSuccess *time.Time) error {
 	begin, end := syncWindow(lastSuccess, s.now(), 7*24*time.Hour)
+	if min := end.Add(-faultMaxLookback); begin.Before(min) {
+		begin = min
+	}
 	devices := s.deviceIndex(ctx, account.ID)
 	now := s.now()
 	rows := make([]model.Fault, 0)

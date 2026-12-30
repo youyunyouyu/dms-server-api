@@ -22,6 +22,12 @@ func TestParseTime(t *testing.T) {
 		t.Fatalf("tz0 parse: %v %v", zero, err)
 	}
 
+	// 厂商 JSON DateTime 无时区 ISO 格式，同样按账号时区解释
+	iso, err := ParseTime("2026-09-21T14:00:00", 8)
+	if err != nil || iso.UTC().Hour() != 6 {
+		t.Fatalf("iso parse: %v %v", iso, err)
+	}
+
 	if _, err := ParseTime("", 8); err == nil {
 		t.Fatal("empty time must fail")
 	}
@@ -35,7 +41,7 @@ func TestFormatLocalRoundTrip(t *testing.T) {
 	if err != nil {
 		t.Fatalf("parse: %v", err)
 	}
-	if got := FormatLocal(parsed, 8); got != "2026-09-21 14:30:00" {
-		t.Fatalf("want 2026-09-21 14:30:00, got %s", got)
+	if got := FormatLocal(parsed, 8); got != "2026-09-21T14:30:00" {
+		t.Fatalf("want 2026-09-21T14:30:00, got %s", got)
 	}
 }
