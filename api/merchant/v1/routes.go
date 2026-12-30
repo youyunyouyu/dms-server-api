@@ -12,7 +12,6 @@
 //
 //	auth     /auth/{login,refresh,logout,me}
 //	profile  /profile
-//	members  /members
 //	shops    /shops
 //
 //	integration-accounts  /integration-accounts
@@ -26,7 +25,6 @@ import (
 	authapi "dms-server-api/api/merchant/v1/auth"
 	"dms-server-api/api/merchant/v1/devices"
 	"dms-server-api/api/merchant/v1/integration-accounts"
-	"dms-server-api/api/merchant/v1/members"
 	"dms-server-api/api/merchant/v1/profile"
 	"dms-server-api/api/merchant/v1/shops"
 	"dms-server-api/internal/auth"
@@ -45,7 +43,6 @@ import (
 //	/api/merchant/v1/auth/logout     ← merchant-api 认证
 //	/api/merchant/v1/auth/me         ← merchant-api 认证
 //	/api/merchant/v1/profile         ← merchant-api 认证 + MerchantContext
-//	/api/merchant/v1/members         ← merchant-api 认证 + MerchantContext
 //	/api/merchant/v1/shops           ← merchant-api 认证 + MerchantContext
 //	/api/merchant/v1/integration-accounts ← merchant-api 认证 + MerchantContext
 //	/api/merchant/v1/devices        ← merchant-api 认证 + MerchantContext
@@ -70,7 +67,6 @@ func RegisterRoutes(engine *gin.Engine, database *db.DB, jwt *auth.Manager, inte
 	protected.Use(middleware.MerchantContext())
 
 	profile.RegisterRoutes(protected, gormDB)
-	members.RegisterRoutes(protected, gormDB)
 	shops.RegisterRoutes(protected, gormDB)
 	integrationaccounts.RegisterRoutes(protected, integrationSvc)
 	devices.RegisterRoutes(protected, integrationSvc)

@@ -15,11 +15,8 @@ func (h *Handler) mapError(c *ginx.Context, err error) {
 	switch {
 	case errors.Is(err, service.ErrServiceUnavailable):
 		c.FailWith(http.StatusServiceUnavailable, err.Error())
-	case errors.Is(err, repository.ErrMerchantNotFound),
-		errors.Is(err, repository.ErrMemberNotFound):
+	case errors.Is(err, repository.ErrMerchantNotFound):
 		c.FailWith(http.StatusNotFound, err.Error())
-	case errors.Is(err, repository.ErrMemberExists):
-		c.FailWith(http.StatusConflict, err.Error())
 	default:
 		// "user not found" 等普通错误也返回 400，避免暴露内部细节
 		c.FailWith(http.StatusBadRequest, fmt.Sprintf("%v", err))

@@ -8,6 +8,7 @@ import "time"
 // Merchant 是 GORM 对应的 wm_merchant 表。
 type Merchant struct {
 	ID           uint64    `gorm:"primarykey;column:id" json:"id"`
+	UserID       uint64    `gorm:"column:user_id;not null" json:"user_id"`
 	Name         string    `gorm:"column:name;not null;size:200" json:"name"`
 	Code         string    `gorm:"column:code;size:64" json:"code"`
 	ContactName  string    `gorm:"column:contact_name;size:100" json:"contact_name"`
@@ -23,34 +24,6 @@ type Merchant struct {
 // TableName 强制表名为 wm_merchant。
 func (Merchant) TableName() string { return "wm_merchant" }
 
-// MerchantMember 是 GORM 对应的 sys_merchant_members 表。
-// 关联商家 + 平台用户（modules/user 的 User 表）。
-type MerchantMember struct {
-	ID         uint64    `gorm:"primarykey;column:id" json:"id"`
-	MerchantID uint64    `gorm:"column:merchant_id;not null;index" json:"merchant_id"`
-	UserID     uint      `gorm:"column:user_id;not null;index" json:"user_id"`
-	Role       string    `gorm:"column:role;not null;size:32;default:'member'" json:"role"`
-	Status     string    `gorm:"column:status;not null;size:20;default:'active'" json:"status"`
-	CreatedAt  time.Time `gorm:"column:created_at" json:"created_at"`
-	UpdatedAt  time.Time `gorm:"column:updated_at" json:"updated_at"`
-}
-
-// TableName 强制表名为 sys_merchant_members。
-func (MerchantMember) TableName() string { return "sys_merchant_members" }
-
-// MerchantWithMembers 聚合商家信息 + 成员列表，用于 Profile 响应。
-type MerchantWithMembers struct {
-	Merchant Merchant                `json:"merchant"`
-	Members  []MerchantMemberBrief   `json:"members"`
-}
-
-// MerchantMemberBrief 成员简要信息（含用户 name/email）。
-type MerchantMemberBrief struct {
-	MerchantMember
-	UserName  string `json:"user_name,omitempty"`
-	UserEmail string `json:"user_email,omitempty"`
-}
-
 // UpdateProfileRequest 更新商家资料。
 type UpdateProfileRequest struct {
 	Name         *string `json:"name,omitempty"`
@@ -60,19 +33,41 @@ type UpdateProfileRequest struct {
 	Address      *string `json:"address,omitempty"`
 }
 
-// AddMemberRequest 邀请成员加入商家。
-type AddMemberRequest struct {
-	Email string `json:"email" binding:"required,email"`
-	Role  string `json:"role" binding:"required,oneof=owner admin member"`
+// CreateMerchantRequest 平台端创建商户。
+// 店主账号由 contact_name / contact_phone / contact_email 推导，
+// password 可选，缺省时服务端生成并通过 InitialPassword 回传一次。
+type CreateMerchantRequest struct {
+	Name         string `json:"name" binding:"required"`
+	Code         string `json:"code"`
+	ContactName  string `json:"contact_name"`
+	ContactPhone string `json:"contact_phone"`
+	ContactEmail string `json:"contact_email"`
+	Address      string `json:"address"`
+	Status       string `json:"status"`
+	Password     string `json:"password"`
 }
 
-// UpdateMemberRequest 更新成员角色。
-type UpdateMemberRequest struct {
-	Role string `json:"role" binding:"required,oneof=owner admin member"`
+// CreateMerchantResponse 创建商户返回：商户信息（含店主 user_id）+ 一次性初始密码。
+type CreateMerchantResponse struct {
+	Merchant
+	InitialPassword string `json:"initial_password,omitempty"`
 }
 
-// ListMerchantMembersResponse 成员列表分页响应。
-type ListMerchantMembersResponse struct {
-	Items []MerchantMemberBrief `json:"items"`
-	Total int64                 `json:"total"`
+// UpdateMerchantRequest 平台端更新商户，nil 字段保持不变。
+type UpdateMerchantRequest struct {
+	Name         *string `json:"name,omitempty"`
+	Code         *string `json:"code,omitempty"`
+	ContactName  *string `json:"contact_name,omitempty"`
+	ContactPhone *string `json:"contact_phone,omitempty"`
+	ContactEmail *string `json:"contact_email,omitempty"`
+	Address      *string `json:"address,omitempty"`
+	Status       *string `json:"status,omitempty"`
+}
+
+// ListMerchantResponse 商户列表分页响应。
+type ListMerchantResponse struct {
+	Items []Merchant `json:"items"`
+	Total int64      `json:"total"`
+	Page  int        `json:"page"`
+	Size  int        `json:"size"`
 }

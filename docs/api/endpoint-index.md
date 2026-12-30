@@ -39,15 +39,15 @@
 
 | 端 | URL 前缀 | 接口数 |
 | --- | --- | ---: |
-| Platform API | `/api/platform/v1` | 20 |
-| Merchant API | `/api/merchant/v1` | 32 |
+| Platform API | `/api/platform/v1` | 25 |
+| Merchant API | `/api/merchant/v1` | 28 |
 | Device API | `/api/device/v1` | 14 |
 | Open API | `/open/v1` | 7 |
 | Callback API | `/api/callback/v1` | 1 |
 | 基础设施端点 | `-` | 2 |
-| **合计** | - | **76** |
+| **合计** | - | **77** |
 
-## Platform API（`/api/platform/v1`，20 条）
+## Platform API（`/api/platform/v1`，25 条）
 
 | Method | URL | Route File | Handler File | Handler Method | Operation ID |
 | --- | --- | --- | --- | --- | --- |
@@ -65,6 +65,11 @@
 | POST | `/api/platform/v1/devices/:id/disable` | `api/platform/v1/devices/routes.go` | `api/platform/v1/devices/credential.go` | `CredentialHandler.DisableDevice` | `platform.devices.disableDevice` |
 | POST | `/api/platform/v1/devices/:id/enable` | `api/platform/v1/devices/routes.go` | `api/platform/v1/devices/credential.go` | `CredentialHandler.EnableDevice` | `platform.devices.enableDevice` |
 | GET | `/api/platform/v1/devices/:id/fingerprints` | `api/platform/v1/devices/routes.go` | `api/platform/v1/devices/credential.go` | `CredentialHandler.ListFingerprints` | `platform.devices.listFingerprints` |
+| GET | `/api/platform/v1/merchants` | `api/platform/v1/merchants/routes.go` | `api/platform/v1/merchants/handler.go` | `Handler.List` | `platform.merchants.list` |
+| POST | `/api/platform/v1/merchants` | `api/platform/v1/merchants/routes.go` | `api/platform/v1/merchants/handler.go` | `Handler.Create` | `platform.merchants.create` |
+| DELETE | `/api/platform/v1/merchants/:id` | `api/platform/v1/merchants/routes.go` | `api/platform/v1/merchants/handler.go` | `Handler.Delete` | `platform.merchants.delete` |
+| GET | `/api/platform/v1/merchants/:id` | `api/platform/v1/merchants/routes.go` | `api/platform/v1/merchants/handler.go` | `Handler.Get` | `platform.merchants.get` |
+| PUT | `/api/platform/v1/merchants/:id` | `api/platform/v1/merchants/routes.go` | `api/platform/v1/merchants/handler.go` | `Handler.Update` | `platform.merchants.update` |
 | GET | `/api/platform/v1/system/info` | `api/platform/v1/system/routes.go` | `api/platform/v1/system/handler.go` | `Handler.Info` | `platform.system.info` |
 | GET | `/api/platform/v1/users` | `api/platform/v1/users/routes.go` | `api/platform/v1/users/handler.go` | `Handler.List` | `platform.users.list` |
 | POST | `/api/platform/v1/users` | `api/platform/v1/users/routes.go` | `api/platform/v1/users/handler.go` | `Handler.Create` | `platform.users.create` |
@@ -72,7 +77,7 @@
 | GET | `/api/platform/v1/users/:id` | `api/platform/v1/users/routes.go` | `api/platform/v1/users/handler.go` | `Handler.Get` | `platform.users.get` |
 | PUT | `/api/platform/v1/users/:id` | `api/platform/v1/users/routes.go` | `api/platform/v1/users/handler.go` | `Handler.Update` | `platform.users.update` |
 
-## Merchant API（`/api/merchant/v1`，32 条）
+## Merchant API（`/api/merchant/v1`，28 条）
 
 | Method | URL | Route File | Handler File | Handler Method | Operation ID |
 | --- | --- | --- | --- | --- | --- |
@@ -97,10 +102,6 @@
 | POST | `/api/merchant/v1/integration-accounts` | `api/merchant/v1/integration-accounts/routes.go` | `api/merchant/v1/integration-accounts/handler.go` | `Handler.Bind` | `merchant.integrationaccounts.bind` |
 | DELETE | `/api/merchant/v1/integration-accounts/:id` | `api/merchant/v1/integration-accounts/routes.go` | `api/merchant/v1/integration-accounts/handler.go` | `Handler.Unbind` | `merchant.integrationaccounts.unbind` |
 | GET | `/api/merchant/v1/integration-accounts/:id` | `api/merchant/v1/integration-accounts/routes.go` | `api/merchant/v1/integration-accounts/handler.go` | `Handler.Get` | `merchant.integrationaccounts.get` |
-| GET | `/api/merchant/v1/members` | `api/merchant/v1/members/routes.go` | `api/merchant/v1/members/handler.go` | `Handler.ListMembers` | `merchant.members.listMembers` |
-| POST | `/api/merchant/v1/members` | `api/merchant/v1/members/routes.go` | `api/merchant/v1/members/handler.go` | `Handler.AddMember` | `merchant.members.addMember` |
-| DELETE | `/api/merchant/v1/members/:id` | `api/merchant/v1/members/routes.go` | `api/merchant/v1/members/handler.go` | `Handler.RemoveMember` | `merchant.members.removeMember` |
-| PUT | `/api/merchant/v1/members/:id` | `api/merchant/v1/members/routes.go` | `api/merchant/v1/members/handler.go` | `Handler.UpdateMember` | `merchant.members.updateMember` |
 | GET | `/api/merchant/v1/profile` | `api/merchant/v1/profile/routes.go` | `api/merchant/v1/profile/handler.go` | `Handler.GetProfile` | `merchant.profile.getProfile` |
 | PUT | `/api/merchant/v1/profile` | `api/merchant/v1/profile/routes.go` | `api/merchant/v1/profile/handler.go` | `Handler.UpdateProfile` | `merchant.profile.updateProfile` |
 | GET | `/api/merchant/v1/shops` | `api/merchant/v1/shops/routes.go` | `api/merchant/v1/shops/handler.go` | `Handler.List` | `merchant.shops.list` |
@@ -163,4 +164,4 @@
 
 ## 未解析路由
 
-无。全部 76 条路由的 Handler 均已定位到源码声明。
+无。全部 77 条路由的 Handler 均已定位到源码声明。

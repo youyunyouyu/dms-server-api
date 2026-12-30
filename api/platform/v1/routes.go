@@ -6,6 +6,7 @@
 // 各业务模块的 routes.go / handler.go 位于 api/platform/v1/{业务资源}：
 //
 //	users                    /users
+//	merchants                /merchants
 //	devices                  /devices（含 credentials / fingerprints / disable / enable）
 //	device-activation-codes  /device-activation-codes
 //	system                   /system/info
@@ -19,6 +20,7 @@ import (
 
 	"dms-server-api/api/platform/v1/device-activation-codes"
 	"dms-server-api/api/platform/v1/devices"
+	"dms-server-api/api/platform/v1/merchants"
 	"dms-server-api/api/platform/v1/system"
 	"dms-server-api/api/platform/v1/users"
 	"dms-server-api/internal/auth"
@@ -54,6 +56,7 @@ func RegisterRoutes(
 
 	system.RegisterRoutes(protected, database, "")
 	users.RegisterRoutes(protected, gormDB)
+	merchants.RegisterRoutes(protected, gormDB)
 	devices.RegisterRoutes(protected, gormDB, logger)
 	deviceactivationcodes.RegisterRoutes(protected, gormDB, logger)
 }

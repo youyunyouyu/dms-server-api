@@ -8,6 +8,7 @@ package repository
 import (
 	"context"
 	"errors"
+	"time"
 
 	"gorm.io/gorm"
 
@@ -16,9 +17,10 @@ import (
 
 var (
 	ErrMerchantNotFound = errors.New("merchant not found")
-	ErrMemberNotFound   = errors.New("member not found")
-	ErrMemberExists     = errors.New("member already belongs to this merchant")
 )
+
+// notDeleted 软删过滤条件：deleted_at 为 0 表示有效行。
+const notDeleted = "deleted_at = 0"
 
 // Repository 封装商家 + 商家成员的数据访问。
 type Repository struct {
@@ -27,10 +29,18 @@ type Repository struct {
 
 func New(db *gorm.DB) *Repository { return &Repository{db: db} }
 
+// Transaction 在单个事务内执行 fn，fn 内应使用 WithTx 得到的 Repository。
+func (r *Repository) Transaction(ctx context.Context, fn func(tx *gorm.DB) error) error {
+	return r.db.WithContext(ctx).Transaction(fn)
+}
+
+// WithTx 返回绑定事务的 Repository 副本。
+func (r *Repository) WithTx(tx *gorm.DB) *Repository { return &Repository{db: tx} }
+
 // MerchantRepo 子接口风格 —— Profile 查询
 func (r *Repository) FindMerchantByID(ctx context.Context, merchantID uint64) (*model.Merchant, error) {
 	var m model.Merchant
-	err := r.db.WithContext(ctx).Where("id = ?", merchantID).First(&m).Error
+	err := r.db.WithContext(ctx).Where("id = ? AND "+notDeleted, merchantID).First(&m).Error
 	if err != nil {
 		if errors.Is(err, gorm.ErrRecordNotFound) {
 			return nil, ErrMerchantNotFound
@@ -40,8 +50,65 @@ func (r *Repository) FindMerchantByID(ctx context.Context, merchantID uint64) (*
 	return &m, nil
 }
 
+// FindMerchantByCode 按编码查商户（唯一性检查），不存在返回 nil, nil。
+func (r *Repository) FindMerchantByCode(ctx context.Context, code string) (*model.Merchant, error) {
+	var m model.Merchant
+	err := r.db.WithContext(ctx).Where("code = ? AND "+notDeleted, code).First(&m).Error
+	if err != nil {
+		if errors.Is(err, gorm.ErrRecordNotFound) {
+			return nil, nil
+		}
+		return nil, err
+	}
+	return &m, nil
+}
+
+// FindMerchantPage 分页查询商户，返回当页数据与总数。
+func (r *Repository) FindMerchantPage(ctx context.Context, page, size int) ([]model.Merchant, int64, error) {
+	var items []model.Merchant
+	var total int64
+
+	if err := r.db.WithContext(ctx).Model(&model.Merchant{}).Where(notDeleted).Count(&total).Error; err != nil {
+		return nil, 0, err
+	}
+	if err := r.db.WithContext(ctx).
+		Where(notDeleted).
+		Order("id DESC").
+		Offset((page - 1) * size).
+		Limit(size).
+		Find(&items).Error; err != nil {
+		return nil, 0, err
+	}
+	return items, total, nil
+}
+
+// CreateMerchant 创建商户：code 为空时省略该列，让库按 uk_code(code, deleted_at)
+// 的 NULL 语义插入，避免多个未编码商户撞唯一键。
+func (r *Repository) CreateMerchant(ctx context.Context, m *model.Merchant) error {
+	q := r.db.WithContext(ctx)
+	if m.Code == "" {
+		q = q.Omit("Code")
+	}
+	return q.Create(m).Error
+}
+
+// DeleteMerchant 软删除商户（写 deleted_at 时间戳），不存在时返回 ErrMerchantNotFound。
+func (r *Repository) DeleteMerchant(ctx context.Context, merchantID uint64) error {
+	result := r.db.WithContext(ctx).
+		Model(&model.Merchant{}).
+		Where("id = ? AND "+notDeleted, merchantID).
+		Update("deleted_at", time.Now().Unix())
+	if result.Error != nil {
+		return result.Error
+	}
+	if result.RowsAffected == 0 {
+		return ErrMerchantNotFound
+	}
+	return nil
+}
+
 func (r *Repository) UpdateMerchant(ctx context.Context, merchantID uint64, updates map[string]any) (*model.Merchant, error) {
-	result := r.db.WithContext(ctx).Model(&model.Merchant{}).Where("id = ?", merchantID).Updates(updates)
+	result := r.db.WithContext(ctx).Model(&model.Merchant{}).Where("id = ? AND "+notDeleted, merchantID).Updates(updates)
 	if result.Error != nil {
 		return nil, result.Error
 	}
@@ -51,130 +118,36 @@ func (r *Repository) UpdateMerchant(ctx context.Context, merchantID uint64, upda
 	return r.FindMerchantByID(ctx, merchantID)
 }
 
-// FindMemberByUserEmail 通过 user.email 查 member（用于邀请时检查用户是否存在）。
-// 内部 join wm_users 表（deleted_at = 0 才是有效用户）。
-func (r *Repository) FindMemberByUserEmail(ctx context.Context, merchantID uint64, email string) (*model.MerchantMember, error) {
-	var member model.MerchantMember
-	err := r.db.WithContext(ctx).
-		Table("sys_merchant_members AS mm").
-		Joins("JOIN wm_users AS u ON u.id = mm.user_id").
-		Where("mm.merchant_id = ? AND u.email = ? AND u.deleted_at = 0", merchantID, email).
-		First(&member).Error
-	if err != nil {
-		if errors.Is(err, gorm.ErrRecordNotFound) {
-			return nil, nil
-		}
-		return nil, err
-	}
-	return &member, nil
-}
-
-// FindUserByEmail 查 wm_users 表（邀请时校验用户是否存在）。
-func (r *Repository) FindUserByEmail(ctx context.Context, email string) (uint, string, error) {
+// FindMerchantByUserID 通过用户所属商户（wm_users.merchant_id）反查商户，登录时用。
+// 返回 0 表示该用户未绑定商户，或商户已删除 / 已停用（此时商户端登录被拒）。
+func (r *Repository) FindMerchantByUserID(ctx context.Context, userID uint) (uint64, string, error) {
 	var user struct {
-		ID    uint   `gorm:"column:id"`
-		Name  string `gorm:"column:name"`
-		Email string `gorm:"column:email"`
+		MerchantID uint64 `gorm:"column:merchant_id"`
 	}
-	err := r.db.WithContext(ctx).Table("wm_users").Select("id, name, email").Where("email = ? AND deleted_at = 0", email).First(&user).Error
+	err := r.db.WithContext(ctx).
+		Table("wm_users").
+		Select("merchant_id").
+		Where("id = ? AND deleted_at = 0", userID).
+		Take(&user).Error
 	if err != nil {
 		if errors.Is(err, gorm.ErrRecordNotFound) {
 			return 0, "", nil
 		}
 		return 0, "", err
 	}
-	return user.ID, user.Name, nil
-}
+	if user.MerchantID == 0 {
+		return 0, "", nil
+	}
 
-// CreateMember 创建成员（必须在同一个事务里做唯一性检查，这里简化）。
-func (r *Repository) CreateMember(ctx context.Context, member *model.MerchantMember) error {
-	return r.db.WithContext(ctx).Create(member).Error
-}
-
-// FindMemberByID 按成员 ID 查，强制 merchant_id 条件（防越权）。
-func (r *Repository) FindMemberByID(ctx context.Context, merchantID, memberID uint64) (*model.MerchantMember, error) {
-	var m model.MerchantMember
-	err := r.db.WithContext(ctx).
-		Where("id = ? AND merchant_id = ?", memberID, merchantID).
-		First(&m).Error
+	merchant, err := r.FindMerchantByID(ctx, user.MerchantID)
 	if err != nil {
-		if errors.Is(err, gorm.ErrRecordNotFound) {
-			return nil, ErrMemberNotFound
-		}
-		return nil, err
-	}
-	return &m, nil
-}
-
-// UpdateMemberRole 更新成员角色（强制 merchant_id 条件）。
-func (r *Repository) UpdateMemberRole(ctx context.Context, merchantID, memberID uint64, role string) error {
-	result := r.db.WithContext(ctx).
-		Model(&model.MerchantMember{}).
-		Where("id = ? AND merchant_id = ?", memberID, merchantID).
-		Update("role", role)
-	if result.Error != nil {
-		return result.Error
-	}
-	if result.RowsAffected == 0 {
-		return ErrMemberNotFound
-	}
-	return nil
-}
-
-// DeleteMember 删除成员（强制 merchant_id 条件）。
-func (r *Repository) DeleteMember(ctx context.Context, merchantID, memberID uint64) error {
-	result := r.db.WithContext(ctx).
-		Where("id = ? AND merchant_id = ?", memberID, merchantID).
-		Delete(&model.MerchantMember{})
-	if result.Error != nil {
-		return result.Error
-	}
-	if result.RowsAffected == 0 {
-		return ErrMemberNotFound
-	}
-	return nil
-}
-
-// ListMembers 列出商家所有成员（带 user 名称/邮箱 join）。
-func (r *Repository) ListMembers(ctx context.Context, merchantID uint64, page, size int) ([]model.MerchantMemberBrief, int64, error) {
-	var items []model.MerchantMemberBrief
-	var total int64
-
-	q := r.db.WithContext(ctx).
-		Table("sys_merchant_members AS mm").
-		Joins("LEFT JOIN wm_users AS u ON u.id = mm.user_id AND u.deleted_at = 0").
-		Where("mm.merchant_id = ?", merchantID)
-
-	if err := q.Count(&total).Error; err != nil {
-		return nil, 0, err
-	}
-
-	if err := q.Select("mm.*, u.name AS user_name, u.email AS user_email").
-		Order("mm.created_at DESC").
-		Offset((page - 1) * size).
-		Limit(size).
-		Scan(&items).Error; err != nil {
-		return nil, 0, err
-	}
-	return items, total, nil
-}
-
-// FindMerchantByMemberUserID 通过 member user_id 反查 merchant_id（登录时用）。
-func (r *Repository) FindMerchantByMemberUserID(ctx context.Context, userID uint) (uint64, string, error) {
-	var member model.MerchantMember
-	err := r.db.WithContext(ctx).
-		Where("user_id = ? AND status = ?", userID, "active").
-		First(&member).Error
-	if err != nil {
-		if errors.Is(err, gorm.ErrRecordNotFound) {
+		if errors.Is(err, ErrMerchantNotFound) {
 			return 0, "", nil
 		}
 		return 0, "", err
 	}
-
-	merchant, err := r.FindMerchantByID(ctx, member.MerchantID)
-	if err != nil {
-		return 0, "", err
+	if merchant.Status != "active" {
+		return 0, "", nil
 	}
-	return member.MerchantID, merchant.Name, nil
+	return merchant.ID, merchant.Name, nil
 }

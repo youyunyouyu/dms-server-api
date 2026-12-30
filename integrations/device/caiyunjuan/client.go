@@ -316,7 +316,7 @@ type faultDTO struct {
 // Profile 获取账号信息。
 func (c *Client) Profile(ctx context.Context) (*device.Account, error) {
 	var dto accountDTO
-	if err := c.call(ctx, http.MethodGet, "/api/v1/account/profile", nil, &dto); err != nil {
+	if err := c.call(ctx, http.MethodPost, "/api/v1/account/profile", nil, &dto); err != nil {
 		return nil, err
 	}
 	return &device.Account{

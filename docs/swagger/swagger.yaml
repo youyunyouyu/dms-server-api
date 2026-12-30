@@ -779,26 +779,66 @@ definitions:
     required:
     - args
     type: object
-  dms-server-api_modules_merchant_model.AddMemberRequest:
+  dms-server-api_modules_merchant_model.CreateMerchantRequest:
     properties:
-      email:
+      address:
         type: string
-      role:
-        enum:
-        - owner
-        - admin
-        - member
+      code:
+        type: string
+      contact_email:
+        type: string
+      contact_name:
+        type: string
+      contact_phone:
+        type: string
+      name:
+        type: string
+      password:
+        type: string
+      status:
         type: string
     required:
-    - email
-    - role
+    - name
     type: object
-  dms-server-api_modules_merchant_model.ListMerchantMembersResponse:
+  dms-server-api_modules_merchant_model.CreateMerchantResponse:
+    properties:
+      address:
+        type: string
+      code:
+        type: string
+      contact_email:
+        type: string
+      contact_name:
+        type: string
+      contact_phone:
+        type: string
+      created_at:
+        type: string
+      deleted_at:
+        type: integer
+      id:
+        type: integer
+      initial_password:
+        type: string
+      name:
+        type: string
+      status:
+        type: string
+      updated_at:
+        type: string
+      user_id:
+        type: integer
+    type: object
+  dms-server-api_modules_merchant_model.ListMerchantResponse:
     properties:
       items:
         items:
-          $ref: '#/definitions/dms-server-api_modules_merchant_model.MerchantMemberBrief'
+          $ref: '#/definitions/dms-server-api_modules_merchant_model.Merchant'
         type: array
+      page:
+        type: integer
+      size:
+        type: integer
       total:
         type: integer
     type: object
@@ -826,55 +866,25 @@ definitions:
         type: string
       updated_at:
         type: string
-    type: object
-  dms-server-api_modules_merchant_model.MerchantMember:
-    properties:
-      created_at:
-        type: string
-      id:
-        type: integer
-      merchant_id:
-        type: integer
-      role:
-        type: string
-      status:
-        type: string
-      updated_at:
-        type: string
       user_id:
         type: integer
     type: object
-  dms-server-api_modules_merchant_model.MerchantMemberBrief:
+  dms-server-api_modules_merchant_model.UpdateMerchantRequest:
     properties:
-      created_at:
+      address:
         type: string
-      id:
-        type: integer
-      merchant_id:
-        type: integer
-      role:
+      code:
+        type: string
+      contact_email:
+        type: string
+      contact_name:
+        type: string
+      contact_phone:
+        type: string
+      name:
         type: string
       status:
         type: string
-      updated_at:
-        type: string
-      user_email:
-        type: string
-      user_id:
-        type: integer
-      user_name:
-        type: string
-    type: object
-  dms-server-api_modules_merchant_model.UpdateMemberRequest:
-    properties:
-      role:
-        enum:
-        - owner
-        - admin
-        - member
-        type: string
-    required:
-    - role
     type: object
   dms-server-api_modules_merchant_model.UpdateProfileRequest:
     properties:
@@ -2151,140 +2161,6 @@ paths:
       summary: 查询账号绑定
       tags:
       - integration
-  /api/merchant/v1/members:
-    get:
-      description: 分页返回当前商家下的所有成员。
-      parameters:
-      - description: 页码
-        in: query
-        name: page
-        type: integer
-      - description: 每页数量
-        in: query
-        name: size
-        type: integer
-      produces:
-      - application/json
-      responses:
-        "200":
-          description: OK
-          schema:
-            allOf:
-            - $ref: '#/definitions/dms-server-api_pkg_ginx.Response'
-            - properties:
-                data:
-                  $ref: '#/definitions/dms-server-api_modules_merchant_model.ListMerchantMembersResponse'
-              type: object
-        "401":
-          description: Unauthorized
-          schema:
-            $ref: '#/definitions/dms-server-api_pkg_ginx.Response'
-      summary: 查询商家成员列表
-      tags:
-      - merchant
-    post:
-      consumes:
-      - application/json
-      description: 将一个用户添加为当前商家的成员并分配角色。
-      parameters:
-      - description: 添加请求
-        in: body
-        name: req
-        required: true
-        schema:
-          $ref: '#/definitions/dms-server-api_modules_merchant_model.AddMemberRequest'
-      produces:
-      - application/json
-      responses:
-        "200":
-          description: OK
-          schema:
-            allOf:
-            - $ref: '#/definitions/dms-server-api_pkg_ginx.Response'
-            - properties:
-                data:
-                  $ref: '#/definitions/dms-server-api_modules_merchant_model.MerchantMember'
-              type: object
-        "400":
-          description: Bad Request
-          schema:
-            $ref: '#/definitions/dms-server-api_pkg_ginx.Response'
-        "401":
-          description: Unauthorized
-          schema:
-            $ref: '#/definitions/dms-server-api_pkg_ginx.Response'
-        "409":
-          description: Conflict
-          schema:
-            $ref: '#/definitions/dms-server-api_pkg_ginx.Response'
-      summary: 添加商家成员
-      tags:
-      - merchant
-  /api/merchant/v1/members/{id}:
-    delete:
-      description: 将指定成员从当前商家中移除。
-      parameters:
-      - description: 成员 ID
-        in: path
-        name: id
-        required: true
-        type: integer
-      produces:
-      - application/json
-      responses:
-        "200":
-          description: OK
-          schema:
-            $ref: '#/definitions/dms-server-api_pkg_ginx.Response'
-        "401":
-          description: Unauthorized
-          schema:
-            $ref: '#/definitions/dms-server-api_pkg_ginx.Response'
-        "404":
-          description: Not Found
-          schema:
-            $ref: '#/definitions/dms-server-api_pkg_ginx.Response'
-      summary: 移除商家成员
-      tags:
-      - merchant
-    put:
-      consumes:
-      - application/json
-      description: 修改指定成员的角色。
-      parameters:
-      - description: 成员 ID
-        in: path
-        name: id
-        required: true
-        type: integer
-      - description: 更新请求
-        in: body
-        name: req
-        required: true
-        schema:
-          $ref: '#/definitions/dms-server-api_modules_merchant_model.UpdateMemberRequest'
-      produces:
-      - application/json
-      responses:
-        "200":
-          description: OK
-          schema:
-            $ref: '#/definitions/dms-server-api_pkg_ginx.Response'
-        "400":
-          description: Bad Request
-          schema:
-            $ref: '#/definitions/dms-server-api_pkg_ginx.Response'
-        "401":
-          description: Unauthorized
-          schema:
-            $ref: '#/definitions/dms-server-api_pkg_ginx.Response'
-        "404":
-          description: Not Found
-          schema:
-            $ref: '#/definitions/dms-server-api_pkg_ginx.Response'
-      summary: 更新商家成员角色
-      tags:
-      - merchant
   /api/merchant/v1/profile:
     get:
       description: 返回当前商家的基本信息。
@@ -3019,6 +2895,161 @@ paths:
       summary: 查询设备指纹历史
       tags:
       - device-identity
+  /api/platform/v1/merchants:
+    get:
+      description: 支持按 page/size 分页（size 上限 100）
+      parameters:
+      - description: 页码
+        in: query
+        name: page
+        type: integer
+      - description: 每页数量
+        in: query
+        name: size
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/dms-server-api_pkg_ginx.Response'
+            - properties:
+                data:
+                  $ref: '#/definitions/dms-server-api_modules_merchant_model.ListMerchantResponse'
+              type: object
+      summary: 分页查询商户列表
+      tags:
+      - merchant
+    post:
+      consumes:
+      - application/json
+      description: 创建商户并同事务创建店主账号（由 contact_email / contact_name / contact_phone 推导）；password
+        为空时自动生成初始密码并返回一次
+      parameters:
+      - description: 商户信息（contact_email 必填）
+        in: body
+        name: merchant
+        required: true
+        schema:
+          $ref: '#/definitions/dms-server-api_modules_merchant_model.CreateMerchantRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/dms-server-api_pkg_ginx.Response'
+            - properties:
+                data:
+                  $ref: '#/definitions/dms-server-api_modules_merchant_model.CreateMerchantResponse'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/dms-server-api_pkg_ginx.Response'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/dms-server-api_pkg_ginx.Response'
+      summary: 创建商户
+      tags:
+      - merchant
+  /api/platform/v1/merchants/{id}:
+    delete:
+      description: 按 ID 软删除商户
+      parameters:
+      - description: 商户 ID
+        in: path
+        name: id
+        required: true
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/dms-server-api_pkg_ginx.Response'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/dms-server-api_pkg_ginx.Response'
+      summary: 删除商户
+      tags:
+      - merchant
+    get:
+      description: 按 ID 获取商户
+      parameters:
+      - description: 商户 ID
+        in: path
+        name: id
+        required: true
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/dms-server-api_pkg_ginx.Response'
+            - properties:
+                data:
+                  $ref: '#/definitions/dms-server-api_modules_merchant_model.Merchant'
+              type: object
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/dms-server-api_pkg_ginx.Response'
+      summary: 获取单个商户
+      tags:
+      - merchant
+    put:
+      consumes:
+      - application/json
+      description: 按 ID 更新商户字段，支持部分更新
+      parameters:
+      - description: 商户 ID
+        in: path
+        name: id
+        required: true
+        type: integer
+      - description: 更新字段
+        in: body
+        name: merchant
+        required: true
+        schema:
+          $ref: '#/definitions/dms-server-api_modules_merchant_model.UpdateMerchantRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/dms-server-api_pkg_ginx.Response'
+            - properties:
+                data:
+                  $ref: '#/definitions/dms-server-api_modules_merchant_model.Merchant'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/dms-server-api_pkg_ginx.Response'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/dms-server-api_pkg_ginx.Response'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/dms-server-api_pkg_ginx.Response'
+      summary: 更新商户
+      tags:
+      - merchant
   /api/platform/v1/system/info:
     get:
       description: 返回版本、Go 版本、运行时间、goroutine 数量、DB 状态、Redis 状态

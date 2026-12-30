@@ -303,7 +303,6 @@ func TestMountedModulesDetected(t *testing.T) {
 		"api/device/v1/enroll",
 		"api/platform/v1/device-activation-codes",
 		"api/platform/v1/devices",
-		"api/merchant/v1/members",
 		"api/merchant/v1/profile",
 		"api/openapi/v1/oauth",
 	}

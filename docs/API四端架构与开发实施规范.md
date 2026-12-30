@@ -338,12 +338,9 @@ POST   /api/merchant/v1/auth/switch-merchant
 ```text
 GET    /api/merchant/v1/profile
 PUT    /api/merchant/v1/profile
-
-GET    /api/merchant/v1/members
-POST   /api/merchant/v1/members
-PUT    /api/merchant/v1/members/:id
-DELETE /api/merchant/v1/members/:id
 ```
+
+商户与用户的归属关系统一以 `wm_users.merchant_id` 为准，`/members` 系列接口已移除。
 
 ### 6.3 门店管理
 
@@ -693,9 +690,11 @@ sys_user_sessions
 ```text
 sys_merchants
 sys_shops
-sys_merchant_members
 sys_shop_members
 ```
+
+商户与用户的归属统一由 `wm_users.merchant_id`（配合 `wm_merchant.user_id` 指向店主）表达，
+不再设计 `sys_merchant_members`。
 
 ### 13.3 权限
 

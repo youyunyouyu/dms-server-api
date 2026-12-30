@@ -22,13 +22,11 @@ var wantMerchantRoutes = []string{
 	"POST /api/merchant/v1/auth/logout",
 	"GET /api/merchant/v1/auth/me",
 
-	// modules/merchant —— self-service profile / members
+	// modules/merchant —— self-service profile
+	// 注：/members 已随 sys_merchant_members（真实库不存在）一并移除，
+	//     商户归属统一以 wm_users.merchant_id 为准。
 	"GET /api/merchant/v1/profile",
 	"PUT /api/merchant/v1/profile",
-	"GET /api/merchant/v1/members",
-	"POST /api/merchant/v1/members",
-	"PUT /api/merchant/v1/members/:id",
-	"DELETE /api/merchant/v1/members/:id",
 
 	// modules/shop
 	"POST /api/merchant/v1/shops",

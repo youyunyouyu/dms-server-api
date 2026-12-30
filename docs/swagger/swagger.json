@@ -1714,218 +1714,6 @@
                 }
             }
         },
-        "/api/merchant/v1/members": {
-            "get": {
-                "description": "分页返回当前商家下的所有成员。",
-                "produces": [
-                    "application/json"
-                ],
-                "tags": [
-                    "merchant"
-                ],
-                "summary": "查询商家成员列表",
-                "parameters": [
-                    {
-                        "type": "integer",
-                        "description": "页码",
-                        "name": "page",
-                        "in": "query"
-                    },
-                    {
-                        "type": "integer",
-                        "description": "每页数量",
-                        "name": "size",
-                        "in": "query"
-                    }
-                ],
-                "responses": {
-                    "200": {
-                        "description": "OK",
-                        "schema": {
-                            "allOf": [
-                                {
-                                    "$ref": "#/definitions/dms-server-api_pkg_ginx.Response"
-                                },
-                                {
-                                    "type": "object",
-                                    "properties": {
-                                        "data": {
-                                            "$ref": "#/definitions/dms-server-api_modules_merchant_model.ListMerchantMembersResponse"
-                                        }
-                                    }
-                                }
-                            ]
-                        }
-                    },
-                    "401": {
-                        "description": "Unauthorized",
-                        "schema": {
-                            "$ref": "#/definitions/dms-server-api_pkg_ginx.Response"
-                        }
-                    }
-                }
-            },
-            "post": {
-                "description": "将一个用户添加为当前商家的成员并分配角色。",
-                "consumes": [
-                    "application/json"
-                ],
-                "produces": [
-                    "application/json"
-                ],
-                "tags": [
-                    "merchant"
-                ],
-                "summary": "添加商家成员",
-                "parameters": [
-                    {
-                        "description": "添加请求",
-                        "name": "req",
-                        "in": "body",
-                        "required": true,
-                        "schema": {
-                            "$ref": "#/definitions/dms-server-api_modules_merchant_model.AddMemberRequest"
-                        }
-                    }
-                ],
-                "responses": {
-                    "200": {
-                        "description": "OK",
-                        "schema": {
-                            "allOf": [
-                                {
-                                    "$ref": "#/definitions/dms-server-api_pkg_ginx.Response"
-                                },
-                                {
-                                    "type": "object",
-                                    "properties": {
-                                        "data": {
-                                            "$ref": "#/definitions/dms-server-api_modules_merchant_model.MerchantMember"
-                                        }
-                                    }
-                                }
-                            ]
-                        }
-                    },
-                    "400": {
-                        "description": "Bad Request",
-                        "schema": {
-                            "$ref": "#/definitions/dms-server-api_pkg_ginx.Response"
-                        }
-                    },
-                    "401": {
-                        "description": "Unauthorized",
-                        "schema": {
-                            "$ref": "#/definitions/dms-server-api_pkg_ginx.Response"
-                        }
-                    },
-                    "409": {
-                        "description": "Conflict",
-                        "schema": {
-                            "$ref": "#/definitions/dms-server-api_pkg_ginx.Response"
-                        }
-                    }
-                }
-            }
-        },
-        "/api/merchant/v1/members/{id}": {
-            "put": {
-                "description": "修改指定成员的角色。",
-                "consumes": [
-                    "application/json"
-                ],
-                "produces": [
-                    "application/json"
-                ],
-                "tags": [
-                    "merchant"
-                ],
-                "summary": "更新商家成员角色",
-                "parameters": [
-                    {
-                        "type": "integer",
-                        "description": "成员 ID",
-                        "name": "id",
-                        "in": "path",
-                        "required": true
-                    },
-                    {
-                        "description": "更新请求",
-                        "name": "req",
-                        "in": "body",
-                        "required": true,
-                        "schema": {
-                            "$ref": "#/definitions/dms-server-api_modules_merchant_model.UpdateMemberRequest"
-                        }
-                    }
-                ],
-                "responses": {
-                    "200": {
-                        "description": "OK",
-                        "schema": {
-                            "$ref": "#/definitions/dms-server-api_pkg_ginx.Response"
-                        }
-                    },
-                    "400": {
-                        "description": "Bad Request",
-                        "schema": {
-                            "$ref": "#/definitions/dms-server-api_pkg_ginx.Response"
-                        }
-                    },
-                    "401": {
-                        "description": "Unauthorized",
-                        "schema": {
-                            "$ref": "#/definitions/dms-server-api_pkg_ginx.Response"
-                        }
-                    },
-                    "404": {
-                        "description": "Not Found",
-                        "schema": {
-                            "$ref": "#/definitions/dms-server-api_pkg_ginx.Response"
-                        }
-                    }
-                }
-            },
-            "delete": {
-                "description": "将指定成员从当前商家中移除。",
-                "produces": [
-                    "application/json"
-                ],
-                "tags": [
-                    "merchant"
-                ],
-                "summary": "移除商家成员",
-                "parameters": [
-                    {
-                        "type": "integer",
-                        "description": "成员 ID",
-                        "name": "id",
-                        "in": "path",
-                        "required": true
-                    }
-                ],
-                "responses": {
-                    "200": {
-                        "description": "OK",
-                        "schema": {
-                            "$ref": "#/definitions/dms-server-api_pkg_ginx.Response"
-                        }
-                    },
-                    "401": {
-                        "description": "Unauthorized",
-                        "schema": {
-                            "$ref": "#/definitions/dms-server-api_pkg_ginx.Response"
-                        }
-                    },
-                    "404": {
-                        "description": "Not Found",
-                        "schema": {
-                            "$ref": "#/definitions/dms-server-api_pkg_ginx.Response"
-                        }
-                    }
-                }
-            }
-        },
         "/api/merchant/v1/profile": {
             "get": {
                 "description": "返回当前商家的基本信息。",
@@ -3117,6 +2905,257 @@
                                     }
                                 }
                             ]
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/dms-server-api_pkg_ginx.Response"
+                        }
+                    }
+                }
+            }
+        },
+        "/api/platform/v1/merchants": {
+            "get": {
+                "description": "支持按 page/size 分页（size 上限 100）",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "merchant"
+                ],
+                "summary": "分页查询商户列表",
+                "parameters": [
+                    {
+                        "type": "integer",
+                        "description": "页码",
+                        "name": "page",
+                        "in": "query"
+                    },
+                    {
+                        "type": "integer",
+                        "description": "每页数量",
+                        "name": "size",
+                        "in": "query"
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/dms-server-api_pkg_ginx.Response"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/definitions/dms-server-api_modules_merchant_model.ListMerchantResponse"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    }
+                }
+            },
+            "post": {
+                "description": "创建商户并同事务创建店主账号（由 contact_email / contact_name / contact_phone 推导）；password 为空时自动生成初始密码并返回一次",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "merchant"
+                ],
+                "summary": "创建商户",
+                "parameters": [
+                    {
+                        "description": "商户信息（contact_email 必填）",
+                        "name": "merchant",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/dms-server-api_modules_merchant_model.CreateMerchantRequest"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/dms-server-api_pkg_ginx.Response"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/definitions/dms-server-api_modules_merchant_model.CreateMerchantResponse"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/dms-server-api_pkg_ginx.Response"
+                        }
+                    },
+                    "409": {
+                        "description": "Conflict",
+                        "schema": {
+                            "$ref": "#/definitions/dms-server-api_pkg_ginx.Response"
+                        }
+                    }
+                }
+            }
+        },
+        "/api/platform/v1/merchants/{id}": {
+            "get": {
+                "description": "按 ID 获取商户",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "merchant"
+                ],
+                "summary": "获取单个商户",
+                "parameters": [
+                    {
+                        "type": "integer",
+                        "description": "商户 ID",
+                        "name": "id",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/dms-server-api_pkg_ginx.Response"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/definitions/dms-server-api_modules_merchant_model.Merchant"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/dms-server-api_pkg_ginx.Response"
+                        }
+                    }
+                }
+            },
+            "put": {
+                "description": "按 ID 更新商户字段，支持部分更新",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "merchant"
+                ],
+                "summary": "更新商户",
+                "parameters": [
+                    {
+                        "type": "integer",
+                        "description": "商户 ID",
+                        "name": "id",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "description": "更新字段",
+                        "name": "merchant",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/dms-server-api_modules_merchant_model.UpdateMerchantRequest"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/dms-server-api_pkg_ginx.Response"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/definitions/dms-server-api_modules_merchant_model.Merchant"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/dms-server-api_pkg_ginx.Response"
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/dms-server-api_pkg_ginx.Response"
+                        }
+                    },
+                    "409": {
+                        "description": "Conflict",
+                        "schema": {
+                            "$ref": "#/definitions/dms-server-api_pkg_ginx.Response"
+                        }
+                    }
+                }
+            },
+            "delete": {
+                "description": "按 ID 软删除商户",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "merchant"
+                ],
+                "summary": "删除商户",
+                "parameters": [
+                    {
+                        "type": "integer",
+                        "description": "商户 ID",
+                        "name": "id",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/dms-server-api_pkg_ginx.Response"
                         }
                     },
                     "404": {
@@ -4934,34 +4973,96 @@
                 }
             }
         },
-        "dms-server-api_modules_merchant_model.AddMemberRequest": {
+        "dms-server-api_modules_merchant_model.CreateMerchantRequest": {
             "type": "object",
             "required": [
-                "email",
-                "role"
+                "name"
             ],
             "properties": {
-                "email": {
+                "address": {
                     "type": "string"
                 },
-                "role": {
-                    "type": "string",
-                    "enum": [
-                        "owner",
-                        "admin",
-                        "member"
-                    ]
+                "code": {
+                    "type": "string"
+                },
+                "contact_email": {
+                    "type": "string"
+                },
+                "contact_name": {
+                    "type": "string"
+                },
+                "contact_phone": {
+                    "type": "string"
+                },
+                "name": {
+                    "type": "string"
+                },
+                "password": {
+                    "type": "string"
+                },
+                "status": {
+                    "type": "string"
                 }
             }
         },
-        "dms-server-api_modules_merchant_model.ListMerchantMembersResponse": {
+        "dms-server-api_modules_merchant_model.CreateMerchantResponse": {
+            "type": "object",
+            "properties": {
+                "address": {
+                    "type": "string"
+                },
+                "code": {
+                    "type": "string"
+                },
+                "contact_email": {
+                    "type": "string"
+                },
+                "contact_name": {
+                    "type": "string"
+                },
+                "contact_phone": {
+                    "type": "string"
+                },
+                "created_at": {
+                    "type": "string"
+                },
+                "deleted_at": {
+                    "type": "integer"
+                },
+                "id": {
+                    "type": "integer"
+                },
+                "initial_password": {
+                    "type": "string"
+                },
+                "name": {
+                    "type": "string"
+                },
+                "status": {
+                    "type": "string"
+                },
+                "updated_at": {
+                    "type": "string"
+                },
+                "user_id": {
+                    "type": "integer"
+                }
+            }
+        },
+        "dms-server-api_modules_merchant_model.ListMerchantResponse": {
             "type": "object",
             "properties": {
                 "items": {
                     "type": "array",
                     "items": {
-                        "$ref": "#/definitions/dms-server-api_modules_merchant_model.MerchantMemberBrief"
+                        "$ref": "#/definitions/dms-server-api_modules_merchant_model.Merchant"
                     }
+                },
+                "page": {
+                    "type": "integer"
+                },
+                "size": {
+                    "type": "integer"
                 },
                 "total": {
                     "type": "integer"
@@ -5003,80 +5104,35 @@
                 },
                 "updated_at": {
                     "type": "string"
-                }
-            }
-        },
-        "dms-server-api_modules_merchant_model.MerchantMember": {
-            "type": "object",
-            "properties": {
-                "created_at": {
-                    "type": "string"
-                },
-                "id": {
-                    "type": "integer"
-                },
-                "merchant_id": {
-                    "type": "integer"
-                },
-                "role": {
-                    "type": "string"
-                },
-                "status": {
-                    "type": "string"
-                },
-                "updated_at": {
-                    "type": "string"
                 },
                 "user_id": {
                     "type": "integer"
                 }
             }
         },
-        "dms-server-api_modules_merchant_model.MerchantMemberBrief": {
+        "dms-server-api_modules_merchant_model.UpdateMerchantRequest": {
             "type": "object",
             "properties": {
-                "created_at": {
+                "address": {
                     "type": "string"
                 },
-                "id": {
-                    "type": "integer"
+                "code": {
+                    "type": "string"
                 },
-                "merchant_id": {
-                    "type": "integer"
+                "contact_email": {
+                    "type": "string"
                 },
-                "role": {
+                "contact_name": {
+                    "type": "string"
+                },
+                "contact_phone": {
+                    "type": "string"
+                },
+                "name": {
                     "type": "string"
                 },
                 "status": {
                     "type": "string"
-                },
-                "updated_at": {
-                    "type": "string"
-                },
-                "user_email": {
-                    "type": "string"
-                },
-                "user_id": {
-                    "type": "integer"
-                },
-                "user_name": {
-                    "type": "string"
-                }
-            }
-        },
-        "dms-server-api_modules_merchant_model.UpdateMemberRequest": {
-            "type": "object",
-            "required": [
-                "role"
-            ],
-            "properties": {
-                "role": {
-                    "type": "string",
-                    "enum": [
-                        "owner",
-                        "admin",
-                        "member"
-                    ]
                 }
             }
         },

@@ -52,13 +52,16 @@ build:
 	set CGO_ENABLED=0 && go build -ldflags="$(LDFLAGS)" -o $(BUILD_DIR)/$(BINARY_NAME) ./cmd/service
 
 start:
-	$(BUILD_DIR)/$(BINARY_NAME) serve --config="configs/config.yaml"
+	$(BUILD_DIR)\$(BINARY_NAME) serve --config="configs/config.yaml"
 
 worker:
-	$(BUILD_DIR)/$(BINARY_NAME) worker --config="configs/config.yaml"
+	$(BUILD_DIR)\$(BINARY_NAME) worker --config="configs/config.yaml"
 
 migrate:
-	$(BUILD_DIR)/$(BINARY_NAME) migrate up --config="configs/config.yaml"	
+	$(BUILD_DIR)\$(BINARY_NAME) migrate up --config="configs/config.yaml"	
+
+proxy:
+	@set HTTPS_PROXY=http://127.0.0.1:9888&& $(BUILD_DIR)\$(BINARY_NAME) serve --config="configs/config.yaml"
 
 test:
 	go test ./... -count=1
