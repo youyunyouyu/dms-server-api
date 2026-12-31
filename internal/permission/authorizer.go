@@ -56,7 +56,14 @@ type ProfileResponse struct {
 //
 // 域隔离由 g 策略承载（p 不含 domain 列），因此先取域内角色，再按角色取 p 策略。
 func (a *Authorizer) Permissions(_ context.Context, subject, domain string) ([]string, error) {
-	if a == nil || a.e == nil {
+	if a == nil {
+		return nil, ErrUnavailable
+	}
+	// 开关关闭：等价于拥有全部权限，前端据此展示全量菜单。
+	if !a.checkEnabled(domain) {
+		return []string{"*"}, nil
+	}
+	if a.e == nil {
 		return nil, ErrUnavailable
 	}
 

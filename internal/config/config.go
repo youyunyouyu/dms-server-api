@@ -37,6 +37,9 @@ type Config struct {
 	// JWT 配置（Phase 3 新增）
 	JWT JWTOptions `mapstructure:"jwt"`
 
+	// 权限校验开关（Casbin）
+	Permission PermissionOptions `mapstructure:"permission"`
+
 	// 设备认证配置（设备身份注册与认证系统新增）
 	DeviceAuth DeviceAuthOptions `mapstructure:"device_auth"`
 
@@ -134,6 +137,21 @@ type JWTOptions struct {
 	AccessTTL time.Duration `mapstructure:"access_ttl"`
 	// RefreshTTL Refresh Token 有效期，默认 7d。
 	RefreshTTL time.Duration `mapstructure:"refresh_ttl"`
+}
+
+// PermissionOptions 权限校验开关。
+//
+// 三档独立：Enabled 是总闸，关闭后不再初始化 Casbin（不读写 sys_casbin_rule），
+// 所有权限判定直接放行；两个分闸只关闭对应端的策略校验。
+//
+// 安全约束：关闭任一项都会让「已登录」等价于「有权限」，仅允许在开发/联调环境使用。
+type PermissionOptions struct {
+	// Enabled 是否启用 Casbin 授权。false 时 Enforce 一律放行、Permissions 返回 ["*"]。
+	Enabled bool `mapstructure:"enabled"`
+	// EnforcePlatform 平台域（domain=platform）是否校验 p 策略。
+	EnforcePlatform bool `mapstructure:"enforce_platform"`
+	// EnforceMerchant 商户域（domain=merchant:{id}）是否校验 p 策略。
+	EnforceMerchant bool `mapstructure:"enforce_merchant"`
 }
 
 // DeviceAuthOptions 设备身份认证配置。
@@ -306,6 +324,11 @@ func setDefaults(v *viper.Viper) {
 	v.SetDefault("jwt.issuer", "dms-server-api")
 	v.SetDefault("jwt.access_ttl", "2h")
 	v.SetDefault("jwt.refresh_ttl", "168h") // 7d
+
+	// 权限校验默认全部开启（与开关引入前行为一致）
+	v.SetDefault("permission.enabled", true)
+	v.SetDefault("permission.enforce_platform", true)
+	v.SetDefault("permission.enforce_merchant", true)
 
 	// 设备身份认证默认值
 	v.SetDefault("device_auth.challenge_ttl", "60s")

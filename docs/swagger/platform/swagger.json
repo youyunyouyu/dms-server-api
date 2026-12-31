@@ -135,6 +135,50 @@
         ]
       }
     },
+    "/auth/profile": {
+      "get": {
+        "description": "返回 profile、role、permissions、menus（仅平台域）",
+        "produces": [
+          "application/json"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "allOf": [
+                {
+                  "$ref": "#/definitions/dms-server-api_pkg_ginx.Response"
+                },
+                {
+                  "properties": {
+                    "data": {
+                      "$ref": "#/definitions/dms-server-api_internal_permission.ProfileResponse"
+                    }
+                  },
+                  "type": "object"
+                }
+              ]
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "schema": {
+              "$ref": "#/definitions/dms-server-api_pkg_ginx.Response"
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "schema": {
+              "$ref": "#/definitions/dms-server-api_pkg_ginx.Response"
+            }
+          }
+        },
+        "summary": "当前登录身份的权限与菜单",
+        "tags": [
+          "permission"
+        ]
+      }
+    },
     "/auth/refresh": {
       "post": {
         "consumes": [
@@ -1097,6 +1141,102 @@
         ]
       }
     },
+    "/roles": {
+      "get": {
+        "description": "返回系统预置角色；domain_type 为空时返回平台端与商户端全部角色",
+        "parameters": [
+          {
+            "description": "platform / merchant",
+            "in": "query",
+            "name": "domain_type",
+            "type": "string"
+          }
+        ],
+        "produces": [
+          "application/json"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "allOf": [
+                {
+                  "$ref": "#/definitions/dms-server-api_pkg_ginx.Response"
+                },
+                {
+                  "properties": {
+                    "data": {
+                      "items": {
+                        "$ref": "#/definitions/dms-server-api_internal_permission.SysRole"
+                      },
+                      "type": "array"
+                    }
+                  },
+                  "type": "object"
+                }
+              ]
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "schema": {
+              "$ref": "#/definitions/dms-server-api_pkg_ginx.Response"
+            }
+          }
+        },
+        "summary": "固定角色列表",
+        "tags": [
+          "permission"
+        ]
+      }
+    },
+    "/roles/{id}": {
+      "get": {
+        "description": "按 ID 返回系统预置角色",
+        "parameters": [
+          {
+            "description": "角色 ID",
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "type": "integer"
+          }
+        ],
+        "produces": [
+          "application/json"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "allOf": [
+                {
+                  "$ref": "#/definitions/dms-server-api_pkg_ginx.Response"
+                },
+                {
+                  "properties": {
+                    "data": {
+                      "$ref": "#/definitions/dms-server-api_internal_permission.SysRole"
+                    }
+                  },
+                  "type": "object"
+                }
+              ]
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "schema": {
+              "$ref": "#/definitions/dms-server-api_pkg_ginx.Response"
+            }
+          }
+        },
+        "summary": "固定角色详情",
+        "tags": [
+          "permission"
+        ]
+      }
+    },
     "/system/info": {
       "get": {
         "description": "返回版本、Go 版本、运行时间、goroutine 数量、DB 状态、Redis 状态",
@@ -1384,6 +1524,56 @@
         },
         "token_type": {
           "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "dms-server-api_internal_permission.ProfileResponse": {
+      "properties": {
+        "menus": {
+          "items": {
+            "$ref": "#/definitions/dms-server-api_internal_permission.SysMenu"
+          },
+          "type": "array"
+        },
+        "permissions": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "profile": {},
+        "role": {
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "dms-server-api_internal_permission.SysRole": {
+      "properties": {
+        "code": {
+          "type": "string"
+        },
+        "description": {
+          "type": "string"
+        },
+        "domain_type": {
+          "type": "string"
+        },
+        "id": {
+          "type": "integer"
+        },
+        "is_system": {
+          "type": "integer"
+        },
+        "name": {
+          "type": "string"
+        },
+        "sort": {
+          "type": "integer"
+        },
+        "status": {
+          "type": "integer"
         }
       },
       "type": "object"

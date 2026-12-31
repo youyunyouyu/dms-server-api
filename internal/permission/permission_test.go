@@ -51,7 +51,7 @@ func newTestEnforcer(t *testing.T) *casbin.SyncedEnforcer {
 }
 
 func TestEnforceRoleMatrix(t *testing.T) {
-	az := &Authorizer{e: newTestEnforcer(t)}
+	az := &Authorizer{e: newTestEnforcer(t), opts: Options{Enabled: true, EnforcePlatform: true, EnforceMerchant: true}}
 	ctx := context.Background()
 
 	cases := []struct {
@@ -88,7 +88,7 @@ func TestEnforceRoleMatrix(t *testing.T) {
 }
 
 func TestPermissionsForSubject(t *testing.T) {
-	az := &Authorizer{e: newTestEnforcer(t)}
+	az := &Authorizer{e: newTestEnforcer(t), opts: Options{Enabled: true, EnforcePlatform: true, EnforceMerchant: true}}
 	ctx := context.Background()
 
 	perms, err := az.Permissions(ctx, PlatformSubject(2), PlatformDomain)
@@ -224,6 +224,48 @@ func TestMenusFiltering(t *testing.T) {
 	}
 	if len(menus) != 1 || menus[0].Code != "merchant_devices" {
 		t.Fatalf("merchant menus = %+v", menus)
+	}
+}
+
+// TestEnforceSwitches 校验三档开关：总闸关闭全部放行，分闸只放开对应端。
+func TestEnforceSwitches(t *testing.T) {
+	ctx := context.Background()
+	e := newTestEnforcer(t)
+
+	cases := []struct {
+		name     string
+		opts     Options
+		subject  string
+		domain   string
+		resource string
+		action   string
+		want     bool
+	}{
+		{"总闸关闭-平台本无权限也放行", Options{}, PlatformSubject(2), PlatformDomain, "user", "delete", true},
+		{"总闸关闭-商户本无权限也放行", Options{}, MerchantSubject(12), MerchantDomain(100), "device", "control", true},
+		{"平台分闸关闭-平台放行", Options{Enabled: true, EnforceMerchant: true}, PlatformSubject(2), PlatformDomain, "user", "delete", true},
+		{"平台分闸关闭-商户仍拦截", Options{Enabled: true, EnforceMerchant: true}, MerchantSubject(12), MerchantDomain(100), "device", "control", false},
+		{"商户分闸关闭-商户放行", Options{Enabled: true, EnforcePlatform: true}, MerchantSubject(12), MerchantDomain(100), "device", "control", true},
+		{"商户分闸关闭-平台仍拦截", Options{Enabled: true, EnforcePlatform: true}, PlatformSubject(2), PlatformDomain, "user", "delete", false},
+	}
+	for _, tc := range cases {
+		t.Run(tc.name, func(t *testing.T) {
+			az := &Authorizer{e: e, opts: tc.opts}
+			got, err := az.Enforce(ctx, tc.subject, tc.domain, tc.resource, tc.action)
+			if err != nil {
+				t.Fatalf("enforce error: %v", err)
+			}
+			if got != tc.want {
+				t.Fatalf("enforce = %v, want %v", got, tc.want)
+			}
+		})
+	}
+
+	// 关闭时 profile 依赖的 Permissions 返回通配，菜单随之全量展示
+	az := &Authorizer{e: e}
+	perms, err := az.Permissions(ctx, PlatformSubject(2), PlatformDomain)
+	if err != nil || len(perms) != 1 || perms[0] != "*" {
+		t.Fatalf("disabled permissions = %v, err = %v, want [*]", perms, err)
 	}
 }
 

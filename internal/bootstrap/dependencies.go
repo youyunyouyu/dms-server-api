@@ -89,8 +89,12 @@ func NewDependencies(cfg *config.Config) (*Dependencies, error) {
 		deps.Redis = redisClient
 	}
 
-	// 4. 权限引擎（Casbin）。DB disabled 时内部禁用，所有权限判定返回拒绝。
-	permissions, errPerm := permission.NewAuthorizer(deps.GormDB())
+	// 4. 权限引擎（Casbin）。DB disabled 或 permission.enabled=false 时内部禁用。
+	permissions, errPerm := permission.NewAuthorizer(deps.GormDB(), permission.Options{
+		Enabled:         cfg.Permission.Enabled,
+		EnforcePlatform: cfg.Permission.EnforcePlatform,
+		EnforceMerchant: cfg.Permission.EnforceMerchant,
+	})
 	if errPerm != nil {
 		if deps.DB != nil {
 			_ = deps.DB.Close()
@@ -99,6 +103,16 @@ func NewDependencies(cfg *config.Config) (*Dependencies, error) {
 		return nil, errPerm
 	}
 	deps.Permissions = permissions
+
+	// 关闭权限校验等价于「登录即可访问」，必须显式告警。
+	if !cfg.Permission.Enabled {
+		log.Warn("casbin permission disabled: every authenticated request is allowed")
+	} else if !cfg.Permission.EnforcePlatform || !cfg.Permission.EnforceMerchant {
+		log.Warn("casbin permission partially disabled",
+			zap.Bool("enforce_platform", cfg.Permission.EnforcePlatform),
+			zap.Bool("enforce_merchant", cfg.Permission.EnforceMerchant),
+		)
+	}
 
 	// g 策略由 wm_users.role 派生，启动时全量重建。
 	// 失败不阻断启动（权限判定仍然 fail closed），但必须显式记录。

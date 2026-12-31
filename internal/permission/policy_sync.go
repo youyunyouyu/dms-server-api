@@ -24,7 +24,11 @@ func (userRow) TableName() string { return "wm_users" }
 // g 策略是 wm_users.role 的派生副本：先清空进程内全部 g 策略（同步删除库中行），
 // 再按当前用户数据重建。多实例同步（Redis Pub/Sub）作为后续扩展点在此接入。
 func (a *Authorizer) SyncFromUsers(ctx context.Context) error {
-	if a == nil || a.e == nil || a.db == nil {
+	// 总闸关闭时不维护 g 策略，避免往 sys_casbin_rule 写入不会被使用的派生数据。
+	if a == nil || !a.opts.Enabled {
+		return nil
+	}
+	if a.e == nil || a.db == nil {
 		return ErrUnavailable
 	}
 
@@ -64,6 +68,9 @@ func (a *Authorizer) SyncFromUsers(ctx context.Context) error {
 func (a *Authorizer) RebuildSubject(ctx context.Context, userID uint64) error {
 	if a == nil {
 		return nil // 未注入（单测 / DB disabled）：无需同步
+	}
+	if !a.opts.Enabled {
+		return nil // 授权已关闭：不维护 g 策略
 	}
 	if a.e == nil || a.db == nil {
 		return ErrUnavailable

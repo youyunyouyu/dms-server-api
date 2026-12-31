@@ -21,16 +21,28 @@ var modelText string
 // ErrUnavailable Authorizer 未启用（DB 关闭或初始化失败）。调用方必须按拒绝处理。
 var ErrUnavailable = errors.New("permission enforcer unavailable")
 
-// Authorizer 统一授权入口，封装 Casbin Enforcer。
-type Authorizer struct {
-	db *gorm.DB
-	e  *casbin.SyncedEnforcer
+// Options 权限校验开关（由配置注入，零值表示全部关闭）。
+type Options struct {
+	// Enabled 总闸：false 时不初始化 Casbin，Enforce 一律放行。
+	Enabled bool
+	// EnforcePlatform 平台域（domain=platform）是否校验 p 策略。
+	EnforcePlatform bool
+	// EnforceMerchant 商户域（domain=merchant:{id}）是否校验 p 策略。
+	EnforceMerchant bool
 }
 
-// NewAuthorizer 构造 Authorizer。db 为 nil 时返回未启用的实例（所有判定拒绝），不返回错误。
-func NewAuthorizer(db *gorm.DB) (*Authorizer, error) {
-	a := &Authorizer{db: db}
-	if db == nil {
+// Authorizer 统一授权入口，封装 Casbin Enforcer。
+type Authorizer struct {
+	db   *gorm.DB
+	e    *casbin.SyncedEnforcer
+	opts Options
+}
+
+// NewAuthorizer 构造 Authorizer。db 为 nil 或 opts.Enabled=false 时返回未启用 Casbin
+// 的实例（仍保留 db 供 Roles/Role 使用），不返回错误。
+func NewAuthorizer(db *gorm.DB, opts Options) (*Authorizer, error) {
+	a := &Authorizer{db: db, opts: opts}
+	if db == nil || !opts.Enabled {
 		return a, nil
 	}
 
@@ -56,13 +68,32 @@ func NewAuthorizer(db *gorm.DB) (*Authorizer, error) {
 }
 
 // Enforce 判断 subject 在 domain 下是否拥有 resource:action 权限。
-// Enforcer 未启用或判定异常时返回 (false, err)，调用方必须拒绝访问。
+//
+// 开关关闭（总闸或对应端分闸）时直接放行；否则 Enforcer 未启用或判定异常时返回
+// (false, err)，调用方必须拒绝访问（fail closed）。
 func (a *Authorizer) Enforce(_ context.Context, subject, domain, resource, action string) (bool, error) {
-	if a == nil || a.e == nil {
+	if a == nil {
+		return false, ErrUnavailable
+	}
+	if !a.checkEnabled(domain) {
+		return true, nil
+	}
+	if a.e == nil {
 		return false, ErrUnavailable
 	}
 	if subject == "" || domain == "" || resource == "" || action == "" {
 		return false, nil
 	}
 	return a.e.Enforce(subject, domain, resource, action)
+}
+
+// checkEnabled 按 domain 判定该端是否需要走 Casbin 校验。
+func (a *Authorizer) checkEnabled(domain string) bool {
+	if !a.opts.Enabled {
+		return false
+	}
+	if domain == PlatformDomain {
+		return a.opts.EnforcePlatform
+	}
+	return a.opts.EnforceMerchant
 }

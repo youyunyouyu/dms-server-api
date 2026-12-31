@@ -135,6 +135,50 @@
         ]
       }
     },
+    "/auth/profile": {
+      "get": {
+        "description": "返回 profile、role、permissions、menus（仅当前商户域）",
+        "produces": [
+          "application/json"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "allOf": [
+                {
+                  "$ref": "#/definitions/dms-server-api_pkg_ginx.Response"
+                },
+                {
+                  "properties": {
+                    "data": {
+                      "$ref": "#/definitions/dms-server-api_internal_permission.ProfileResponse"
+                    }
+                  },
+                  "type": "object"
+                }
+              ]
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "schema": {
+              "$ref": "#/definitions/dms-server-api_pkg_ginx.Response"
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "schema": {
+              "$ref": "#/definitions/dms-server-api_pkg_ginx.Response"
+            }
+          }
+        },
+        "summary": "当前登录身份的权限与菜单",
+        "tags": [
+          "permission"
+        ]
+      }
+    },
     "/auth/refresh": {
       "post": {
         "consumes": [
@@ -1339,6 +1383,27 @@
           "type": "string"
         },
         "token_type": {
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "dms-server-api_internal_permission.ProfileResponse": {
+      "properties": {
+        "menus": {
+          "items": {
+            "$ref": "#/definitions/dms-server-api_internal_permission.SysMenu"
+          },
+          "type": "array"
+        },
+        "permissions": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "profile": {},
+        "role": {
           "type": "string"
         }
       },

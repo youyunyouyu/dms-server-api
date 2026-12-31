@@ -1,0 +1,130 @@
+﻿bin\dms-server-api.exe : 2026-12-31 16:27:24.021	[34mINFO[0m	db/db.go:71	db connected	{"max_open_conns": 100, "max_id
+le_conns": 10}
+所在位置 行:15 字符: 2153
++ ... M = 'dumb'; bin\dms-server-api.exe serve --config=configs/config.yaml ...
++                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (2026-12-31 16:2...dle_conns": 10}:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+2026-12-31 16:27:24.050	[35mDEBUG[0m	db/db.go:131	gorm trace	{"sql": "SELECT * FROM `sys_casbin_rule` ORDER BY ID", "
+rows": 86}
+2026-12-31 16:27:24.052	[35mDEBUG[0m	db/db.go:131	gorm trace	{"sql": "SELECT id, type, role, merchant_id, status FROM
+ `wm_users` WHERE deleted_at = 0", "rows": 2}
+2026-12-31 16:27:24.054	[35mDEBUG[0m	db/db.go:131	gorm trace	{"sql": "DELETE FROM `sys_casbin_rule` WHERE ptype = 'g'
+ and v0 = 'merchant_user:5' and v1 = 'owner' and v2 = 'merchant:5'", "rows": 1}
+2026-12-31 16:27:24.056	[35mDEBUG[0m	db/db.go:131	gorm trace	{"sql": "DELETE FROM `sys_casbin_rule` WHERE ptype = 'g'
+ and v0 = 'platform_user:6' and v1 = 'platform_super_admin' and v2 = 'platform'", "rows": 1}
+2026-12-31 16:27:24.061	[35mDEBUG[0m	db/db.go:131	gorm trace	{"sql": "INSERT INTO `sys_casbin_rule` (`ptype`,`v0`,`v1
+`,`v2`,`v3`,`v4`,`v5`) VALUES ('g','merchant_user:5','owner','merchant:5','','',''),('g','platform_user:6','platform_su
+per_admin','platform','','','') ON DUPLICATE KEY UPDATE `id`=`id`", "rows": 2}
+2026-12-31 16:27:24.062	[34mINFO[0m	bootstrap/dependencies.go:121	access log worker started	{"queue_size": 10000, "ba
+tch_size": 100}
+2026-12-31 16:27:24.062	[34mINFO[0m	command/serve.go:64	starting dms-server-api	{"app.name": "dms-server-api", "app.e
+nv": "dev", "app.version": "dev", "http.addr": ":8080", "serve.mode": "all", "database.enabled": true, "redis.enabled":
+ true}
+2026-12-31 16:27:24.062	[34mINFO[0m	observability/swagger.go:35	swagger route registered	{"routes": ["/docs", "/docs/
+*any"], "schema": "/docs/doc.json"}
+2026-12-31 16:27:24.063	[34mINFO[0m	observability/swagger.go:86	swagger split route registered	{"name": "platform", "
+ui": "/docs-split/platform/index.html"}
+2026-12-31 16:27:24.063	[34mINFO[0m	observability/swagger.go:86	swagger split route registered	{"name": "merchant", "
+ui": "/docs-split/merchant/index.html"}
+2026-12-31 16:27:24.063	[34mINFO[0m	observability/swagger.go:86	swagger split route registered	{"name": "device", "ui
+": "/docs-split/device/index.html"}
+2026-12-31 16:27:24.063	[34mINFO[0m	observability/swagger.go:86	swagger split route registered	{"name": "openapi", "u
+i": "/docs-split/openapi/index.html"}
+2026-12-31 16:27:24.063	[34mINFO[0m	bootstrap/routes.go:92	API routes registered	{"mode": "all"}
+2026-12-31 16:27:24.063	[34mINFO[0m	http/server.go:87	http server starting	{"addr": ":8080"}
+2026-12-31 16:27:31.586	[35mDEBUG[0m	db/db.go:131	gorm trace	{"sql": "SELECT * FROM `wm_users` WHERE email = 'admin@d
+ms.local' AND deleted_at = 0 ORDER BY `wm_users`.`id` LIMIT 1", "rows": 1}
+2026-12-31 16:27:31.679	[34mINFO[0m	http/server.go:184	http access	{"request_id": "6e175e24-9f5c-4ef1-8848-74db58948e
+6a", "method": "POST", "path": "/api/platform/v1/auth/login", "query": "", "status": 200, "bytes": 529, "latency": "95.
+8221ms", "ip": "127.0.0.1", "ua": "Mozilla/5.0 (Windows NT; Windows NT 10.0; zh-CN) WindowsPowerShell/5.1.19041.4648"}
+2026-12-31 16:27:31.771	[35mDEBUG[0m	db/db.go:131	gorm trace	{"sql": "SELECT * FROM `wm_users` WHERE id = 6 AND delet
+ed_at = 0 ORDER BY `wm_users`.`id` LIMIT 1", "rows": 1}
+2026-12-31 16:27:31.773	[35mDEBUG[0m	db/db.go:131	gorm trace	{"sql": "SELECT * FROM `sys_menus` WHERE domain_type = '
+platform' AND status = 1 AND visible = 1 ORDER BY sort, id", "rows": 6}
+2026-12-31 16:27:31.776	[35mDEBUG[0m	db/db.go:131	gorm trace	{"sql": "SELECT mp.menu_id AS menu_id, p.code AS code FR
+OM sys_menu_permissions AS mp JOIN sys_permissions AS p ON p.id = mp.permission_id JOIN sys_menus AS m ON m.id = mp.men
+u_id WHERE m.domain_type = 'platform' AND m.status = 1", "rows": 5}
+2026-12-31 16:27:31.776	[34mINFO[0m	http/server.go:184	http access	{"request_id": "b5827fb4-a776-41cd-8f91-b479ca26b4
+1f", "method": "GET", "path": "/api/platform/v1/auth/profile", "query": "", "status": 200, "bytes": 1164, "latency": "7
+.5634ms", "ip": "127.0.0.1", "ua": "Mozilla/5.0 (Windows NT; Windows NT 10.0; zh-CN) WindowsPowerShell/5.1.19041.4648"}
+2026-12-31 16:27:32.068	[35mDEBUG[0m	db/db.go:131	gorm trace	{"sql": "INSERT INTO `sys_api_access_logs` (`request_id`
+,`audience`,`actor_type`,`actor_id`,`merchant_id`,`method`,`url`,`route`,`request_body`,`response`,`request_body_trunca
+ted`,`response_truncated`,`status_code`,`duration_ms`,`client_ip`,`user_agent`,`error_message`,`created_at`) VALUES ('6
+e175e24-9f5c-4ef1-8848-74db58948e6a','platform',NULL,NULL,NULL,'POST','/api/platform/v1/auth/login','/api/platform/v1/a
+uth/login','{\"email\":\"admin@dms.local\",\"password\":\"***\"}','{\"code\":200,\"data\":{\"access_token\":\"***\",\"e
+xpires_in\":7200,\"refresh_token\":\"***\",\"token_type\":\"Bearer\"},\"message\":\"success\"}',false,false,200,95,'127
+.0.0.1','Mozilla/5.0 (Windows NT; Windows NT 10.0; zh-CN) WindowsPowerShell/5.1.19041.4648',NULL,'2026-12-31 16:27:32.0
+67')", "rows": 0}
+2026-12-31 16:27:32.068	[31mERROR[0m	accesslog/writer.go:144	accesslog insert failed	{"count": 1, "error": "Error 114
+6 (42S02): Table 'wm_dms.sys_api_access_logs' doesn't exist"}
+2026-12-31 16:27:37.320	[35mDEBUG[0m	db/db.go:131	gorm trace	{"sql": "SELECT * FROM `wm_users` WHERE email = 'admin@d
+ms.local' AND deleted_at = 0 ORDER BY `wm_users`.`id` LIMIT 1", "rows": 1}
+2026-12-31 16:27:37.429	[34mINFO[0m	http/server.go:184	http access	{"request_id": "7f9b3346-b7e1-492a-984f-39a2bded85
+e2", "method": "POST", "path": "/api/platform/v1/auth/login", "query": "", "status": 200, "bytes": 529, "latency": "112
+.2007ms", "ip": "127.0.0.1", "ua": "Mozilla/5.0 (Windows NT; Windows NT 10.0; zh-CN) WindowsPowerShell/5.1.19041.4648"}
+2026-12-31 16:27:37.517	[35mDEBUG[0m	db/db.go:131	gorm trace	{"sql": "SELECT count(*) FROM `wm_users` WHERE deleted_a
+t = 0", "rows": 1}
+2026-12-31 16:27:37.519	[35mDEBUG[0m	db/db.go:131	gorm trace	{"sql": "SELECT * FROM `wm_users` WHERE deleted_at = 0 O
+RDER BY id DESC LIMIT 10", "rows": 2}
+2026-12-31 16:27:37.520	[34mINFO[0m	http/server.go:184	http access	{"request_id": "b43f848b-485c-4e8c-9b0e-a8d83c7b52
+ed", "method": "GET", "path": "/api/platform/v1/users", "query": "", "status": 200, "bytes": 517, "latency": "2.9506ms"
+, "ip": "127.0.0.1", "ua": "Mozilla/5.0 (Windows NT; Windows NT 10.0; zh-CN) WindowsPowerShell/5.1.19041.4648"}
+2026-12-31 16:27:38.076	[35mDEBUG[0m	db/db.go:131	gorm trace	{"sql": "INSERT INTO `sys_api_access_logs` (`request_id`
+,`audience`,`actor_type`,`actor_id`,`merchant_id`,`method`,`url`,`route`,`request_body`,`response`,`request_body_trunca
+ted`,`response_truncated`,`status_code`,`duration_ms`,`client_ip`,`user_agent`,`error_message`,`created_at`) VALUES ('7
+f9b3346-b7e1-492a-984f-39a2bded85e2','platform',NULL,NULL,NULL,'POST','/api/platform/v1/auth/login','/api/platform/v1/a
+uth/login','{\"email\":\"admin@dms.local\",\"password\":\"***\"}','{\"code\":200,\"data\":{\"access_token\":\"***\",\"e
+xpires_in\":7200,\"refresh_token\":\"***\",\"token_type\":\"Bearer\"},\"message\":\"success\"}',false,false,200,112,'12
+7.0.0.1','Mozilla/5.0 (Windows NT; Windows NT 10.0; zh-CN) WindowsPowerShell/5.1.19041.4648',NULL,'2026-12-31 16:27:38.
+075')", "rows": 0}
+2026-12-31 16:27:38.076	[31mERROR[0m	accesslog/writer.go:144	accesslog insert failed	{"count": 1, "error": "Error 114
+6 (42S02): Table 'wm_dms.sys_api_access_logs' doesn't exist"}
+2026-12-31 16:49:06.708	[34mINFO[0m	http/server.go:184	http access	{"request_id": "7b1105b4-424e-4d26-b57c-fbbd06180a
+41", "method": "POST", "path": "/api/platform/v1/auth/login", "query": "", "status": 400, "bytes": 111, "latency": "632
+.5µs", "ip": "::1", "ua": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.
+0.0.0 Safari/537.36"}
+2026-12-31 16:49:06.833	[35mDEBUG[0m	db/db.go:131	gorm trace	{"sql": "INSERT INTO `sys_api_access_logs` (`request_id`
+,`audience`,`actor_type`,`actor_id`,`merchant_id`,`method`,`url`,`route`,`request_body`,`response`,`request_body_trunca
+ted`,`response_truncated`,`status_code`,`duration_ms`,`client_ip`,`user_agent`,`error_message`,`created_at`) VALUES ('7
+b1105b4-424e-4d26-b57c-fbbd06180a41','platform',NULL,NULL,NULL,'POST','/api/platform/v1/auth/login','/api/platform/v1/a
+uth/login','{\"email\":\"admin\",\"password\":\"***\"}','{\"code\":400,\"message\":\"Key: ''LoginRequest.Email'' Error:
+Field validation for ''Email'' failed on the ''email'' tag\"}',false,false,400,0,'::1','Mozilla/5.0 (Windows NT 10.0; W
+in64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0.0.0 Safari/537.36','Key: ''LoginRequest.Email'' Error:Fi
+eld validation for ''Email'' failed on the ''email'' tag','2026-12-31 16:49:06.832')", "rows": 0}
+2026-12-31 16:49:06.833	[31mERROR[0m	accesslog/writer.go:144	accesslog insert failed	{"count": 1, "error": "Error 114
+6 (42S02): Table 'wm_dms.sys_api_access_logs' doesn't exist"}
+2026-12-31 16:49:36.804	[35mDEBUG[0m	db/db.go:131	gorm trace	{"sql": "SELECT * FROM `wm_users` WHERE email = 'admin@d
+ms.local' AND deleted_at = 0 ORDER BY `wm_users`.`id` LIMIT 1", "rows": 1}
+2026-12-31 16:49:36.897	[34mINFO[0m	http/server.go:184	http access	{"request_id": "c092f899-8a22-4900-bc09-cc6fe316ae
+5b", "method": "POST", "path": "/api/platform/v1/auth/login", "query": "", "status": 200, "bytes": 529, "latency": "94.
+7973ms", "ip": "::1", "ua": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/15
+9.0.0.0 Safari/537.36"}
+2026-12-31 16:49:37.855	[35mDEBUG[0m	db/db.go:131	gorm trace	{"sql": "INSERT INTO `sys_api_access_logs` (`request_id`
+,`audience`,`actor_type`,`actor_id`,`merchant_id`,`method`,`url`,`route`,`request_body`,`response`,`request_body_trunca
+ted`,`response_truncated`,`status_code`,`duration_ms`,`client_ip`,`user_agent`,`error_message`,`created_at`) VALUES ('c
+092f899-8a22-4900-bc09-cc6fe316ae5b','platform',NULL,NULL,NULL,'POST','/api/platform/v1/auth/login','/api/platform/v1/a
+uth/login','{\"email\":\"admin@dms.local\",\"password\":\"***\"}','{\"code\":200,\"data\":{\"access_token\":\"***\",\"e
+xpires_in\":7200,\"refresh_token\":\"***\",\"token_type\":\"Bearer\"},\"message\":\"success\"}',false,false,200,94,'::1
+','Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0.0.0 Safari/537.36',NUL
+L,'2026-12-31 16:49:37.854')", "rows": 0}
+2026-12-31 16:49:37.855	[31mERROR[0m	accesslog/writer.go:144	accesslog insert failed	{"count": 1, "error": "Error 114
+6 (42S02): Table 'wm_dms.sys_api_access_logs' doesn't exist"}
+2026-12-31 16:50:24.972	[35mDEBUG[0m	db/db.go:131	gorm trace	{"sql": "SELECT * FROM `wm_users` WHERE id = 6 AND delet
+ed_at = 0 ORDER BY `wm_users`.`id` LIMIT 1", "rows": 1}
+2026-12-31 16:50:24.975	[35mDEBUG[0m	db/db.go:131	gorm trace	{"sql": "SELECT * FROM `sys_menus` WHERE domain_type = '
+platform' AND status = 1 AND visible = 1 ORDER BY sort, id", "rows": 6}
+2026-12-31 16:50:24.977	[35mDEBUG[0m	db/db.go:131	gorm trace	{"sql": "SELECT mp.menu_id AS menu_id, p.code AS code FR
+OM sys_menu_permissions AS mp JOIN sys_permissions AS p ON p.id = mp.permission_id JOIN sys_menus AS m ON m.id = mp.men
+u_id WHERE m.domain_type = 'platform' AND m.status = 1", "rows": 5}
+2026-12-31 16:50:24.977	[34mINFO[0m	http/server.go:184	http access	{"request_id": "78255981-c654-453d-bdb2-64ca113c7e
+b1", "method": "GET", "path": "/api/platform/v1/auth/profile", "query": "", "status": 200, "bytes": 1164, "latency": "6
+.6099ms", "ip": "::1", "ua": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/1
+59.0.0.0 Safari/537.36"}
+2026-12-31 16:51:02.376	[35mDEBUG[0m	db/db.go:131	gorm trace	{"sql": "SELECT * FROM `sys_roles` WHERE status = 1 AND 
+domain_type = 'platform' ORDER BY domain_type, sort, id", "rows": 5}
+2026-12-31 16:51:02.376	[34mINFO[0m	http/server.go:184	http access	{"request_id": "465f76d6-6c69-4c9a-b127-1a43db7cbb
+71", "method": "GET", "path": "/api/platform/v1/roles", "query": "domain_type=platform", "status": 200, "bytes": 851, "
+latency": "2.8246ms", "ip": "::1", "ua": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gec
+ko) Chrome/159.0.0.0 Safari/537.36"}

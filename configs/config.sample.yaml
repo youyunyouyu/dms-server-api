@@ -79,6 +79,15 @@ jwt:
   # Refresh Token 有效期，默认 168h（7d）。
   refresh_ttl: "168h"
 
+# 权限校验开关（Casbin）
+# enabled 是总闸：false 时不初始化 Casbin，所有权限判定直接放行；
+# enforce_platform / enforce_merchant 只关闭对应端的策略校验。
+# 生产环境必须全部为 true，否则「已登录」等价于「有权限」。
+permission:
+  enabled: true
+  enforce_platform: true
+  enforce_merchant: true
+
 # 设备身份认证配置
 # Challenge-Response 认证中 nonce 的 Redis 有效期，以及设备专用 JWT 的有效期。
 device_auth:

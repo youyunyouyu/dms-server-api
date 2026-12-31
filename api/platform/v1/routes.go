@@ -18,7 +18,8 @@ import (
 	"go.uber.org/zap"
 	"gorm.io/gorm"
 
-	"dms-server-api/api/platform/v1/device-activation-codes"
+	auths "dms-server-api/api/platform/v1/auth"
+	deviceactivationcodes "dms-server-api/api/platform/v1/device-activation-codes"
 	"dms-server-api/api/platform/v1/devices"
 	"dms-server-api/api/platform/v1/merchants"
 	"dms-server-api/api/platform/v1/roles"
@@ -27,6 +28,7 @@ import (
 	"dms-server-api/internal/auth"
 	"dms-server-api/internal/config"
 	"dms-server-api/internal/db"
+	"dms-server-api/internal/middleware"
 	"dms-server-api/internal/permission"
 	goredis "dms-server-api/internal/redis"
 )
@@ -55,13 +57,13 @@ func RegisterRoutes(
 	// 1. 认证模块 —— 平台端认证中间件尚未开启（需业务方确认），路由保持未挂载。
 	//    权限系统已就绪：启用时取消下一行注释，并恢复下方 protected 组的 Authenticate，
 	//    平台端 /auth/profile 与 /roles 才能被实际使用。
-	// auth.RegisterRoutes(platformGroup, jwt, gormDB, permissions)
+	auths.RegisterRoutes(platformGroup, jwt, gormDB, permissions)
 
 	// 2. 受保护的业务模块 —— 同一路径前缀但挂 platform-api 认证中间件
 	protected := platformGroup.Group("")
 
 	//TODO 临时注释，后续再开启（启用时改用 authmw.PlatformAuth(jwt)）
-	//protected.Use(middleware.Authenticate(jwt, auth.AudiencePlatform))
+	protected.Use(middleware.Authenticate(jwt, auth.AudiencePlatform))
 
 	system.RegisterRoutes(protected, database, "")
 	users.RegisterRoutes(protected, gormDB, permissions)
