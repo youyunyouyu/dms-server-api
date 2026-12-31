@@ -231,7 +231,9 @@ func newRouteSite(
 		site.Problem = "路由路径不是字符串字面量，无法静态校验"
 	}
 
-	site.Recv, site.Handler, site.Problem = resolveHandler(call.Args[1], idx, vars, site.Problem)
+	// gin 路由签名为 (path[, middleware...], handler)，Handler 永远是最后一个实参，
+	// 允许在 handler 前插入权限等中间件。
+	site.Recv, site.Handler, site.Problem = resolveHandler(call.Args[len(call.Args)-1], idx, vars, site.Problem)
 	return site, true
 }
 

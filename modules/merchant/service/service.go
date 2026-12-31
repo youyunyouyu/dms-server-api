@@ -147,14 +147,15 @@ func (s *Service) CreateMerchant(ctx context.Context, req model.CreateMerchantRe
 			return fmt.Errorf("create merchant: %w", err)
 		}
 
-		// 店主：type=merchant、merchant_id 指向新商户，商户端登录据此解析
+		// 店主：type=merchant、merchant_id 指向新商户，商户端登录据此解析；
+		// role 必须是 sys_roles.code（商户负责人）。
 		resp, err := userservice.New(userrepo.New(tx)).CreateUser(ctx, usermodel.CreateUserRequest{
 			Name:       ownerName,
 			Email:      req.ContactEmail,
 			Phone:      req.ContactPhone,
 			Password:   req.Password,
 			Type:       usermodel.UserTypeMerchant,
-			Role:       "owner",
+			Role:       "merchant_owner",
 			MerchantID: m.ID,
 			Status:     usermodel.UserStatusActive,
 		})

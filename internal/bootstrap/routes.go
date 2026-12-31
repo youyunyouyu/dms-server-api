@@ -52,19 +52,19 @@ func RegisterRoutes(deps *Dependencies, mode string) {
 
 	switch mode {
 	case "platform":
-		platformv1.RegisterRoutes(engine, deps.DB, deps.JWT, deps.Redis, deps.Logger, deps.Cfg.DeviceAuth)
+		platformv1.RegisterRoutes(engine, deps.DB, deps.JWT, deps.Redis, deps.Logger, deps.Cfg.DeviceAuth, deps.Permissions)
 	case "merchant":
-		merchantv1.RegisterRoutes(engine, deps.DB, deps.JWT, integrationSvc)
+		merchantv1.RegisterRoutes(engine, deps.DB, deps.JWT, integrationSvc, deps.Permissions)
 	case "device":
 		devicev1.RegisterRoutes(engine, deps.DB, deps.JWT, deps.Redis, deps.Logger, deps.Cfg.DeviceAuth)
 	case "openapi":
 		openapi.RegisterRoutes(engine, deps.JWT)
 	case "backend":
-		platformv1.RegisterRoutes(engine, deps.DB, deps.JWT, deps.Redis, deps.Logger, deps.Cfg.DeviceAuth)
-		merchantv1.RegisterRoutes(engine, deps.DB, deps.JWT, integrationSvc)
+		platformv1.RegisterRoutes(engine, deps.DB, deps.JWT, deps.Redis, deps.Logger, deps.Cfg.DeviceAuth, deps.Permissions)
+		merchantv1.RegisterRoutes(engine, deps.DB, deps.JWT, integrationSvc, deps.Permissions)
 	default: // "all" 或未知值
-		platformv1.RegisterRoutes(engine, deps.DB, deps.JWT, deps.Redis, deps.Logger, deps.Cfg.DeviceAuth)
-		merchantv1.RegisterRoutes(engine, deps.DB, deps.JWT, integrationSvc)
+		platformv1.RegisterRoutes(engine, deps.DB, deps.JWT, deps.Redis, deps.Logger, deps.Cfg.DeviceAuth, deps.Permissions)
+		merchantv1.RegisterRoutes(engine, deps.DB, deps.JWT, integrationSvc, deps.Permissions)
 		devicev1.RegisterRoutes(engine, deps.DB, deps.JWT, deps.Redis, deps.Logger, deps.Cfg.DeviceAuth)
 		openapi.RegisterRoutes(engine, deps.JWT)
 	}

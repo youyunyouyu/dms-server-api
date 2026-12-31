@@ -11,6 +11,7 @@ package merchants
 import (
 	"github.com/gin-gonic/gin"
 
+	"dms-server-api/internal/permission"
 	"dms-server-api/modules/merchant/model"
 	"dms-server-api/modules/merchant/service"
 	"dms-server-api/pkg/ginx"
@@ -19,10 +20,11 @@ import (
 // Handler 封装商户管理的 HTTP Handler。
 type Handler struct {
 	svc *service.Service
+	az  *permission.Authorizer
 }
 
-// New 通过构造函数注入 Service。
-func New(svc *service.Service) *Handler { return &Handler{svc: svc} }
+// New 通过构造函数注入 Service 与授权入口（创建商户后重建店主账号的 g 策略）。
+func New(svc *service.Service, az *permission.Authorizer) *Handler { return &Handler{svc: svc, az: az} }
 
 // Create 处理 POST /api/platform/v1/merchants。
 //
@@ -45,6 +47,9 @@ func (h *Handler) Create(c *gin.Context) {
 	}
 
 	m, err := h.svc.CreateMerchant(ctx.Request.Context(), req)
+	if err == nil && m != nil {
+		err = h.az.RebuildSubject(ctx.Request.Context(), m.UserID)
+	}
 	h.respond(ctx, m, err)
 }
 

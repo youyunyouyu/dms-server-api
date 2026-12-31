@@ -19,7 +19,7 @@ func setupHandlerTest(t *testing.T, repo *repository.Repository) (*gin.Engine, *
 	t.Helper()
 	gin.SetMode(gin.TestMode)
 	svc := service.New(repo)
-	h := New(svc)
+	h := New(svc, nil)
 	r := gin.New()
 	return r, h
 }

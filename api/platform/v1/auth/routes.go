@@ -11,6 +11,7 @@ import (
 
 	"dms-server-api/internal/auth"
 	"dms-server-api/internal/middleware"
+	"dms-server-api/internal/permission"
 	"dms-server-api/modules/identity/service"
 	userrepo "dms-server-api/modules/user/repository"
 )
@@ -21,15 +22,16 @@ import (
 //	POST /auth/refresh   ← 免认证
 //	POST /auth/logout    ← platform-api 认证
 //	GET  /auth/me        ← platform-api 认证
+//	GET  /auth/profile   ← platform-api 认证（返回 role / permissions / menus）
 //
 // db 为 nil 时 repo 也为 nil，Service 各方法返回 ErrServiceUnavailable，不 panic。
-func RegisterRoutes(parent *gin.RouterGroup, jwt *auth.Manager, db *gorm.DB) {
+func RegisterRoutes(parent *gin.RouterGroup, jwt *auth.Manager, db *gorm.DB, az *permission.Authorizer) {
 	var repo *userrepo.Repository
 	if db != nil {
 		repo = userrepo.New(db)
 	}
 	svc := service.New(jwt, repo)
-	h := New(svc, auth.AudiencePlatform)
+	h := New(svc, auth.AudiencePlatform, az)
 
 	authGroup := parent.Group("/auth")
 
@@ -41,4 +43,5 @@ func RegisterRoutes(parent *gin.RouterGroup, jwt *auth.Manager, db *gorm.DB) {
 	authGroup.Use(middleware.Authenticate(jwt, auth.AudiencePlatform))
 	authGroup.POST("/logout", h.Logout)
 	authGroup.GET("/me", h.Me)
+	authGroup.GET("/profile", h.Profile)
 }

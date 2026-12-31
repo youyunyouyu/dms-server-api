@@ -21,11 +21,13 @@ import (
 	"dms-server-api/api/platform/v1/device-activation-codes"
 	"dms-server-api/api/platform/v1/devices"
 	"dms-server-api/api/platform/v1/merchants"
+	"dms-server-api/api/platform/v1/roles"
 	"dms-server-api/api/platform/v1/system"
 	"dms-server-api/api/platform/v1/users"
 	"dms-server-api/internal/auth"
 	"dms-server-api/internal/config"
 	"dms-server-api/internal/db"
+	"dms-server-api/internal/permission"
 	goredis "dms-server-api/internal/redis"
 )
 
@@ -37,16 +39,17 @@ func RegisterRoutes(
 	redisClient *goredis.Client,
 	logger *zap.Logger,
 	deviceAuth config.DeviceAuthOptions,
+	permissions *permission.Authorizer,
 ) {
 	gormDB := safeGormDB(database)
 
 	// Platform API 顶层 group
 	platformGroup := engine.Group("/api/platform/v1")
 
-	// 1. 认证模块 —— 当前刻意未挂载（TODO: 后续再开启）。
-	//    启用时改为调用 auth.RegisterRoutes(platformGroup, jwt, gormDB)，
-	//    并恢复下方 Authenticate 中间件；未挂载状态会被 make api-check 列入清单。
-	// auth.RegisterRoutes(platformGroup, jwt, gormDB)
+	// 1. 认证模块 —— 平台端认证中间件尚未开启（需业务方确认），路由保持未挂载。
+	//    权限系统已就绪：启用时取消下一行注释，并恢复下方 protected 组的 Authenticate，
+	//    平台端 /auth/profile 与 /roles 才能被实际使用。
+	// auth.RegisterRoutes(platformGroup, jwt, gormDB, permissions)
 
 	// 2. 受保护的业务模块 —— 同一路径前缀但挂 platform-api 认证中间件
 	protected := platformGroup.Group("")
@@ -55,8 +58,9 @@ func RegisterRoutes(
 	//protected.Use(middleware.Authenticate(jwt, auth.AudiencePlatform))
 
 	system.RegisterRoutes(protected, database, "")
-	users.RegisterRoutes(protected, gormDB)
-	merchants.RegisterRoutes(protected, gormDB)
+	users.RegisterRoutes(protected, gormDB, permissions)
+	merchants.RegisterRoutes(protected, gormDB, permissions)
+	roles.RegisterRoutes(protected, permissions)
 	devices.RegisterRoutes(protected, gormDB, logger)
 	deviceactivationcodes.RegisterRoutes(protected, gormDB, logger)
 }

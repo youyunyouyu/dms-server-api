@@ -6,6 +6,7 @@ import (
 
 	"dms-server-api/internal/auth"
 	"dms-server-api/internal/middleware"
+	"dms-server-api/internal/permission"
 	"dms-server-api/modules/identity/service"
 	merchantrepo "dms-server-api/modules/merchant/repository"
 	merchantsvc "dms-server-api/modules/merchant/service"
@@ -18,9 +19,10 @@ import (
 //	POST /auth/refresh   ← 免认证
 //	POST /auth/logout    ← merchant-api 认证
 //	GET  /auth/me        ← merchant-api 认证
+//	GET  /auth/profile   ← merchant-api 认证（返回 role / permissions / menus）
 //
 // db 为 nil 时 repo / resolver 也为 nil，Service 各方法返回 ErrServiceUnavailable，不 panic。
-func RegisterRoutes(parent *gin.RouterGroup, jwt *auth.Manager, db *gorm.DB) {
+func RegisterRoutes(parent *gin.RouterGroup, jwt *auth.Manager, db *gorm.DB, az *permission.Authorizer) {
 	var repo *userrepo.Repository
 	var resolver service.MerchantResolver
 	if db != nil {
@@ -29,7 +31,7 @@ func RegisterRoutes(parent *gin.RouterGroup, jwt *auth.Manager, db *gorm.DB) {
 		resolver = merchantsvc.New(mrepo) // merchant.Service 本身就是 MerchantResolver
 	}
 	svc := service.NewMerchant(jwt, repo, resolver)
-	h := New(svc, auth.AudienceMerchant)
+	h := New(svc, auth.AudienceMerchant, az)
 
 	authGroup := parent.Group("/auth")
 
@@ -41,4 +43,5 @@ func RegisterRoutes(parent *gin.RouterGroup, jwt *auth.Manager, db *gorm.DB) {
 	authGroup.Use(middleware.Authenticate(jwt, auth.AudienceMerchant))
 	authGroup.POST("/logout", h.Logout)
 	authGroup.GET("/me", h.Me)
+	authGroup.GET("/profile", h.Profile)
 }

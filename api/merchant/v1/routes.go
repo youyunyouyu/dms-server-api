@@ -31,6 +31,7 @@ import (
 	"dms-server-api/internal/db"
 	"dms-server-api/internal/middleware"
 	authmw "dms-server-api/internal/middleware/auth"
+	"dms-server-api/internal/permission"
 	integrationsvc "dms-server-api/modules/integration/service"
 )
 
@@ -42,6 +43,7 @@ import (
 //	/api/merchant/v1/auth/refresh    ← 免认证
 //	/api/merchant/v1/auth/logout     ← merchant-api 认证
 //	/api/merchant/v1/auth/me         ← merchant-api 认证
+//	/api/merchant/v1/auth/profile    ← merchant-api 认证（role / permissions / menus）
 //	/api/merchant/v1/profile         ← merchant-api 认证 + MerchantContext
 //	/api/merchant/v1/shops           ← merchant-api 认证 + MerchantContext
 //	/api/merchant/v1/integration-accounts ← merchant-api 认证 + MerchantContext
@@ -51,25 +53,26 @@ import (
 //  1. Authenticate 检查 Token Audience = "merchant-api"（四端隔离）
 //  2. MerchantContext 从 Token.MerchantID 提取写入 context
 //  3. Repository 层强制 WHERE merchant_id = ?（数据隔离双保险）
-func RegisterRoutes(engine *gin.Engine, database *db.DB, jwt *auth.Manager, integrationSvc *integrationsvc.Service) {
+func RegisterRoutes(engine *gin.Engine, database *db.DB, jwt *auth.Manager, integrationSvc *integrationsvc.Service, permissions *permission.Authorizer) {
 	gormDB := safeGormDB(database)
 
 	// Merchant API 顶层 group
 	merchantGroup := engine.Group("/api/merchant/v1")
 
-	// 1. 认证模块 —— 内部自己拆分免认证路由（login/refresh）和受保护路由（me/logout），
+	// 1. 认证模块 —— 内部自己拆分免认证路由（login/refresh）和受保护路由（me/logout/profile），
 	//    并注入 MerchantResolver（登录时把 merchant_id 写入 Token）
-	authapi.RegisterRoutes(merchantGroup, jwt, gormDB)
+	authapi.RegisterRoutes(merchantGroup, jwt, gormDB, permissions)
 
 	// 2. 受保护路由 —— Authenticate + MerchantContext
 	protected := merchantGroup.Group("")
 	protected.Use(authmw.MerchantAuth(jwt))
 	protected.Use(middleware.MerchantContext())
 
-	profile.RegisterRoutes(protected, gormDB)
-	shops.RegisterRoutes(protected, gormDB)
-	integrationaccounts.RegisterRoutes(protected, integrationSvc)
-	devices.RegisterRoutes(protected, integrationSvc)
+	// 3. 业务路由 —— 逐接口挂 Casbin 权限校验（见各模块 routes.go）
+	profile.RegisterRoutes(protected, gormDB, permissions)
+	shops.RegisterRoutes(protected, gormDB, permissions)
+	integrationaccounts.RegisterRoutes(protected, integrationSvc, permissions)
+	devices.RegisterRoutes(protected, integrationSvc, permissions)
 }
 
 // safeGormDB 从 *db.DB 中提取 *gorm.DB，nil 安全。

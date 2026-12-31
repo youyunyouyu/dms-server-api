@@ -52,7 +52,7 @@ func TestCreateMerchantCreatesOwnerUser(t *testing.T) {
 	if err := db.Where("id = ?", resp.UserID).First(&user).Error; err != nil {
 		t.Fatalf("find owner user: %v", err)
 	}
-	if user.Type != usermodel.UserTypeMerchant || user.Role != "owner" {
+	if user.Type != usermodel.UserTypeMerchant || user.Role != "merchant_owner" {
 		t.Errorf("owner type/role = %q/%q, want merchant/owner", user.Type, user.Role)
 	}
 	if user.MerchantID != resp.ID {

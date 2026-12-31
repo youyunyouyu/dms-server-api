@@ -21,6 +21,7 @@ var wantMerchantRoutes = []string{
 	"POST /api/merchant/v1/auth/refresh",
 	"POST /api/merchant/v1/auth/logout",
 	"GET /api/merchant/v1/auth/me",
+	"GET /api/merchant/v1/auth/profile",
 
 	// modules/merchant —— self-service profile
 	// 注：/members 已随 sys_merchant_members（真实库不存在）一并移除，
@@ -64,7 +65,7 @@ func TestRegisterRoutesMatchesLegacyMerchantRouteSet(t *testing.T) {
 	engine := gin.New()
 	jwtMgr := auth.NewManager("test-secret", "test", time.Hour, time.Hour)
 
-	RegisterRoutes(engine, nil, jwtMgr, nil)
+	RegisterRoutes(engine, nil, jwtMgr, nil, nil)
 
 	assertRouteSet(t, engine, wantMerchantRoutes)
 }

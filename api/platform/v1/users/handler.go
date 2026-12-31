@@ -9,8 +9,11 @@
 package users
 
 import (
+	"strconv"
+
 	"github.com/gin-gonic/gin"
 
+	"dms-server-api/internal/permission"
 	"dms-server-api/modules/user/model"
 	"dms-server-api/modules/user/service"
 	"dms-server-api/pkg/ginx"
@@ -19,11 +22,12 @@ import (
 // Handler 封装 user 模块的所有 HTTP 路由处理函数。
 type Handler struct {
 	svc *service.Service
+	az  *permission.Authorizer
 }
 
-// New 通过构造函数注入 Service。
-func New(svc *service.Service) *Handler {
-	return &Handler{svc: svc}
+// New 通过构造函数注入 Service 与授权入口（用于角色变更后重建 g 策略）。
+func New(svc *service.Service, az *permission.Authorizer) *Handler {
+	return &Handler{svc: svc, az: az}
 }
 
 // Create 处理 POST /api/platform/v1/users。
@@ -47,6 +51,9 @@ func (h *Handler) Create(c *gin.Context) {
 	}
 
 	resp, err := h.svc.CreateUser(ctx.Request.Context(), req)
+	if err == nil && resp != nil {
+		err = h.az.RebuildSubject(ctx.Request.Context(), uint64(resp.ID))
+	}
 	h.respond(ctx, resp, err)
 }
 
@@ -107,6 +114,9 @@ func (h *Handler) Update(c *gin.Context) {
 	}
 
 	user, err := h.svc.UpdateUserByIDStr(ctx.Request.Context(), ctx.Param("id"), req)
+	if err == nil && user != nil {
+		err = h.az.RebuildSubject(ctx.Request.Context(), uint64(user.ID))
+	}
 	h.respond(ctx, user, err)
 }
 
@@ -123,5 +133,10 @@ func (h *Handler) Update(c *gin.Context) {
 func (h *Handler) Delete(c *gin.Context) {
 	ctx := ginx.Wrap(c)
 	err := h.svc.DeleteUserByIDStr(ctx.Request.Context(), ctx.Param("id"))
+	if err == nil {
+		if id, parseErr := strconv.ParseUint(ctx.Param("id"), 10, 64); parseErr == nil {
+			err = h.az.RebuildSubject(ctx.Request.Context(), id)
+		}
+	}
 	h.respond(ctx, nil, err)
 }

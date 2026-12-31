@@ -21,19 +21,21 @@ import (
 	"dms-server-api/internal/http"
 	"dms-server-api/internal/logger"
 	"dms-server-api/internal/observability"
+	"dms-server-api/internal/permission"
 	goredis "dms-server-api/internal/redis"
 )
 
 // Dependencies 聚合启动阶段构造的所有基础设施组件。
 // command 层通过 NewDependencies 构造，通过 CloseAll 按反向顺序关闭。
 type Dependencies struct {
-	Cfg    *config.Config
-	Logger *zap.Logger
-	DB     *db.DB          // nil 表示 DB disabled
-	Redis  *goredis.Client // nil 表示 Redis disabled
-	Server *http.Server
-	TP     *sdktrace.TracerProvider // nil 表示 Tracing disabled
-	JWT    *auth.Manager            // JWT 签发/验证，四端共享同一 Manager，Audience 隔离
+	Cfg         *config.Config
+	Logger      *zap.Logger
+	DB          *db.DB          // nil 表示 DB disabled
+	Redis       *goredis.Client // nil 表示 Redis disabled
+	Server      *http.Server
+	TP          *sdktrace.TracerProvider // nil 表示 Tracing disabled
+	JWT         *auth.Manager            // JWT 签发/验证，四端共享同一 Manager，Audience 隔离
+	Permissions *permission.Authorizer   // Casbin 授权入口，DB disabled 时内部禁用（所有判定拒绝）
 }
 
 // NewDependencies 按顺序初始化所有基础设施组件。
@@ -76,10 +78,29 @@ func NewDependencies(cfg *config.Config) (*Dependencies, error) {
 		deps.Redis = redisClient
 	}
 
-	// 4. HTTP Server
+	// 4. 权限引擎（Casbin）。DB disabled 时内部禁用，所有权限判定返回拒绝。
+	permissions, errPerm := permission.NewAuthorizer(deps.GormDB())
+	if errPerm != nil {
+		if deps.DB != nil {
+			_ = deps.DB.Close()
+		}
+		logger.Sync(log)
+		return nil, errPerm
+	}
+	deps.Permissions = permissions
+
+	// g 策略由 wm_users.role 派生，启动时全量重建。
+	// 失败不阻断启动（权限判定仍然 fail closed），但必须显式记录。
+	if deps.DB != nil {
+		if errSync := permissions.SyncFromUsers(context.Background()); errSync != nil {
+			log.Error("sync casbin grouping policy failed", zap.Error(errSync))
+		}
+	}
+
+	// 5. HTTP Server
 	deps.Server = http.New(cfg.HTTP, log, deps.DB, deps.Redis)
 
-	// 5. Observability（独立开关）
+	// 6. Observability（独立开关）
 	if cfg.Observability.Prometheus.Enabled {
 		reg := observability.NewPrometheusRegistry()
 		deps.Server.Engine().Use(observability.MetricsMiddleware(reg))

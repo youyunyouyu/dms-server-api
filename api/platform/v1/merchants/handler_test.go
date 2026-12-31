@@ -20,7 +20,7 @@ import (
 func setupHandlerTest(t *testing.T, repo *repository.Repository) (*gin.Engine, *Handler) {
 	t.Helper()
 	gin.SetMode(gin.TestMode)
-	return gin.New(), New(service.New(repo))
+	return gin.New(), New(service.New(repo), nil)
 }
 
 // TestCreateMerchantReturnsInitialPassword 走完整 HTTP 链路，确认响应 data 里带 initial_password。
@@ -35,7 +35,7 @@ func TestCreateMerchantReturnsInitialPassword(t *testing.T) {
 
 	gin.SetMode(gin.TestMode)
 	r := gin.New()
-	RegisterRoutes(r.Group("/api/platform/v1"), db)
+	RegisterRoutes(r.Group("/api/platform/v1"), db, nil)
 
 	body := `{"name":"Acme","contact_name":"Owner","contact_phone":"13800000000","contact_email":"owner@example.com"}`
 	req, _ := http.NewRequest("POST", "/api/platform/v1/merchants", bytes.NewBufferString(body))

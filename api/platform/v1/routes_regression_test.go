@@ -57,6 +57,10 @@ var wantPlatformRoutes = []string{
 	"GET /api/platform/v1/devices/:id/fingerprints",
 	"POST /api/platform/v1/devices/:id/disable",
 	"POST /api/platform/v1/devices/:id/enable",
+
+	// 菜单权限系统 —— 固定角色只读查询
+	"GET /api/platform/v1/roles",
+	"GET /api/platform/v1/roles/:id",
 }
 
 // TestRegisterRoutesMatchesLegacyPlatformRouteSet 断言 Platform API 的路由集合
@@ -69,7 +73,7 @@ func TestRegisterRoutesMatchesLegacyPlatformRouteSet(t *testing.T) {
 	RegisterRoutes(engine, nil, jwtMgr, nil, nil, config.DeviceAuthOptions{
 		ChallengeTTL: time.Minute,
 		TokenTTL:     time.Hour,
-	})
+	}, nil)
 
 	assertRouteSet(t, engine, wantPlatformRoutes)
 }

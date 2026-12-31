@@ -15,6 +15,7 @@ import (
 	"github.com/gin-gonic/gin"
 
 	internalauth "dms-server-api/internal/auth"
+	"dms-server-api/internal/permission"
 	identitymodel "dms-server-api/modules/identity/model"
 	"dms-server-api/modules/identity/service"
 	"dms-server-api/pkg/ginx"
@@ -24,11 +25,12 @@ import (
 type Handler struct {
 	svc      *service.Service
 	audience string
+	az       *permission.Authorizer
 }
 
 // New 构造 Handler，audience 为本端签发 Token 的 aud claim。
-func New(svc *service.Service, audience string) *Handler {
-	return &Handler{svc: svc, audience: audience}
+func New(svc *service.Service, audience string, az *permission.Authorizer) *Handler {
+	return &Handler{svc: svc, audience: audience, az: az}
 }
 
 // Login 处理 POST /auth/login。
