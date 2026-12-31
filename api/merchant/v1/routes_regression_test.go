@@ -65,7 +65,7 @@ func TestRegisterRoutesMatchesLegacyMerchantRouteSet(t *testing.T) {
 	engine := gin.New()
 	jwtMgr := auth.NewManager("test-secret", "test", time.Hour, time.Hour)
 
-	RegisterRoutes(engine, nil, jwtMgr, nil, nil)
+	RegisterRoutes(engine, nil, jwtMgr, nil, nil, nil)
 
 	assertRouteSet(t, engine, wantMerchantRoutes)
 }

@@ -41,11 +41,16 @@ import (
 //	/open/v1/devices/:id/commands ← open-api 认证 + scope:commands:send
 //	/open/v1/orders               ← open-api 认证 + scope:orders:read
 //	/open/v1/orders/:id           ← open-api 认证 + scope:orders:read
-func RegisterRoutes(engine *gin.Engine, jwt *auth.Manager) {
+//
+// accessMW 为访问日志中间件（由 bootstrap 按 audience=open 构造），nil 表示不启用。
+func RegisterRoutes(engine *gin.Engine, jwt *auth.Manager, accessMW gin.HandlerFunc) {
 	// OAuth2 token 端点独立于版本号，注册在 engine 根组上
-	oauth.RegisterRoutes(engine, jwt)
+	oauth.RegisterRoutes(engine, jwt, accessMW)
 
 	g := engine.Group("/open/v1")
+	if accessMW != nil {
+		g.Use(accessMW)
+	}
 	g.Use(authmw.OpenAPIAuth(jwt))
 
 	// 各业务模块自行注册路由与 scope 中间件（目录规范：routes.go + handler.go）

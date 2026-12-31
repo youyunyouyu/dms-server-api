@@ -11,9 +11,13 @@ import (
 //
 // OAuth2 token 端点独立于版本号（文档 §8.1），因此本模块的路由前缀
 // /open/oauth 直接挂在 engine 上，而不是挂在 /open/v1 分组下。
-func RegisterRoutes(root *gin.Engine, jwt *auth.Manager) {
+// accessMW 为访问日志中间件（audience=open），nil 表示不启用。
+func RegisterRoutes(root *gin.Engine, jwt *auth.Manager, accessMW gin.HandlerFunc) {
 	h := New(service.New(jwt))
 
 	g := root.Group("/open/oauth")
+	if accessMW != nil {
+		g.Use(accessMW)
+	}
 	g.POST("/token", h.Token)
 }

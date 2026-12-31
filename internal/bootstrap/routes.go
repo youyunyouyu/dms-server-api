@@ -28,6 +28,7 @@ import (
 	merchantv1 "dms-server-api/api/merchant/v1"
 	openapi "dms-server-api/api/openapi/v1"
 	platformv1 "dms-server-api/api/platform/v1"
+	"dms-server-api/internal/accesslog"
 	"dms-server-api/internal/observability"
 	identityrepo "dms-server-api/modules/deviceidentity/repository"
 	integrationrepo "dms-server-api/modules/integration/repository"
@@ -52,21 +53,21 @@ func RegisterRoutes(deps *Dependencies, mode string) {
 
 	switch mode {
 	case "platform":
-		platformv1.RegisterRoutes(engine, deps.DB, deps.JWT, deps.Redis, deps.Logger, deps.Cfg.DeviceAuth, deps.Permissions)
+		platformv1.RegisterRoutes(engine, deps.DB, deps.JWT, deps.Redis, deps.Logger, deps.Cfg.DeviceAuth, deps.Permissions, deps.accessLogMiddleware(accesslog.AudiencePlatform))
 	case "merchant":
-		merchantv1.RegisterRoutes(engine, deps.DB, deps.JWT, integrationSvc, deps.Permissions)
+		merchantv1.RegisterRoutes(engine, deps.DB, deps.JWT, integrationSvc, deps.Permissions, deps.accessLogMiddleware(accesslog.AudienceMerchant))
 	case "device":
-		devicev1.RegisterRoutes(engine, deps.DB, deps.JWT, deps.Redis, deps.Logger, deps.Cfg.DeviceAuth)
+		devicev1.RegisterRoutes(engine, deps.DB, deps.JWT, deps.Redis, deps.Logger, deps.Cfg.DeviceAuth, deps.accessLogMiddleware(accesslog.AudienceDevice))
 	case "openapi":
-		openapi.RegisterRoutes(engine, deps.JWT)
+		openapi.RegisterRoutes(engine, deps.JWT, deps.accessLogMiddleware(accesslog.AudienceOpen))
 	case "backend":
-		platformv1.RegisterRoutes(engine, deps.DB, deps.JWT, deps.Redis, deps.Logger, deps.Cfg.DeviceAuth, deps.Permissions)
-		merchantv1.RegisterRoutes(engine, deps.DB, deps.JWT, integrationSvc, deps.Permissions)
+		platformv1.RegisterRoutes(engine, deps.DB, deps.JWT, deps.Redis, deps.Logger, deps.Cfg.DeviceAuth, deps.Permissions, deps.accessLogMiddleware(accesslog.AudiencePlatform))
+		merchantv1.RegisterRoutes(engine, deps.DB, deps.JWT, integrationSvc, deps.Permissions, deps.accessLogMiddleware(accesslog.AudienceMerchant))
 	default: // "all" 或未知值
-		platformv1.RegisterRoutes(engine, deps.DB, deps.JWT, deps.Redis, deps.Logger, deps.Cfg.DeviceAuth, deps.Permissions)
-		merchantv1.RegisterRoutes(engine, deps.DB, deps.JWT, integrationSvc, deps.Permissions)
-		devicev1.RegisterRoutes(engine, deps.DB, deps.JWT, deps.Redis, deps.Logger, deps.Cfg.DeviceAuth)
-		openapi.RegisterRoutes(engine, deps.JWT)
+		platformv1.RegisterRoutes(engine, deps.DB, deps.JWT, deps.Redis, deps.Logger, deps.Cfg.DeviceAuth, deps.Permissions, deps.accessLogMiddleware(accesslog.AudiencePlatform))
+		merchantv1.RegisterRoutes(engine, deps.DB, deps.JWT, integrationSvc, deps.Permissions, deps.accessLogMiddleware(accesslog.AudienceMerchant))
+		devicev1.RegisterRoutes(engine, deps.DB, deps.JWT, deps.Redis, deps.Logger, deps.Cfg.DeviceAuth, deps.accessLogMiddleware(accesslog.AudienceDevice))
+		openapi.RegisterRoutes(engine, deps.JWT, deps.accessLogMiddleware(accesslog.AudienceOpen))
 	}
 
 	// 第三方回调由厂商直连后端，只在包含 Merchant/Platform 的部署模式注册

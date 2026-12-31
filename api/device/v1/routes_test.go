@@ -19,7 +19,7 @@ func TestRegisterRoutesRegistersDeviceIdentityEndpoints(t *testing.T) {
 	RegisterRoutes(engine, nil, jwtMgr, nil, nil, config.DeviceAuthOptions{
 		ChallengeTTL: time.Minute,
 		TokenTTL:     time.Hour,
-	})
+	}, nil)
 
 	want := map[string]bool{
 		"POST /api/device/v1/enroll":         false,

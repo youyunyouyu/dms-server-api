@@ -84,6 +84,48 @@ http:
 	}
 }
 
+func TestLoadAccessLogDefaults(t *testing.T) {
+	path := tempConfigFile(t, `
+http:
+  addr: ":1234"
+`)
+
+	cfg, err := Load(path)
+	if err != nil {
+		t.Fatalf("Load() error = %v", err)
+	}
+
+	if !cfg.AccessLog.Enabled {
+		t.Error("default access_log.enabled should be true")
+	}
+	if cfg.AccessLog.QueueSize != 10000 || cfg.AccessLog.BatchSize != 100 {
+		t.Errorf("unexpected queue/batch default: %+v", cfg.AccessLog)
+	}
+	if cfg.AccessLog.FlushInterval.String() != "1s" {
+		t.Errorf("FlushInterval = %v, want 1s", cfg.AccessLog.FlushInterval)
+	}
+	if cfg.AccessLog.MaxRequestBodySize != 65536 || cfg.AccessLog.MaxResponseBodySize != 65536 {
+		t.Errorf("unexpected body size default: %+v", cfg.AccessLog)
+	}
+	if cfg.AccessLog.ShutdownTimeout.String() != "10s" {
+		t.Errorf("ShutdownTimeout = %v, want 10s", cfg.AccessLog.ShutdownTimeout)
+	}
+}
+
+func TestValidateAccessLogInvalid(t *testing.T) {
+	path := tempConfigFile(t, `
+http:
+  addr: ":1234"
+access_log:
+  enabled: true
+  batch_size: 0
+`)
+
+	if _, err := Load(path); err == nil {
+		t.Fatal("expected validation error for zero batch_size")
+	}
+}
+
 func TestLoadEnvOverride(t *testing.T) {
 	// 设置环境变量，让它覆盖 yaml 中的值
 	t.Setenv("APP_HTTP_ADDR", ":9090")

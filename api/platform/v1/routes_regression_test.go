@@ -73,7 +73,7 @@ func TestRegisterRoutesMatchesLegacyPlatformRouteSet(t *testing.T) {
 	RegisterRoutes(engine, nil, jwtMgr, nil, nil, config.DeviceAuthOptions{
 		ChallengeTTL: time.Minute,
 		TokenTTL:     time.Hour,
-	}, nil)
+	}, nil, nil)
 
 	assertRouteSet(t, engine, wantPlatformRoutes)
 }

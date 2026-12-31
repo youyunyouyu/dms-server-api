@@ -44,6 +44,7 @@ import (
 )
 
 // RegisterRoutes 将 Device API v1 路由注册到 engine 上。
+// accessMW 为访问日志中间件（由 bootstrap 按 audience=device 构造），nil 表示不启用。
 func RegisterRoutes(
 	engine *gin.Engine,
 	database *db.DB,
@@ -51,11 +52,15 @@ func RegisterRoutes(
 	redisClient *goredis.Client,
 	logger *zap.Logger,
 	deviceAuth config.DeviceAuthOptions,
+	accessMW gin.HandlerFunc,
 ) {
 	gormDB := safeGormDB(database)
 
 	// Device API 顶层 group
 	deviceGroup := engine.Group("/api/device/v1")
+	if accessMW != nil {
+		deviceGroup.Use(accessMW)
+	}
 
 	// 1. 免认证业务模块
 	enroll.RegisterRoutes(deviceGroup, gormDB, logger)

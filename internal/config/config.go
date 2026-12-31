@@ -43,6 +43,9 @@ type Config struct {
 	// 第三方设备接入配置（彩云卷）
 	Integration IntegrationOptions `mapstructure:"integration"`
 
+	// API 访问日志配置
+	AccessLog AccessLogOptions `mapstructure:"access_log"`
+
 	// Observability 配置（Phase 5 新增）
 	Observability ObservabilityConfig `mapstructure:"observability"`
 }
@@ -149,8 +152,8 @@ type DeviceAuthOptions struct {
 // SecretKey 用于 AppSecret 的 AES-256-GCM 加密（派生 32 字节密钥），
 // 生产环境必须替换默认开发值。
 type IntegrationOptions struct {
-	SecretKey  string             `mapstructure:"secret_key"`
-	Caiyunjuan CaiyunjuanOptions  `mapstructure:"caiyunjuan"`
+	SecretKey  string            `mapstructure:"secret_key"`
+	Caiyunjuan CaiyunjuanOptions `mapstructure:"caiyunjuan"`
 }
 
 // CaiyunjuanOptions 彩云卷厂商配置。
@@ -165,8 +168,28 @@ type CaiyunjuanOptions struct {
 	SyncEnabled bool `mapstructure:"sync_enabled"`
 }
 
-// ObservabilityConfig 可观测性配置（Phase 5 新增）。
+// AccessLogOptions API 访问日志配置。
 //
+// Enabled=true 且 database.enabled=true 时才会真正采集并落库；
+// DB 未启用时降级为不采集（不影响请求）。
+type AccessLogOptions struct {
+	// Enabled 是否启用访问日志采集与写入。
+	Enabled bool `mapstructure:"enabled"`
+	// QueueSize 有界内存队列容量，满时丢弃新日志且不阻塞请求。
+	QueueSize int `mapstructure:"queue_size"`
+	// BatchSize 单次批量 INSERT 的最大条数。
+	BatchSize int `mapstructure:"batch_size"`
+	// FlushInterval 未凑满 BatchSize 时的最长等待时间。
+	FlushInterval time.Duration `mapstructure:"flush_interval"`
+	// MaxRequestBodySize 单条日志请求体最大采集字节数，超出截断。
+	MaxRequestBodySize int `mapstructure:"max_request_body_size"`
+	// MaxResponseBodySize 单条日志响应体最大采集字节数，超出截断。
+	MaxResponseBodySize int `mapstructure:"max_response_body_size"`
+	// ShutdownTimeout 关闭时排空队列的最长等待时间。
+	ShutdownTimeout time.Duration `mapstructure:"shutdown_timeout"`
+}
+
+// ObservabilityConfig 可观测性配置（Phase 5 新增）。
 // 三组件（Prometheus / Swagger / Tracing）独立开关，互不依赖。
 // Enabled=false 时完全跳过初始化，不增加启动耗时。
 type ObservabilityConfig struct {
@@ -295,6 +318,15 @@ func setDefaults(v *viper.Viper) {
 	v.SetDefault("integration.caiyunjuan.timeout", "10s")
 	v.SetDefault("integration.caiyunjuan.sync_enabled", true)
 
+	// API 访问日志默认值
+	v.SetDefault("access_log.enabled", true)
+	v.SetDefault("access_log.queue_size", 10000)
+	v.SetDefault("access_log.batch_size", 100)
+	v.SetDefault("access_log.flush_interval", "1s")
+	v.SetDefault("access_log.max_request_body_size", 65536)
+	v.SetDefault("access_log.max_response_body_size", 65536)
+	v.SetDefault("access_log.shutdown_timeout", "10s")
+
 	// Phase 5: Observability 三组件默认全部关闭
 	v.SetDefault("observability.prometheus.enabled", false)
 	v.SetDefault("observability.swagger.enabled", false)
@@ -348,6 +380,24 @@ func (c *Config) Validate() error {
 	}
 	if c.Integration.Caiyunjuan.Timeout <= 0 {
 		return fmt.Errorf("integration.caiyunjuan.timeout must be positive")
+	}
+
+	if c.AccessLog.Enabled {
+		if c.AccessLog.QueueSize <= 0 {
+			return fmt.Errorf("access_log.queue_size must be positive")
+		}
+		if c.AccessLog.BatchSize <= 0 {
+			return fmt.Errorf("access_log.batch_size must be positive")
+		}
+		if c.AccessLog.FlushInterval <= 0 {
+			return fmt.Errorf("access_log.flush_interval must be positive")
+		}
+		if c.AccessLog.MaxRequestBodySize <= 0 || c.AccessLog.MaxResponseBodySize <= 0 {
+			return fmt.Errorf("access_log.max_request_body_size / max_response_body_size must be positive")
+		}
+		if c.AccessLog.ShutdownTimeout <= 0 {
+			return fmt.Errorf("access_log.shutdown_timeout must be positive")
+		}
 	}
 	return nil
 }

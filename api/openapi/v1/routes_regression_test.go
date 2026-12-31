@@ -41,7 +41,7 @@ func TestRegisterRoutesMatchesLegacyOpenAPIRouteSet(t *testing.T) {
 	engine := gin.New()
 	jwtMgr := auth.NewManager("test-secret", "test", time.Hour, time.Hour)
 
-	RegisterRoutes(engine, jwtMgr)
+	RegisterRoutes(engine, jwtMgr, nil)
 
 	assertRouteSet(t, engine, wantOpenAPIRoutes)
 }

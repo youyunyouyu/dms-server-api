@@ -10,11 +10,13 @@ package bootstrap
 import (
 	"context"
 
+	"github.com/gin-gonic/gin"
 	"go.opentelemetry.io/contrib/instrumentation/github.com/gin-gonic/gin/otelgin"
 	sdktrace "go.opentelemetry.io/otel/sdk/trace"
 	"go.uber.org/zap"
 	"gorm.io/gorm"
 
+	"dms-server-api/internal/accesslog"
 	"dms-server-api/internal/auth"
 	"dms-server-api/internal/config"
 	"dms-server-api/internal/db"
@@ -36,6 +38,15 @@ type Dependencies struct {
 	TP          *sdktrace.TracerProvider // nil 表示 Tracing disabled
 	JWT         *auth.Manager            // JWT 签发/验证，四端共享同一 Manager，Audience 隔离
 	Permissions *permission.Authorizer   // Casbin 授权入口，DB disabled 时内部禁用（所有判定拒绝）
+	AccessLog   *accesslog.Writer        // nil 表示访问日志未启用
+}
+
+// accessLogMiddleware 按端返回访问日志中间件；未启用时返回 nil（路由侧跳过挂载）。
+func (d *Dependencies) accessLogMiddleware(audience string) gin.HandlerFunc {
+	if d.AccessLog == nil {
+		return nil
+	}
+	return d.AccessLog.Middleware(audience)
 }
 
 // NewDependencies 按顺序初始化所有基础设施组件。
@@ -100,6 +111,20 @@ func NewDependencies(cfg *config.Config) (*Dependencies, error) {
 	// 5. HTTP Server
 	deps.Server = http.New(cfg.HTTP, log, deps.DB, deps.Redis)
 
+	// 5.1 API 访问日志（依赖 DB；DB 未启用时降级为不采集）
+	if cfg.AccessLog.Enabled {
+		if deps.DB == nil {
+			log.Warn("access_log enabled but database disabled, access log will not record")
+		} else {
+			deps.AccessLog = accesslog.NewWriter(cfg.AccessLog, accesslog.NewRepository(deps.GormDB()), log)
+			deps.AccessLog.Start()
+			log.Info("access log worker started",
+				zap.Int("queue_size", cfg.AccessLog.QueueSize),
+				zap.Int("batch_size", cfg.AccessLog.BatchSize),
+			)
+		}
+	}
+
 	// 6. Observability（独立开关）
 	if cfg.Observability.Prometheus.Enabled {
 		reg := observability.NewPrometheusRegistry()
@@ -123,6 +148,11 @@ func NewDependencies(cfg *config.Config) (*Dependencies, error) {
 // CloseAll 按依赖反向顺序关闭所有组件。
 // 不返回 error：关闭失败只记日志。
 func (d *Dependencies) CloseAll(ctx context.Context) {
+	// 访问日志先排空队列，再关闭 DB（否则残留日志无处可写）
+	if d.AccessLog != nil {
+		d.AccessLog.Close(ctx)
+		d.Logger.Info("access log worker stopped")
+	}
 	if d.TP != nil {
 		if err := observability.Shutdown(ctx, d.TP); err != nil {
 			d.Logger.Warn("shutdown tracer provider", zap.Error(err))

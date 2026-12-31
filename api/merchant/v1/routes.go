@@ -53,11 +53,14 @@ import (
 //  1. Authenticate 检查 Token Audience = "merchant-api"（四端隔离）
 //  2. MerchantContext 从 Token.MerchantID 提取写入 context
 //  3. Repository 层强制 WHERE merchant_id = ?（数据隔离双保险）
-func RegisterRoutes(engine *gin.Engine, database *db.DB, jwt *auth.Manager, integrationSvc *integrationsvc.Service, permissions *permission.Authorizer) {
+func RegisterRoutes(engine *gin.Engine, database *db.DB, jwt *auth.Manager, integrationSvc *integrationsvc.Service, permissions *permission.Authorizer, accessMW gin.HandlerFunc) {
 	gormDB := safeGormDB(database)
 
 	// Merchant API 顶层 group
 	merchantGroup := engine.Group("/api/merchant/v1")
+	if accessMW != nil {
+		merchantGroup.Use(accessMW)
+	}
 
 	// 1. 认证模块 —— 内部自己拆分免认证路由（login/refresh）和受保护路由（me/logout/profile），
 	//    并注入 MerchantResolver（登录时把 merchant_id 写入 Token）

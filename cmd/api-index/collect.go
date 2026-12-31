@@ -101,11 +101,11 @@ func buildEngine() *gin.Engine {
 	jwtMgr := auth.NewManager("api-index-placeholder-secret", "api-index", time.Hour, time.Hour)
 	deviceAuth := config.DeviceAuthOptions{ChallengeTTL: time.Minute, TokenTTL: time.Hour}
 
-	platformv1.RegisterRoutes(engine, nil, jwtMgr, nil, nil, deviceAuth, nil)
-	merchantv1.RegisterRoutes(engine, nil, jwtMgr, nil, nil)
+	platformv1.RegisterRoutes(engine, nil, jwtMgr, nil, nil, deviceAuth, nil, nil)
+	merchantv1.RegisterRoutes(engine, nil, jwtMgr, nil, nil, nil)
 	callbackv1.RegisterRoutes(engine, nil, nil)
-	devicev1.RegisterRoutes(engine, nil, jwtMgr, nil, nil, deviceAuth)
-	openapiv1.RegisterRoutes(engine, jwtMgr)
+	devicev1.RegisterRoutes(engine, nil, jwtMgr, nil, nil, deviceAuth, nil)
+	openapiv1.RegisterRoutes(engine, jwtMgr, nil)
 
 	return engine
 }

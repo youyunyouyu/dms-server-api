@@ -32,6 +32,8 @@ import (
 )
 
 // RegisterRoutes 将 Platform API v1 的所有路由注册到 engine 上。
+//
+// accessMW 为访问日志中间件（由 bootstrap 按 audience=platform 构造），nil 表示不启用。
 func RegisterRoutes(
 	engine *gin.Engine,
 	database *db.DB,
@@ -40,11 +42,15 @@ func RegisterRoutes(
 	logger *zap.Logger,
 	deviceAuth config.DeviceAuthOptions,
 	permissions *permission.Authorizer,
+	accessMW gin.HandlerFunc,
 ) {
 	gormDB := safeGormDB(database)
 
 	// Platform API 顶层 group
 	platformGroup := engine.Group("/api/platform/v1")
+	if accessMW != nil {
+		platformGroup.Use(accessMW)
+	}
 
 	// 1. 认证模块 —— 平台端认证中间件尚未开启（需业务方确认），路由保持未挂载。
 	//    权限系统已就绪：启用时取消下一行注释，并恢复下方 protected 组的 Authenticate，
